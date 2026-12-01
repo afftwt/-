@@ -5,8 +5,8 @@ if (new URLSearchParams(location.search).has('memo')) document.body.classList.ad
 const el = document.getElementById('chart');
 const raw = document.getElementById('cert-data');
 if (el && raw) {
-  const { name, years: rounds, w, p } = JSON.parse(raw.textContent);
-  const data = { w: { name: '필기', ...w }, p: { name: '실기', ...p } };
+  const { name, years: rounds, labels = rounds, k1 = '필기', k2 = '실기', unit = '년', unitName = '연도', w, p } = JSON.parse(raw.textContent);
+  const data = { w: { name: k1, ...w }, p: { name: k2, ...p } };
   let cur = 'w';
   const tip = document.getElementById('tip');
   function draw() {
@@ -18,7 +18,7 @@ if (el && raw) {
     let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${name} ${d.name} 연도별 합격률">`;
     s += '<g class="grid axis">';
     for (let v = 0; v <= max; v += 10) s += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}"/><text x="${m.l - 8}" y="${y(v) + 4}" text-anchor="end">${v}%</text>`;
-    s += '</g><g class="axis">' + rounds.map((r, i) => `<text x="${x(i)}" y="${H - 10}" text-anchor="middle">${r}년</text>`).join('') + '</g>';
+    s += '</g><g class="axis">' + rounds.map((r, i) => `<text x="${x(i)}" y="${H - 10}" text-anchor="middle">${r}</text>`).join('') + '</g>';
     s += `<line class="avg" x1="${m.l}" x2="${W - m.r}" y1="${y(avg)}" y2="${y(avg)}"/>`;
     s += `<line class="cross" id="cross" y1="${m.t}" y2="${m.t + ih}"/>`;
     s += `<path class="ln" d="${d.rate.map((v, i) => (i ? 'L' : 'M') + x(i) + ' ' + y(v)).join(' ')}"/>`;
@@ -33,7 +33,7 @@ if (el && raw) {
       rc.addEventListener('mousemove', () => {
         const i = +rc.dataset.i, sc = svg.getBoundingClientRect().width / W;
         cross.setAttribute('x1', x(i)); cross.setAttribute('x2', x(i)); cross.style.display = 'block';
-        tip.innerHTML = `${rounds[i]}년 ${d.name}<b>${d.rate[i].toFixed(1)}%</b>응시자 ${d.n[i].toLocaleString()}명 · 합격자 ${d.pass[i].toLocaleString()}명`;
+        tip.innerHTML = `${labels[i]} ${d.name}<b>${d.rate[i].toFixed(1)}%</b>응시자 ${d.n[i].toLocaleString()}명 · 합격자 ${d.pass[i].toLocaleString()}명`;
         tip.style.display = 'block';
         const left = x(i) * sc;
         tip.style.left = Math.min(Math.max(left - tip.offsetWidth / 2, 0), el.clientWidth - tip.offsetWidth) + 'px';
@@ -41,10 +41,10 @@ if (el && raw) {
       });
       rc.addEventListener('mouseleave', () => { tip.style.display = 'none'; cross.style.display = 'none'; });
     });
-    document.querySelector('.chart-sub').textContent = '점선은 5년 평균 ' + avg.toFixed(1) + '%';
+    document.querySelector('.chart-sub').textContent = '점선은 ' + rounds.length + unit + ' 평균 ' + avg.toFixed(1) + '%';
     document.getElementById('ctitle').textContent = `${name} ${d.name} 합격률`;
-    document.getElementById('ctable').innerHTML = '<thead><tr><th>연도</th><th style="text-align:right">응시자</th><th style="text-align:right">합격자</th><th style="text-align:right">합격률</th></tr></thead><tbody>' +
-      rounds.map((r, i) => `<tr><td>${r}년</td><td class="num">${d.n[i].toLocaleString()}명</td><td class="num">${d.pass[i].toLocaleString()}명</td><td class="num">${d.rate[i].toFixed(1)}%</td></tr>`).reverse().join('') + '</tbody>';
+    document.getElementById('ctable').innerHTML = '<thead><tr><th>' + unitName + '</th><th style="text-align:right">응시자</th><th style="text-align:right">합격자</th><th style="text-align:right">합격률</th></tr></thead><tbody>' +
+      labels.map((r, i) => `<tr><td>${r}</td><td class="num">${d.n[i].toLocaleString()}명</td><td class="num">${d.pass[i].toLocaleString()}명</td><td class="num">${d.rate[i].toFixed(1)}%</td></tr>`).reverse().join('') + '</tbody>';
   }
   document.getElementById('seg').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return; cur = b.dataset.k;

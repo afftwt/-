@@ -21,20 +21,36 @@ const field = id => cfg.fields.find(f => f.id === id);
 const certBySlug = slug => cfg.certs.find(c => c.slug === slug);
 const isReady = c => Boolean(c.content?.ready);
 
-// 종목별 통계: 연도 오름차순, 필기·실기 모두 있는 해만
+// 종목별 통계 → 공통 모양
+//   API 통계(data/stats.json): 연도별 필기·실기
+//   수동 통계(data/manual-stats.json): 회차별 1차·2차 (나무의사·소방시설관리사처럼 API가 없는 자격)
+const manual = fs.existsSync('data/manual-stats.json') ? JSON.parse(fs.readFileSync('data/manual-stats.json', 'utf8')) : {};
+const rate1 = (p, n) => (n ? (p / n * 100) : 0).toFixed(1);
 function statOf(c) {
+  const m = manual[c.slug];
+  if (m && (m.rounds || []).length >= 2) {
+    const rs = [...m.rounds].sort((a, b) => a.round - b.round)
+      .map(r => ({ label: `제${r.round}회${r.year ? `(${r.year}년)` : ''}`, axis: `${r.round}회`,
+        written: { examined: r.first.examined, passed: r.first.passed, passRate: rate1(r.first.passed, r.first.examined) },
+        practical: { examined: r.second.examined, passed: r.second.passed, passRate: rate1(r.second.passed, r.second.examined) } }));
+    return pack(rs, { k1: '1차', k2: '2차', unit: '회', unitName: '회차', org: m.org, src: `출처: ${m.source}, ${m.fetchedAt} 확인 · 합격률 = 합격자 ÷ 응시자 (${m.note || '1차·2차 각각'})` });
+  }
   const s = stats.certs.find(x => x.jmCd === c.jmCd && x.hasData);
   if (!s) return null;
   const ys = [...s.years].reverse().filter(y => y.written?.examined && y.practical?.examined)
-    .map(y => ({ ...y, written: { ...y.written, passRate: Number(y.written.passRate).toFixed(1) }, practical: { ...y.practical, passRate: Number(y.practical.passRate).toFixed(1) } }));
+    .map(y => ({ label: `${y.year}년`, axis: `${y.year}년`,
+      written: { ...y.written, passRate: Number(y.written.passRate).toFixed(1) }, practical: { ...y.practical, passRate: Number(y.practical.passRate).toFixed(1) } }));
+  return pack(ys, { k1: '필기', k2: '실기', unit: '년', unitName: '연도', org: '한국산업인력공단',
+    src: `출처: 한국산업인력공단 산업인력 국가기술자격 통계 정보(공공데이터포털), ${asOf} 조회 · 합격률 = 합격자 ÷ 응시자` });
+}
+function pack(ys, meta) {
   if (ys.length < 2) return null;
   const pick = (k, f) => ys.map(y => Number(y[k][f]));
-  return {
-    years: ys.map(y => String(y.year)),
+  const first = ys[0], last = ys[ys.length - 1];
+  return { ...meta, years: ys.map(y => y.axis), labels: ys.map(y => y.label),
     w: { rate: pick('written', 'passRate'), n: pick('written', 'examined'), pass: pick('written', 'passed') },
     p: { rate: pick('practical', 'passRate'), n: pick('practical', 'examined'), pass: pick('practical', 'passed') },
-    first: ys[0], last: ys[ys.length - 1],
-  };
+    first, last, firstL: first.label, lastL: last.label, span: `${first.label.replace(/\(.*\)/, '')}~${last.label.replace(/\(.*\)/, '')}` };
 }
 
 function write(path, html) {
@@ -100,7 +116,7 @@ const crumbLd = items => ld({ '@context': 'https://schema.org', '@type': 'Breadc
 <p class="muted">${f.desc}</p>
 <div class="cards">${items.map(c => {
       const s = statOf(c);
-      const rate = s ? `<p class="rate">${s.last.year}년 합격률 · 필기 <b>${s.last.written.passRate}%</b> · 실기 <b>${s.last.practical.passRate}%</b></p>` : '<p class="rate">합격률 통계 준비 중</p>';
+      const rate = s ? `<p class="rate">${s.lastL} 합격률 · ${s.k1} <b>${s.last.written.passRate}%</b> · ${s.k2} <b>${s.last.practical.passRate}%</b></p>` : '<p class="rate">합격률 통계 준비 중</p>';
       return `<article class="cert"><span class="type" style="color:${f.color}">${c.grade}</span><h3><a href="${certUrl(R, c)}">${c.name}</a></h3><p>${c.desc}</p>${rate}<a class="detail" href="${certUrl(R, c)}">자격증 상세보기 →</a></article>`;
     }).join('')}</div>
 </section>`;
@@ -150,14 +166,14 @@ for (const c of cfg.certs) {
   const R = '../../';
   const f = field(c.field), s = statOf(c), ct = c.content || {}, ready = isReady(c);
   const path = `/certs/${c.slug}/`;
-  const span = s ? `${s.first.year}~${s.last.year}` : '';
-  const title = s ? `${c.name} 시험 과목·합격 기준·합격률 (${s.last.year}년 최신) | ${NAME}` : `${c.name} 시험 과목·합격 기준 | ${NAME}`;
+  const span = s ? s.span : '';
+  const title = s ? `${c.name} 시험 과목·합격 기준·합격률 (${s.lastL.replace(/\((.*)\)/, ' · $1')} 최신) | ${NAME}` : `${c.name} 시험 과목·합격 기준 | ${NAME}`;
   const desc = s
-    ? `${c.name} 필기·실기 시험 과목과 합격 기준, ${span}년 연도별 합격률을 정리했습니다. ${s.last.year}년 필기 합격률 ${s.last.written.passRate}%, 실기 ${s.last.practical.passRate}%.`
+    ? `${c.name} ${s.k1}·${s.k2} 시험 과목과 합격 기준, ${span} 합격률을 정리했습니다. ${s.lastL} ${s.k1} 합격률 ${s.last.written.passRate}%, ${s.k2} ${s.last.practical.passRate}%.`
     : `${c.name}(${c.grade}) 시험 과목과 합격 기준을 정리합니다.`;
 
   // GEO: 첫 문단에 바로 인용할 수 있는 사실 문장
-  const answer = s ? `한국산업인력공단 통계에 따르면 <b>${s.last.year}년 ${c.name} 필기 합격률은 ${s.last.written.passRate}%</b>(응시 ${fmt(s.last.written.examined)}명 중 ${fmt(s.last.written.passed)}명 합격), <b>실기 합격률은 ${s.last.practical.passRate}%</b>(응시 ${fmt(s.last.practical.examined)}명 중 ${fmt(s.last.practical.passed)}명 합격)입니다. 최근 ${s.years.length}년(${span}) 평균은 필기 ${avg(s.w.rate)}%, 실기 ${avg(s.p.rate)}%입니다.` : '';
+  const answer = s ? `${s.org} 통계에 따르면 <b>${s.lastL} ${c.name} ${s.k1} 합격률은 ${s.last.written.passRate}%</b>(응시 ${fmt(s.last.written.examined)}명 중 ${fmt(s.last.written.passed)}명 합격), <b>${s.k2} 합격률은 ${s.last.practical.passRate}%</b>(응시 ${fmt(s.last.practical.examined)}명 중 ${fmt(s.last.practical.passed)}명 합격)입니다. 최근 ${s.years.length}${s.unit}(${span}) 평균은 ${s.k1} ${avg(s.w.rate)}%, ${s.k2} ${avg(s.p.rate)}%입니다.` : '';
 
   // 요약 카드
   const card = (href, k, v, sub) => `<a href="${href}"><div><span class="k">${k}</span><div class="v">${v}</div><span class="s">${sub}</span></div></a>`;
@@ -168,15 +184,15 @@ for (const c of cfg.certs) {
     if (ct.written.summary !== `${ct.written.subjects.length}과목`) cards.push(card('#exam', `합격 기준 (${k})`, ct.written.summary, ct.written.summarySub));
     else cards.push(card('#exam', ct.practical ? ct.practical.label.split(' · ')[0] : '시험', ct.practical ? `${ct.practical.subjects.length}과목` : '-', ct.practical ? ct.practical.label.split(' · ')[1] || '' : ''));
   } else if (s) {
-    cards.push(card('#passrate', `${s.last.year}년 필기 응시자`, `${fmt(s.last.written.examined)}<small>명</small>`, `${s.first.year}년 ${fmt(s.first.written.examined)}명`));
-    cards.push(card('#passrate', `${s.years.length}년 평균 필기 합격률`, `${avg(s.w.rate)}<small>%</small>`, span + '년'));
+    cards.push(card('#passrate', `${s.lastL} ${s.k1} 응시자`, `${fmt(s.last.written.examined)}<small>명</small>`, `${s.firstL} ${fmt(s.first.written.examined)}명`));
+    cards.push(card('#passrate', `${s.years.length}${s.unit} 평균 ${s.k1} 합격률`, `${avg(s.w.rate)}<small>%</small>`, span));
   } else {
     cards.push(card('#exam', '자격 종류', c.grade.replace('국가기술자격 · ', ''), c.grade.startsWith('국가기술') ? '국가기술자격' : '시행 기관 별도'));
     cards.push(card('#exam', '분야', f.name, c.desc));
   }
   if (s) {
-    cards.push(card('#passrate', '최근 필기 합격률', `${s.last.written.passRate}<small>%</small>`, `${s.last.year}년 · 응시 ${fmt(s.last.written.examined)}명`));
-    cards.push(card('#passrate', '최근 실기 합격률', `${s.last.practical.passRate}<small>%</small>`, `${s.last.year}년 · 응시 ${fmt(s.last.practical.examined)}명`));
+    cards.push(card('#passrate', `최근 ${s.k1} 합격률`, `${s.last.written.passRate}<small>%</small>`, `${s.lastL} · 응시 ${fmt(s.last.written.examined)}명`));
+    cards.push(card('#passrate', `최근 ${s.k2} 합격률`, `${s.last.practical.passRate}<small>%</small>`, `${s.lastL} · 응시 ${fmt(s.last.practical.examined)}명`));
   } else {
     cards.push(card('#passrate', '합격률', '준비 중', '공식 통계 확인 후 게재'));
     cards.push(card('#faq', '자주 묻는 질문', 'FAQ', '시험 준비 안내'));
@@ -190,13 +206,13 @@ for (const c of cfg.certs) {
 
   // 합격률
   const passrate = s ? `<p class="answer">${answer}</p>
-    <div class="seg" id="seg"><button class="on" data-k="w">필기</button><button data-k="p">실기</button></div>
-    <p class="chart-title" id="ctitle">${c.name} 필기 합격률</p>
-    <p class="chart-sub">점선은 ${s.years.length}년 평균</p>
+    <div class="seg" id="seg"><button class="on" data-k="w">${s.k1}</button><button data-k="p">${s.k2}</button></div>
+    <p class="chart-title" id="ctitle">${c.name} ${s.k1} 합격률</p>
+    <p class="chart-sub">점선은 ${s.years.length}${s.unit} 평균</p>
     <div class="chart" id="chart"><div class="tip" id="tip"></div></div>
     <details class="tbl"><summary>표로 보기</summary><table id="ctable"></table></details>
-    <noscript><table><thead><tr><th>연도</th><th>필기 합격률</th><th>실기 합격률</th></tr></thead><tbody>${s.years.map((y, i) => `<tr><td>${y}년</td><td>${s.w.rate[i]}%</td><td>${s.p.rate[i]}%</td></tr>`).reverse().join('')}</tbody></table></noscript>
-    <p class="src">출처: 한국산업인력공단 산업인력 국가기술자격 통계 정보(공공데이터포털), ${asOf} 조회 · 합격률 = 합격자 ÷ 응시자</p>`
+    <noscript><table><thead><tr><th>${s.unitName}</th><th>${s.k1} 합격률</th><th>${s.k2} 합격률</th></tr></thead><tbody>${s.labels.map((y, i) => `<tr><td>${y}</td><td>${s.w.rate[i]}%</td><td>${s.p.rate[i]}%</td></tr>`).reverse().join('')}</tbody></table></noscript>
+    <p class="src">${esc(s.src)}</p>`
     : `<div class="pending-box">${c.name}의 연도별 합격률은 공공데이터포털 국가기술자격 통계에 포함되어 있지 않습니다. 시행 기관의 공식 통계를 확인해 추가할 예정입니다.</div>`;
 
   // 관련 자격: 직접 지정 → 같은 분야 → 다른 분야 순으로 3개
@@ -210,9 +226,9 @@ for (const c of cfg.certs) {
   // FAQ: 직접 작성 + 통계로 만든 질문
   const faq = [...(ct.faq || [])];
   if (s) {
-    faq.push({ q: `${c.name} 합격률은 어느 정도인가요?`, a: `${s.last.year}년 필기 합격률은 ${s.last.written.passRate}%, 실기 합격률은 ${s.last.practical.passRate}%입니다. 최근 ${s.years.length}년(${span}) 평균은 필기 ${avg(s.w.rate)}%, 실기 ${avg(s.p.rate)}%입니다.` });
+    faq.push({ q: `${c.name} 합격률은 어느 정도인가요?`, a: `${s.lastL} ${s.k1} 합격률은 ${s.last.written.passRate}%, ${s.k2} 합격률은 ${s.last.practical.passRate}%입니다. 최근 ${s.years.length}${s.unit}(${span}) 평균은 ${s.k1} ${avg(s.w.rate)}%, ${s.k2} ${avg(s.p.rate)}%입니다.` });
     const d = (s.last.written.examined - s.first.written.examined) / s.first.written.examined * 100;
-    faq.push({ q: `${c.name} 응시자는 매년 얼마나 되나요?`, a: `${s.last.year}년 필기 응시자는 ${fmt(s.last.written.examined)}명으로, ${s.first.year}년(${fmt(s.first.written.examined)}명)보다 ${Math.abs(d).toFixed(1)}% ${d >= 0 ? '늘었습니다' : '줄었습니다'}. 같은 해 실기 응시자는 ${fmt(s.last.practical.examined)}명입니다.` });
+    faq.push({ q: `${c.name} 응시자는 ${s.unit === '년' ? '매년' : '회차마다'} 얼마나 되나요?`, a: `${s.lastL} ${s.k1} 응시자는 ${fmt(s.last.written.examined)}명으로, ${s.firstL}(${fmt(s.first.written.examined)}명)보다 ${Math.abs(d).toFixed(1)}% ${d >= 0 ? '늘었습니다' : '줄었습니다'}. 같은 ${s.unit === '년' ? '해' : '회차'} ${s.k2} 응시자는 ${fmt(s.last.practical.examined)}명입니다.` });
   }
   faq.push({ q: `${c.name} 준비는 어떻게 시작하면 좋을까요?`, a: `먼저 응시자격을 갖췄는지 확인해야 합니다. 학력이나 경력이 부족하면 학점은행제로 응시자격을 갖출 수 있습니다. 자격 인사이트 무료 상담에서 현재 학력·경력에 맞는 준비 순서를 안내해 드립니다.` });
 
@@ -246,7 +262,7 @@ ${FONT}
   <div class="memo"><b>① 제목 + 요약 카드</b> · build.mjs 가 data/certs.json 과 data/stats.json 으로 만든 페이지입니다. ${ready ? '본문 검수 완료 → 검색 노출(index).' : (ct.written ? '본문 초안 검수 전이라 noindex 상태입니다. 아래 항목을 확인한 뒤 data/certs.json 에서 ready:true 로 바꾸면 검색에 노출됩니다.' : '본문(과목·합격 기준·FAQ) 작성 전이라 noindex 상태입니다. data/certs.json 에 content 를 채우고 ready:true 로 바꾸면 검색에 노출됩니다.')}${(ct.review || []).length ? '<br>확인할 것: ' + ct.review.map(esc).join(' / ') : ''}</div>
   <div class="crumb"><a href="${R}">홈</a>›<a href="${R}certs/">자격증</a>›<a href="${R}certs/#${f.id}">${f.name}</a>›<span>${c.name}</span></div>
   <h1>${c.name} 시험 과목·합격 기준·합격률</h1>
-  <p class="lead">${esc(ct.lead || `${c.desc} 분야의 ${c.grade.replace('국가기술자격 · ', '')} 자격입니다.`)}${s ? ` 최근 ${s.years.length}년 연도별 합격률을 함께 정리했습니다.` : ''}</p>
+  <p class="lead">${esc(ct.lead || `${c.desc} 분야의 ${c.grade.replace('국가기술자격 · ', '')} 자격입니다.`)}${s ? ` 최근 ${s.years.length}${s.unit} ${s.unitName}별 합격률을 함께 정리했습니다.` : ''}</p>
   <div class="summary">${cards.join('')}</div>
 </div></div>
 
@@ -264,8 +280,8 @@ ${FONT}
 
   <section id="passrate">
     <div class="memo"><b>③ 연도별 합격률</b> · 공공데이터포털 국가기술자격 통계 API로 만든 이 페이지만의 숫자. 첫 문단은 AI 검색이 그대로 인용하기 좋은 사실 문장입니다.</div>
-    <h2>연도별 합격률</h2>
-    ${s ? `<p class="sub">${span}년 · 한국산업인력공단 통계</p>` : ''}
+    <h2>${s && s.unit === '회' ? '회차별' : '연도별'} 합격률</h2>
+    ${s ? `<p class="sub">${span} · ${s.org} 통계</p>` : ''}
     ${passrate}
   </section>
 
@@ -303,7 +319,7 @@ ${FONT}
 
 <footer><div class="wrap">자격 인사이트는 공공기관이 아닌 민간 교육정보 서비스입니다. 자격·법령 정보는 반드시 큐넷과 국가법령정보센터에서 최신 기준을 확인하세요.</div></footer>
 <div class="mbar"><a class="btn btn-line" href="${R}certs/">자격증 전체</a><a class="btn btn-accent" href="${R}#apply">무료 상담</a></div>
-${s ? `<script type="application/json" id="cert-data">${JSON.stringify({ name: c.name, years: s.years, w: s.w, p: s.p })}</script>` : ''}
+${s ? `<script type="application/json" id="cert-data">${JSON.stringify({ name: c.name, years: s.years, labels: s.labels, k1: s.k1, k2: s.k2, unit: s.unit, unitName: s.unitName, w: s.w, p: s.p })}</script>` : ''}
 <script src="${R}assets/cert.js" defer></script>
 </body>
 </html>`;

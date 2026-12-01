@@ -1,0 +1,23 @@
+{
+  "tree-doctor": {
+    "org": "한국산림재난안전기술공단",
+    "source": "수목진료전문가 누리집 응시합격현황(https://namudr.kifds.or.kr/intro/ExamStats.do)",
+    "fetchedAt": "2026-12-01",
+    "note": "1차는 1차 응시자 대비, 2차는 2차 응시자 대비",
+    "rounds": [
+      { "round": 8,  "year": null, "first": { "examined": 1781, "passed": 266 }, "second": { "examined": 543, "passed": 248 } },
+      { "round": 9,  "year": null, "first": { "examined": 2237, "passed": 585 }, "second": { "examined": 758, "passed": 229 } },
+      { "round": 10, "year": 2024, "first": { "examined": 1956, "passed": 395 }, "second": { "examined": 855, "passed": 174 } },
+      { "round": 11, "year": 2025, "first": { "examined": 2293, "passed": 330 }, "second": { "examined": 827, "passed": 180 } },
+      { "round": 12, "year": 2026, "first": { "examined": 2553, "passed": 562 }, "second": { "examined": 708, "passed": 163 } }
+    ]
+  },
+  "fire-facility-manager": {
+    "org": "한국산업인력공단",
+    "source": "큐넷 소방시설관리사 합격자 발표 공고",
+    "fetchedAt": "",
+    "note": "1차는 1차 응시자 대비, 2차는 2차 응시자 대비",
+    "howTo": "회차마다 큐넷 합격자 발표 공고의 1차·2차 응시자·합격자 수를 아래 rounds에 한 줄씩 넣고 node build.mjs 를 실행하세요. 2회차 이상 넣으면 페이지에 차트가 생깁니다. 예: { \"round\": 26, \"year\": 2026, \"first\": { \"examined\": 0, \"passed\": 0 }, \"second\": { \"examined\": 0, \"passed\": 0 } }",
+    "rounds": []
+  }
+}
