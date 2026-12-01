@@ -24,7 +24,7 @@ if (el && raw) {
     s += `<path class="ln" d="${d.rate.map((v, i) => (i ? 'L' : 'M') + x(i) + ' ' + y(v)).join(' ')}"/>`;
     s += d.rate.map((v, i) => `<circle class="pt" cx="${x(i)}" cy="${y(v)}" r="5"/>`).join('');
     const li = d.rate.length - 1, hi = d.rate.indexOf(Math.max(...d.rate));
-    [...new Set([hi, li])].forEach(i => { s += `<text class="lbl" x="${x(i)}" y="${y(d.rate[i]) - 12}" text-anchor="middle">${d.rate[i]}%</text>`; });
+    [...new Set([hi, li])].forEach(i => { s += `<text class="lbl" x="${x(i)}" y="${y(d.rate[i]) - 12}" text-anchor="middle">${d.rate[i].toFixed(1)}%</text>`; });
     s += rounds.map((r, i) => `<rect data-i="${i}" x="${x(i) - iw / (rounds.length - 1) / 2}" y="${m.t}" width="${iw / (rounds.length - 1)}" height="${ih}" fill="transparent"/>`).join('');
     s += '</svg>';
     el.innerHTML = s; el.appendChild(tip);
@@ -33,7 +33,7 @@ if (el && raw) {
       rc.addEventListener('mousemove', () => {
         const i = +rc.dataset.i, sc = svg.getBoundingClientRect().width / W;
         cross.setAttribute('x1', x(i)); cross.setAttribute('x2', x(i)); cross.style.display = 'block';
-        tip.innerHTML = `${rounds[i]}년 ${d.name}<b>${d.rate[i]}%</b>응시자 ${d.n[i].toLocaleString()}명 · 합격자 ${d.pass[i].toLocaleString()}명`;
+        tip.innerHTML = `${rounds[i]}년 ${d.name}<b>${d.rate[i].toFixed(1)}%</b>응시자 ${d.n[i].toLocaleString()}명 · 합격자 ${d.pass[i].toLocaleString()}명`;
         tip.style.display = 'block';
         const left = x(i) * sc;
         tip.style.left = Math.min(Math.max(left - tip.offsetWidth / 2, 0), el.clientWidth - tip.offsetWidth) + 'px';
@@ -44,7 +44,7 @@ if (el && raw) {
     document.querySelector('.chart-sub').textContent = '점선은 5년 평균 ' + avg.toFixed(1) + '%';
     document.getElementById('ctitle').textContent = `${name} ${d.name} 합격률`;
     document.getElementById('ctable').innerHTML = '<thead><tr><th>연도</th><th style="text-align:right">응시자</th><th style="text-align:right">합격자</th><th style="text-align:right">합격률</th></tr></thead><tbody>' +
-      rounds.map((r, i) => `<tr><td>${r}년</td><td class="num">${d.n[i].toLocaleString()}명</td><td class="num">${d.pass[i].toLocaleString()}명</td><td class="num">${d.rate[i]}%</td></tr>`).reverse().join('') + '</tbody>';
+      rounds.map((r, i) => `<tr><td>${r}년</td><td class="num">${d.n[i].toLocaleString()}명</td><td class="num">${d.pass[i].toLocaleString()}명</td><td class="num">${d.rate[i].toFixed(1)}%</td></tr>`).reverse().join('') + '</tbody>';
   }
   document.getElementById('seg').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return; cur = b.dataset.k;

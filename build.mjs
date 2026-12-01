@@ -15,7 +15,7 @@ const FONT = '<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncact
 
 const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const fmt = n => Number(n).toLocaleString('ko-KR');
-const avg = a => Math.round(a.reduce((x, y) => x + y, 0) / a.length * 10) / 10;
+const avg = a => (a.reduce((x, y) => x + y, 0) / a.length).toFixed(1);
 const ld = obj => `<script type="application/ld+json">${JSON.stringify(obj)}</script>`;
 const field = id => cfg.fields.find(f => f.id === id);
 const certBySlug = slug => cfg.certs.find(c => c.slug === slug);
@@ -25,9 +25,10 @@ const isReady = c => Boolean(c.content?.ready);
 function statOf(c) {
   const s = stats.certs.find(x => x.jmCd === c.jmCd && x.hasData);
   if (!s) return null;
-  const ys = [...s.years].reverse().filter(y => y.written?.examined && y.practical?.examined);
+  const ys = [...s.years].reverse().filter(y => y.written?.examined && y.practical?.examined)
+    .map(y => ({ ...y, written: { ...y.written, passRate: Number(y.written.passRate).toFixed(1) }, practical: { ...y.practical, passRate: Number(y.practical.passRate).toFixed(1) } }));
   if (ys.length < 2) return null;
-  const pick = (k, f) => ys.map(y => y[k][f]);
+  const pick = (k, f) => ys.map(y => Number(y[k][f]));
   return {
     years: ys.map(y => String(y.year)),
     w: { rate: pick('written', 'passRate'), n: pick('written', 'examined'), pass: pick('written', 'passed') },
@@ -162,8 +163,10 @@ for (const c of cfg.certs) {
   const card = (href, k, v, sub) => `<a href="${href}"><div><span class="k">${k}</span><div class="v">${v}</div><span class="s">${sub}</span></div></a>`;
   const cards = [];
   if (ct.written) {
-    cards.push(card('#exam', '필기', `${ct.written.subjects.length}과목`, '객관식'));
-    cards.push(card('#exam', '합격 기준 (필기)', ct.written.summary, ct.written.summarySub));
+    const k = ct.written.k || '필기';
+    cards.push(card('#exam', k, `${ct.written.subjects.length}과목`, '객관식'));
+    if (ct.written.summary !== `${ct.written.subjects.length}과목`) cards.push(card('#exam', `합격 기준 (${k})`, ct.written.summary, ct.written.summarySub));
+    else cards.push(card('#exam', ct.practical ? ct.practical.label.split(' · ')[0] : '시험', ct.practical ? `${ct.practical.subjects.length}과목` : '-', ct.practical ? ct.practical.label.split(' · ')[1] || '' : ''));
   } else if (s) {
     cards.push(card('#passrate', `${s.last.year}년 필기 응시자`, `${fmt(s.last.written.examined)}<small>명</small>`, `${s.first.year}년 ${fmt(s.first.written.examined)}명`));
     cards.push(card('#passrate', `${s.years.length}년 평균 필기 합격률`, `${avg(s.w.rate)}<small>%</small>`, span + '년'));
@@ -240,7 +243,7 @@ ${FONT}
 </div></header>
 
 <div class="top"><div class="wrap">
-  <div class="memo"><b>① 제목 + 요약 카드</b> · build.mjs 가 data/certs.json 과 data/stats.json 으로 만든 페이지입니다. ${ready ? '본문 검수 완료 → 검색 노출(index).' : '본문(과목·합격 기준·FAQ) 작성 전이라 noindex 상태입니다. data/certs.json 에 content 를 채우고 ready:true 로 바꾸면 검색에 노출됩니다.'}</div>
+  <div class="memo"><b>① 제목 + 요약 카드</b> · build.mjs 가 data/certs.json 과 data/stats.json 으로 만든 페이지입니다. ${ready ? '본문 검수 완료 → 검색 노출(index).' : (ct.written ? '본문 초안 검수 전이라 noindex 상태입니다. 아래 항목을 확인한 뒤 data/certs.json 에서 ready:true 로 바꾸면 검색에 노출됩니다.' : '본문(과목·합격 기준·FAQ) 작성 전이라 noindex 상태입니다. data/certs.json 에 content 를 채우고 ready:true 로 바꾸면 검색에 노출됩니다.')}${(ct.review || []).length ? '<br>확인할 것: ' + ct.review.map(esc).join(' / ') : ''}</div>
   <div class="crumb"><a href="${R}">홈</a>›<a href="${R}certs/">자격증</a>›<a href="${R}certs/#${f.id}">${f.name}</a>›<span>${c.name}</span></div>
   <h1>${c.name} 시험 과목·합격 기준·합격률</h1>
   <p class="lead">${esc(ct.lead || `${c.desc} 분야의 ${c.grade.replace('국가기술자격 · ', '')} 자격입니다.`)}${s ? ` 최근 ${s.years.length}년 연도별 합격률을 함께 정리했습니다.` : ''}</p>
