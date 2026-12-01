@@ -1,0 +1,332 @@
+// 자격 인사이트 사이트 생성기
+// 사용법: node build.mjs            (기획 메모 포함, ?memo 로만 보임)
+//         node build.mjs --release  (기획 메모·목업 안내 바 제거)
+// 입력: data/certs.json (종목 목록·본문), data/stats.json (collect.mjs 로 수집한 합격률), src/index.html (메인 틀)
+// 출력: index.html, certs/index.html, certs/<slug>/index.html, sitemap.xml, robots.txt, 옛 주소 연결 페이지
+import fs from 'node:fs';
+
+const RELEASE = process.argv.includes('--release');
+const cfg = JSON.parse(fs.readFileSync('data/certs.json', 'utf8'));
+const stats = fs.existsSync('data/stats.json') ? JSON.parse(fs.readFileSync('data/stats.json', 'utf8')) : { certs: [] };
+const SITE = cfg.site.url.replace(/\/$/, '');
+const NAME = cfg.site.name;
+const asOf = (stats.fetchedAt || new Date().toISOString()).slice(0, 10);
+const FONT = '<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">';
+
+const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const fmt = n => Number(n).toLocaleString('ko-KR');
+const avg = a => Math.round(a.reduce((x, y) => x + y, 0) / a.length * 10) / 10;
+const ld = obj => `<script type="application/ld+json">${JSON.stringify(obj)}</script>`;
+const field = id => cfg.fields.find(f => f.id === id);
+const certBySlug = slug => cfg.certs.find(c => c.slug === slug);
+const isReady = c => Boolean(c.content?.ready);
+
+// 종목별 통계: 연도 오름차순, 필기·실기 모두 있는 해만
+function statOf(c) {
+  const s = stats.certs.find(x => x.jmCd === c.jmCd && x.hasData);
+  if (!s) return null;
+  const ys = [...s.years].reverse().filter(y => y.written?.examined && y.practical?.examined);
+  if (ys.length < 2) return null;
+  const pick = (k, f) => ys.map(y => y[k][f]);
+  return {
+    years: ys.map(y => String(y.year)),
+    w: { rate: pick('written', 'passRate'), n: pick('written', 'examined'), pass: pick('written', 'passed') },
+    p: { rate: pick('practical', 'passRate'), n: pick('practical', 'examined'), pass: pick('practical', 'passed') },
+    first: ys[0], last: ys[ys.length - 1],
+  };
+}
+
+function write(path, html) {
+  if (RELEASE) {
+    html = html.replace(/<div class="memo"[^>]*>[\s\S]*?<\/div>/g, '')
+               .replace(/<div class="mock-bar"><div class="wrap">[\s\S]*?<\/div><\/div>/g, '');
+  }
+  const dir = path.split('/').slice(0, -1).join('/');
+  if (dir) fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path, html);
+}
+
+// 공통 조각 ------------------------------------------------------------
+const certUrl = (R, c) => `${R}certs/${c.slug}/`;
+const megaCols = (R, cur) => cfg.fields.map(f => {
+  const items = cfg.certs.filter(c => c.field === f.id);
+  return `<div class="mcol"><a class="mhub" href="${R}certs/#${f.id}"><span class="dot" style="background:${f.color}"></span>${f.name}<small>${items.length}개 자격</small></a>` +
+    items.map(c => `<a href="${certUrl(R, c)}"${c.slug === cur ? ' class="cur" aria-current="page"' : ''}>${c.name}</a>`).join('') + '</div>';
+}).join('\n');
+const footerCols = R => cfg.fields.map(f =>
+  `<div><h5>${f.name}</h5>${cfg.certs.filter(c => c.field === f.id).map(c => `<a href="${certUrl(R, c)}">${c.name}</a>`).join('')}</div>`).join('\n');
+const megaPromo = R => `<div class="mpromo"><b>분야별로 비교해 보세요</b><p>분야별 허브에서 자격증과 시험 정보를 확인할 수 있어요.</p><a class="btn btn-navy" href="${R}certs/">자격증 전체 보기</a><div class="memo" style="margin:14px 0 0"><b>드롭다운</b> · 중분류 이름은 자격증 허브(/certs/)의 해당 탭으로, 소분류는 종목 상세로 연결됩니다. data/certs.json 에서 자동 생성됩니다.</div></div>`;
+
+function headTags({ title, desc, path, index = true, type = 'website' }) {
+  const url = SITE + path;
+  return [
+    `<link rel="canonical" href="${url}">`,
+    index ? '' : '<meta name="robots" content="noindex, follow">',
+    `<meta property="og:type" content="${type}">`,
+    `<meta property="og:site_name" content="${NAME}">`,
+    `<meta property="og:title" content="${esc(title)}">`,
+    `<meta property="og:description" content="${esc(desc)}">`,
+    `<meta property="og:url" content="${url}">`,
+    '<meta property="og:locale" content="ko_KR">',
+  ].filter(Boolean).join('\n');
+}
+const crumbLd = items => ld({ '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+  itemListElement: items.map(([name, path], i) => ({ '@type': 'ListItem', position: i + 1, name, item: SITE + path })) });
+
+// 1) 메인 ---------------------------------------------------------------
+{
+  const R = '';
+  const title = '자격 인사이트 | 응시자격부터 합격까지 자격증 무료 상담';
+  const desc = '학력·경력이 부족해도 학점은행제로 응시자격을 갖추고, 산업안전기사·정보처리기사 등 주요 기사 종목은 필기·실기 온라인 특강으로 준비할 수 있습니다. 무료 상담으로 나에게 맞는 준비 순서를 확인하세요.';
+  let h = fs.readFileSync('src/index.html', 'utf8');
+  const head = headTags({ title, desc, path: '/' }) + '\n' +
+    ld({ '@context': 'https://schema.org', '@type': 'WebSite', name: NAME, alternateName: cfg.site.displayUrl, url: SITE + '/', inLanguage: 'ko-KR' }) + '\n' +
+    ld({ '@context': 'https://schema.org', '@type': 'Organization', name: NAME, url: SITE + '/' });
+  h = h.replaceAll('{{HEAD}}', head).replaceAll('{{MEGA_COLS}}', megaCols(R)).replaceAll('{{FOOTER_COLS}}', footerCols(R)).replaceAll('{{ROOT}}', R === '' ? './' : R);
+  // {{ROOT}}certs/ → ./certs/ 가 되므로 그대로 동작합니다.
+  write('index.html', h);
+}
+
+// 2) 자격증 허브 ---------------------------------------------------------
+{
+  const R = '../';
+  const title = '국가기술자격증 분야별 안내 | 자격 인사이트';
+  const desc = `안전·전기·소방·정보통신·화학·위험물·농림 분야 ${cfg.certs.length}개 자격증의 시험 과목과 최근 합격률을 분야별로 확인하세요.`;
+  const panels = cfg.fields.map((f, i) => {
+    const items = cfg.certs.filter(c => c.field === f.id);
+    return `<section class="panel" id="panel-${f.id}" role="tabpanel" aria-labelledby="tab-${f.id}" tabindex="0"${i ? ' hidden' : ''}>
+<div class="heading"><h2>${f.name} 분야 자격증</h2><span class="muted">총 ${items.length}개 종목</span></div>
+<p class="muted">${f.desc}</p>
+<div class="cards">${items.map(c => {
+      const s = statOf(c);
+      const rate = s ? `<p class="rate">${s.last.year}년 합격률 · 필기 <b>${s.last.written.passRate}%</b> · 실기 <b>${s.last.practical.passRate}%</b></p>` : '<p class="rate">합격률 통계 준비 중</p>';
+      return `<article class="cert"><span class="type" style="color:${f.color}">${c.grade}</span><h3><a href="${certUrl(R, c)}">${c.name}</a></h3><p>${c.desc}</p>${rate}<a class="detail" href="${certUrl(R, c)}">자격증 상세보기 →</a></article>`;
+    }).join('')}</div>
+</section>`;
+  }).join('\n');
+  const html = `<!DOCTYPE html>
+<html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${title}</title><meta name="description" content="${esc(desc)}">
+${headTags({ title, desc, path: '/certs/' })}
+${crumbLd([['홈', '/'], ['자격증', '/certs/']])}
+${ld({ '@context': 'https://schema.org', '@type': 'ItemList', name: '자격 인사이트 자격증 목록',
+  itemListElement: cfg.certs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, url: `${SITE}/certs/${c.slug}/` })) })}
+${FONT}
+<link rel="stylesheet" href="${R}assets/hub.css">
+</head><body>
+<header><div class="wrap"><a class="logo" href="${R}"><i></i>자격 인사이트</a><nav class="gnb"><div class="has-mega"><a class="mtrigger on" href="./" aria-current="page">자격증 <span class="caret">▾</span></a><div class="mega"><div class="wrap">${megaCols(R)}${megaPromo(R)}</div></div></div><a href="${R}#apply">응시자격</a><span>선임 기준</span><span>시험일정</span><span>취업·연봉</span><span>자격 칼럼</span></nav><div class="headercta"><a class="btn btn-line" href="#" aria-disabled="true" onclick="return false">일정 알림</a><a class="btn" href="${R}#apply">무료 상담</a></div></div></header>
+<section class="hero"><div class="wrap"><div class="crumb"><a href="${R}">홈</a> › 자격증</div><h1>국가기술자격증 한눈에 보기</h1><p>안전·전기·소방부터 정보통신·위험물·농림까지, 분야별 자격증 정보를 확인하세요.</p>
+<div class="categories" id="categories">${cfg.fields.map((f, i) => `<button class="category" data-i="${i}" aria-pressed="${i === 0}"><svg viewBox="0 0 24 24" fill="none" stroke="${f.color}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${f.icon}</svg><strong>${f.name} 분야</strong><small>${cfg.certs.filter(c => c.field === f.id).length}개 자격증 →</small></button>`).join('')}</div></div></section>
+<div class="tabbar"><div class="wrap tabs" role="tablist" aria-label="자격증 분야" id="tabs">${cfg.fields.map((f, i) => `<button role="tab" id="tab-${f.id}" aria-controls="panel-${f.id}" aria-selected="${i === 0}" tabindex="${i ? -1 : 0}" data-i="${i}">${f.name}</button>`).join('')}</div></div>
+<main class="wrap">
+${panels}
+<div class="cta" id="consult"><div><h2>나에게 맞는 자격증은 무엇일까요?</h2><p>최종학력과 경력에 맞는 준비 방법을 무료 상담으로 확인하세요.</p></div><a class="btn" href="${R}#apply">무료 상담 신청 →</a></div>
+<p class="notice">합격률은 한국산업인력공단 국가기술자격 통계(공공데이터포털, ${asOf} 조회) 기준입니다.</p>
+</main>
+<footer><div class="wrap">자격 인사이트는 공공기관이 아닌 민간 교육정보 서비스입니다. 자격·법령 정보는 반드시 큐넷과 국가법령정보센터에서 최신 기준을 확인하세요.</div></footer>
+<script>
+if(new URLSearchParams(location.search).has('memo'))document.body.classList.add('show-memo');
+const ids=${JSON.stringify(cfg.fields.map(f => f.id))};
+const cats=document.getElementById('categories'),tabs=document.getElementById('tabs');
+function show(i,update=true){if(i<0||i>=ids.length)return;
+  cats.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
+  tabs.querySelectorAll('button').forEach((b,j)=>{b.setAttribute('aria-selected',j===i);b.tabIndex=j===i?0:-1});
+  ids.forEach((id,j)=>document.getElementById('panel-'+id).hidden=j!==i);
+  if(update)history.replaceState(null,'','#'+ids[i]);}
+[cats,tabs].forEach(el=>el.addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b)show(+b.dataset.i)}));
+tabs.addEventListener('keydown',e=>{const i=+e.target.dataset.i;if(!Number.isInteger(i))return;let n;
+  if(e.key==='ArrowRight')n=(i+1)%ids.length;else if(e.key==='ArrowLeft')n=(i+ids.length-1)%ids.length;else if(e.key==='Home')n=0;else if(e.key==='End')n=ids.length-1;else return;
+  e.preventDefault();show(n);tabs.children[n].focus()});
+const fromHash=()=>{const i=ids.indexOf(location.hash.slice(1));if(i>=0)show(i,false)};
+window.addEventListener('hashchange',fromHash);fromHash();
+</script>
+</body></html>`;
+  write('certs/index.html', html);
+}
+
+// 3) 종목 상세 -----------------------------------------------------------
+for (const c of cfg.certs) {
+  const R = '../../';
+  const f = field(c.field), s = statOf(c), ct = c.content || {}, ready = isReady(c);
+  const path = `/certs/${c.slug}/`;
+  const span = s ? `${s.first.year}~${s.last.year}` : '';
+  const title = s ? `${c.name} 시험 과목·합격 기준·합격률 (${s.last.year}년 최신) | ${NAME}` : `${c.name} 시험 과목·합격 기준 | ${NAME}`;
+  const desc = s
+    ? `${c.name} 필기·실기 시험 과목과 합격 기준, ${span}년 연도별 합격률을 정리했습니다. ${s.last.year}년 필기 합격률 ${s.last.written.passRate}%, 실기 ${s.last.practical.passRate}%.`
+    : `${c.name}(${c.grade}) 시험 과목과 합격 기준을 정리합니다.`;
+
+  // GEO: 첫 문단에 바로 인용할 수 있는 사실 문장
+  const answer = s ? `한국산업인력공단 통계에 따르면 <b>${s.last.year}년 ${c.name} 필기 합격률은 ${s.last.written.passRate}%</b>(응시 ${fmt(s.last.written.examined)}명 중 ${fmt(s.last.written.passed)}명 합격), <b>실기 합격률은 ${s.last.practical.passRate}%</b>(응시 ${fmt(s.last.practical.examined)}명 중 ${fmt(s.last.practical.passed)}명 합격)입니다. 최근 ${s.years.length}년(${span}) 평균은 필기 ${avg(s.w.rate)}%, 실기 ${avg(s.p.rate)}%입니다.` : '';
+
+  // 요약 카드
+  const card = (href, k, v, sub) => `<a href="${href}"><div><span class="k">${k}</span><div class="v">${v}</div><span class="s">${sub}</span></div></a>`;
+  const cards = [];
+  if (ct.written) {
+    cards.push(card('#exam', '필기', `${ct.written.subjects.length}과목`, '객관식'));
+    cards.push(card('#exam', '합격 기준 (필기)', ct.written.summary, ct.written.summarySub));
+  } else if (s) {
+    cards.push(card('#passrate', `${s.last.year}년 필기 응시자`, `${fmt(s.last.written.examined)}<small>명</small>`, `${s.first.year}년 ${fmt(s.first.written.examined)}명`));
+    cards.push(card('#passrate', `${s.years.length}년 평균 필기 합격률`, `${avg(s.w.rate)}<small>%</small>`, span + '년'));
+  } else {
+    cards.push(card('#exam', '자격 종류', c.grade.replace('국가기술자격 · ', ''), c.grade.startsWith('국가기술') ? '국가기술자격' : '시행 기관 별도'));
+    cards.push(card('#exam', '분야', f.name, c.desc));
+  }
+  if (s) {
+    cards.push(card('#passrate', '최근 필기 합격률', `${s.last.written.passRate}<small>%</small>`, `${s.last.year}년 · 응시 ${fmt(s.last.written.examined)}명`));
+    cards.push(card('#passrate', '최근 실기 합격률', `${s.last.practical.passRate}<small>%</small>`, `${s.last.year}년 · 응시 ${fmt(s.last.practical.examined)}명`));
+  } else {
+    cards.push(card('#passrate', '합격률', '준비 중', '공식 통계 확인 후 게재'));
+    cards.push(card('#faq', '자주 묻는 질문', 'FAQ', '시험 준비 안내'));
+  }
+
+  // 시험 과목
+  const box = x => `<div class="box"><h4>${esc(x.label)}</h4><ol>${x.subjects.map(t => `<li>${esc(t)}</li>`).join('')}</ol><p>합격: ${esc(x.pass)}</p></div>`;
+  const exam = ct.written
+    ? `${ct.examNote ? `<p class="sub">${esc(ct.examNote)}</p>` : ''}<div class="two">${box(ct.written)}${ct.practical ? box(ct.practical) : ''}</div>`
+    : `<p class="sub">${c.grade}</p><div class="pending-box">${c.name}의 시험 과목과 합격 기준은 큐넷 공식 자료를 확인한 뒤 정리해 올릴 예정입니다. 그 전에는 <a href="https://www.q-net.or.kr" rel="nofollow" style="text-decoration:underline">큐넷</a>에서 최신 기준을 확인하세요.</div>`;
+
+  // 합격률
+  const passrate = s ? `<p class="answer">${answer}</p>
+    <div class="seg" id="seg"><button class="on" data-k="w">필기</button><button data-k="p">실기</button></div>
+    <p class="chart-title" id="ctitle">${c.name} 필기 합격률</p>
+    <p class="chart-sub">점선은 ${s.years.length}년 평균</p>
+    <div class="chart" id="chart"><div class="tip" id="tip"></div></div>
+    <details class="tbl"><summary>표로 보기</summary><table id="ctable"></table></details>
+    <noscript><table><thead><tr><th>연도</th><th>필기 합격률</th><th>실기 합격률</th></tr></thead><tbody>${s.years.map((y, i) => `<tr><td>${y}년</td><td>${s.w.rate[i]}%</td><td>${s.p.rate[i]}%</td></tr>`).reverse().join('')}</tbody></table></noscript>
+    <p class="src">출처: 한국산업인력공단 산업인력 국가기술자격 통계 정보(공공데이터포털), ${asOf} 조회 · 합격률 = 합격자 ÷ 응시자</p>`
+    : `<div class="pending-box">${c.name}의 연도별 합격률은 공공데이터포털 국가기술자격 통계에 포함되어 있지 않습니다. 시행 기관의 공식 통계를 확인해 추가할 예정입니다.</div>`;
+
+  // 관련 자격: 직접 지정 → 같은 분야 → 다른 분야 순으로 3개
+  const rel = [];
+  for (const r of ct.related || []) { const t = certBySlug(r.slug); if (t) rel.push({ t, why: r.why, text: r.text }); }
+  for (const t of cfg.certs.filter(x => x.field === c.field && x.slug !== c.slug)) if (rel.length < 3 && !rel.some(r => r.t === t)) rel.push({ t, why: '같은 분야', text: t.desc });
+  for (const t of cfg.certs.filter(x => x.field !== c.field && isReady(x))) if (rel.length < 3 && !rel.some(r => r.t === t)) rel.push({ t, why: '다른 분야', text: t.desc });
+  for (const t of cfg.certs.filter(x => x.field !== c.field)) if (rel.length < 3 && !rel.some(r => r.t === t)) rel.push({ t, why: '다른 분야', text: t.desc });
+  const related = rel.slice(0, 3).map(r => `<a href="${certUrl(R, r.t)}"><span class="why">${r.why}</span><b>${r.t.name}</b><span>${esc(r.text)}</span></a>`).join('');
+
+  // FAQ: 직접 작성 + 통계로 만든 질문
+  const faq = [...(ct.faq || [])];
+  if (s) {
+    faq.push({ q: `${c.name} 합격률은 어느 정도인가요?`, a: `${s.last.year}년 필기 합격률은 ${s.last.written.passRate}%, 실기 합격률은 ${s.last.practical.passRate}%입니다. 최근 ${s.years.length}년(${span}) 평균은 필기 ${avg(s.w.rate)}%, 실기 ${avg(s.p.rate)}%입니다.` });
+    const d = (s.last.written.examined - s.first.written.examined) / s.first.written.examined * 100;
+    faq.push({ q: `${c.name} 응시자는 매년 얼마나 되나요?`, a: `${s.last.year}년 필기 응시자는 ${fmt(s.last.written.examined)}명으로, ${s.first.year}년(${fmt(s.first.written.examined)}명)보다 ${Math.abs(d).toFixed(1)}% ${d >= 0 ? '늘었습니다' : '줄었습니다'}. 같은 해 실기 응시자는 ${fmt(s.last.practical.examined)}명입니다.` });
+  }
+  faq.push({ q: `${c.name} 준비는 어떻게 시작하면 좋을까요?`, a: `먼저 응시자격을 갖췄는지 확인해야 합니다. 학력이나 경력이 부족하면 학점은행제로 응시자격을 갖출 수 있습니다. 자격 인사이트 무료 상담에서 현재 학력·경력에 맞는 준비 순서를 안내해 드립니다.` });
+
+  const html = `<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(desc)}">
+${headTags({ title, desc, path, index: ready, type: 'article' })}
+${crumbLd([['홈', '/'], ['자격증', '/certs/'], [c.name, path]])}
+${ld({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(x => ({ '@type': 'Question', name: x.q, acceptedAnswer: { '@type': 'Answer', text: x.a } })) })}
+${FONT}
+<link rel="stylesheet" href="${R}assets/cert.css">
+<style>:root{--field:${f.color};--field-soft:${f.soft}}</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="logo" href="${R}"><i></i>자격 인사이트</a>
+  <nav class="gnb">
+    <div class="has-mega">
+      <a class="mtrigger on" href="${R}certs/">자격증 <span class="caret">▾</span></a>
+      <div class="mega"><div class="wrap">${megaCols(R, c.slug)}${megaPromo(R)}</div></div>
+    </div><a href="${R}#apply">응시자격</a><span>선임 기준</span><span>시험일정</span><span>취업·연봉</span><span>자격 칼럼</span>
+  </nav>
+  <div class="hdr-cta"><a class="btn btn-accent" href="#consult">무료 상담</a></div>
+</div></header>
+
+<div class="top"><div class="wrap">
+  <div class="memo"><b>① 제목 + 요약 카드</b> · build.mjs 가 data/certs.json 과 data/stats.json 으로 만든 페이지입니다. ${ready ? '본문 검수 완료 → 검색 노출(index).' : '본문(과목·합격 기준·FAQ) 작성 전이라 noindex 상태입니다. data/certs.json 에 content 를 채우고 ready:true 로 바꾸면 검색에 노출됩니다.'}</div>
+  <div class="crumb"><a href="${R}">홈</a>›<a href="${R}certs/">자격증</a>›<a href="${R}certs/#${f.id}">${f.name}</a>›<span>${c.name}</span></div>
+  <h1>${c.name} 시험 과목·합격 기준·합격률</h1>
+  <p class="lead">${esc(ct.lead || `${c.desc} 분야의 ${c.grade.replace('국가기술자격 · ', '')} 자격입니다.`)}${s ? ` 최근 ${s.years.length}년 연도별 합격률을 함께 정리했습니다.` : ''}</p>
+  <div class="summary">${cards.join('')}</div>
+</div></div>
+
+<div class="toc"><div class="wrap" id="toc">
+  <a href="#exam" class="on">시험 과목·합격 기준</a><a href="#passrate">합격률</a><a href="#related">관련 자격</a><a href="#faq">자주 묻는 질문</a>
+</div></div>
+
+<div class="wrap layout">
+<main>
+  <section id="exam">
+    <div class="memo"><b>② 시험 과목·합격 기준</b> · 정보성 검색("${c.name} 과목", "과락")을 받는 섹션. data/certs.json 의 content.written / practical 로 채웁니다.</div>
+    <h2>시험 과목과 합격 기준</h2>
+    ${exam}
+  </section>
+
+  <section id="passrate">
+    <div class="memo"><b>③ 연도별 합격률</b> · 공공데이터포털 국가기술자격 통계 API로 만든 이 페이지만의 숫자. 첫 문단은 AI 검색이 그대로 인용하기 좋은 사실 문장입니다.</div>
+    <h2>연도별 합격률</h2>
+    ${s ? `<p class="sub">${span}년 · 한국산업인력공단 통계</p>` : ''}
+    ${passrate}
+  </section>
+
+  <section id="related">
+    <div class="memo"><b>④ 관련 자격</b> · 같은 분야·상하위 등급으로 내부 링크를 걸어 크롤링 경로를 늘립니다.</div>
+    <h2>함께 보는 자격</h2>
+    <div class="rel">${related}</div>
+  </section>
+
+  <section id="faq" class="faq">
+    <div class="memo"><b>⑤ 자주 묻는 질문</b> · 직접 쓴 질문 + 통계로 자동 생성한 질문. FAQPage 구조화 데이터로도 들어갑니다.</div>
+    <h2>자주 묻는 질문</h2>
+    ${faq.map(x => `<details><summary>${esc(x.q)}</summary><p>${esc(x.a)}</p></details>`).join('\n    ')}
+  </section>
+
+  <div class="bottom-cta" id="consult">
+    <div><h2>${c.name} 준비, 어디서부터 할지 막막하다면</h2><p>내 상황에 맞는 준비 순서를 1:1 무료 상담으로 설계해 드려요</p></div>
+    <a class="btn btn-accent" href="${R}#apply">무료 상담 신청</a>
+  </div>
+</main>
+
+<aside><div class="side">
+  <div class="scard dark">
+    <h4>합격까지 무엇부터 할까?</h4>
+    <p>지금 상황을 알려 주시면 시험 준비 순서를 무료로 설계해 드려요.</p>
+    <a class="btn btn-accent" href="${R}#apply">무료 상담 신청</a>
+  </div>
+  <div class="scard">
+    <h4>${f.name} 분야 자격증</h4>
+    <p>${esc(f.desc)}</p>
+    <a class="btn btn-line" href="${R}certs/#${f.id}">분야 전체 보기</a>
+  </div>
+</div></aside>
+</div>
+
+<footer><div class="wrap">자격 인사이트는 공공기관이 아닌 민간 교육정보 서비스입니다. 자격·법령 정보는 반드시 큐넷과 국가법령정보센터에서 최신 기준을 확인하세요.</div></footer>
+<div class="mbar"><a class="btn btn-line" href="${R}certs/">자격증 전체</a><a class="btn btn-accent" href="${R}#apply">무료 상담</a></div>
+${s ? `<script type="application/json" id="cert-data">${JSON.stringify({ name: c.name, years: s.years, w: s.w, p: s.p })}</script>` : ''}
+<script src="${R}assets/cert.js" defer></script>
+</body>
+</html>`;
+  write(`certs/${c.slug}/index.html`, html);
+}
+
+// 4) 옛 주소 → 새 주소 연결 페이지 ----------------------------------------
+const redirect = (file, to) => write(file, `<!DOCTYPE html>
+<html lang="ko"><head><meta charset="UTF-8"><title>${NAME}</title>
+<meta name="robots" content="noindex"><link rel="canonical" href="${SITE}/${to}">
+<meta http-equiv="refresh" content="0; url=${to}">
+<script>location.replace('${to}'+location.search+location.hash);</script>
+</head><body><a href="${to}">${NAME}로 이동</a></body></html>
+`);
+redirect('main-page-mockup.html', './');
+redirect('certs-main.html', 'certs/');
+redirect('cert-detail-mockup.html', 'certs/industrial-safety-engineer/');
+
+// 5) sitemap.xml · robots.txt (검색 노출 대상만) ---------------------------
+const urls = ['/', '/certs/', ...cfg.certs.filter(isReady).map(c => `/certs/${c.slug}/`)];
+fs.writeFileSync('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls.map(u => `  <url><loc>${SITE}${u}</loc><lastmod>${asOf}</lastmod></url>`).join('\n')}
+</urlset>
+`);
+fs.writeFileSync('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
+
+const noidx = cfg.certs.filter(c => !isReady(c)).length;
+console.log(`완료${RELEASE ? ' (release)' : ''}: 메인 1 · 허브 1 · 종목 ${cfg.certs.length}개 (검색 노출 ${cfg.certs.length - noidx}, 본문 작성 전 noindex ${noidx}) · sitemap ${urls.length}개 URL`);

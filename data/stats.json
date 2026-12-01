@@ -1,0 +1,1275 @@
+{
+ "fetchedAt": "2026-12-01T03:34:27.350Z",
+ "baseYY": 2025,
+ "source": "한국산업인력공단 국가기술자격 통계 정보 (공공데이터포털)",
+ "certs": [
+  {
+   "field": "safety",
+   "jmCd": "1431",
+   "name": "산업안전기사",
+   "years": [
+    {
+     "year": 2025,
+     "written": {
+      "applied": 146446,
+      "examined": 90265,
+      "passed": 40772,
+      "passRate": 45.2
+     },
+     "practical": {
+      "applied": 56353,
+      "examined": 46506,
+      "passed": 31247,
+      "passRate": 67.2
+     }
+    },
+    {
+     "year": 2024,
+     "written": {
+      "applied": 133498,
+      "examined": 86032,
+      "passed": 36717,
+      "passRate": 42.7
+     },
+     "practical": {
+      "applied": 62913,
+      "examined": 52956,
+      "passed": 31191,
+      "passRate": 58.9
+     }
+    },
+    {
+     "year": 2023,
+     "written": {
+      "applied": 124482,
+      "examined": 80253,
+      "passed": 41014,
+      "passRate": 51.1
+     },
+     "practical": {
+      "applied": 60278,
+      "examined": 52776,
+      "passed": 28636,
+      "passRate": 54.3
+     }
+    },
+    {
+     "year": 2022,
+     "written": {
+      "applied": 83738,
+      "examined": 54500,
+      "passed": 26032,
+      "passRate": 47.8
+     },
+     "practical": {
+      "applied": 37976,
+      "examined": 32473,
+      "passed": 15681,
+      "passRate": 48.3
+     }
+    },
+    {
+     "year": 2021,
+     "written": {
+      "applied": 59497,
+      "examined": 41704,
+      "passed": 20205,
+      "passRate": 48.4
+     },
+     "practical": {
+      "applied": 33942,
+      "examined": 29571,
+      "passed": 15310,
+      "passRate": 51.8
+     }
+    }
+   ],
+   "hasData": true
+  },
+  {
+   "field": "safety",
+   "jmCd": "2381",
+   "name": "산업안전산업기사",
+   "years": [
+    {
+     "year": 2025,
+     "written": {
+      "applied": 61938,
+      "examined": 38295,
+      "passed": 14947,
+      "passRate": 39
+     },
+     "practical": {
+      "applied": 23499,
+      "examined": 18580,
+      "passed": 11259,
+      "passRate": 60.6
+     }
+    },
+    {
+     "year": 2024,
+     "written": {
+      "applied": 61218,
+      "examined": 39987,
+      "passed": 16045,
+      "passRate": 40.1
+     },
+     "practical": {
+      "applied": 30328,
+      "examined": 24521,
+      "passed": 10403,
+      "passRate": 42.4
+     }
+    },
+    {
+     "year": 2023,
+     "written": {
+      "applied": 59305,
+      "examined": 38901,
+      "passed": 17308,
+      "passRate": 44.5
+     },
+     "practical": {
+      "applied": 27243,
+      "examined": 22925,
+      "passed": 10746,
+      "passRate": 46.9
+     }
+    },
+    {
+     "year": 2022,
+     "written": {
+      "applied": 48463,
+      "examined": 29934,
+      "passed": 13490,
+      "passRate": 45.1
+     },
+     "practical": {
+      "applied": 22115,
+      "examined": 17989,
+      "passed": 7886,
+      "passRate": 43.8
+     }
+    },
+    {
+     "year": 2021,
+     "written": {
+      "applied": 39030,
+      "examined": 25952,
+      "passed": 12497,
+      "passRate": 48.2
+     },
+     "practical": {
+      "applied": 21241,
+      "examined": 17961,
+      "passed": 7728,
+      "passRate": 43
+     }
+    }
+   ],
+   "hasData": true
+  },
+  {
+   "field": "safety",
+   "jmCd": "1440",
+   "name": "건설안전기사",
+   "years": [
+    {
+     "year": 2025,
+     "written": {
+      "applied": 48806,
+      "examined": 30882,
+      "passed": 15530,
+      "passRate": 50.3
+     },
+     "practical": {
+      "applied": 26369,
+      "examined": 21850,
+      "passed": 9229,
+      "passRate": 42.2
+     }
+    },
+    {
+     "year": 2024,
+     "written": {
+      "applied": 48622,
+      "examined": 31594,
+      "passed": 15477,
+      "passRate": 49
+     },
+     "practical": {
+      "applied": 26112,
+      "examined": 22247,
+      "passed": 12341,
+      "passRate": 55.5
+     }
+    },
+    {
+     "year": 2023,
+     "written": {
+      "applied": 54149,
+      "examined": 34908,
+      "passed": 17932,
+      "passRate": 51.4
+     },
+     "practical": {
+      "applied": 22480,
+      "examined": 19937,
+      "passed": 12564,
+      "passRate": 63
+     }
+    },
+    {
+     "year": 2022,
+     "written": {
+      "applied": 41164,
+      "examined": 26556,
+      "passed": 12837,
+      "passRate": 48.3
+     },
+     "practical": {
+      "applied": 16720,
+      "examined": 14674,
+      "passed": 10321,
+      "passRate": 70.3
+     }
+    },
+    {
+     "year": 2021,
+     "written": {
+      "applied": 25194,
+      "examined": 17526,
+      "passed": 8044,
+      "passRate": 45.9
+     },
+     "practical": {
+      "applied": 12151,
+      "examined": 10653,
+      "passed": 5539,
+      "passRate": 52
+     }
+    }
+   ],
+   "hasData": true
+  },
+  {
+   "field": "safety",
+   "jmCd": "2390",
+   "name": "건설안전산업기사",
+   "years": [
+    {
+     "year": 2025,
+     "written": {
+      "applied": 12459,
+      "examined": 7797,
+      "passed": 2478,
+      "passRate": 31.8
+     },
+     "practical": {
+      "applied": 4268,
+      "examined": 3546,
+      "passed": 1685,
+      "passRate": 47.5
+     }
+    },
+    {
+     "year": 2024,
+     "written": {
+      "applied": 14384,
+      "examined": 9392,
+      "passed": 2953,
+      "passRate": 31.4
+     },
+     "practical": {
+      "applied": 4918,
+      "examined": 4221,
+      "passed": 2052,
+      "passRate": 48.6
+     }
+    },
+    {
+     "year": 2023,
+     "written": {
+      "applied": 17129,
+      "examined": 10908,
+      "passed": 3831,
+      "passRate": 35.1
+     },
+     "practical": {
+      "applied": 5105,
+      "examined": 4509,
+      "passed": 3027,
+      "passRate": 67.1
+     }
+    },
+    {
+     "year": 2022,
+     "written": {
+      "applied": 14736,
+      "examined": 9134,
+      "passed": 3298,
+      "passRate": 36.1
+     },
+     "practical": {
+      "applied": 4528,
+      "examined": 4016,
+      "passed": 2299,
+      "passRate": 57.2
+     }
+    },
+    {
+     "year": 2021,
+     "written": {
+      "applied": 9705,
+      "examined": 6473,
+      "passed": 2316,
+      "passRate": 35.8
+     },
+     "practical": {
+      "applied": 3132,
+      "examined": 2751,
+      "passed": 1514,
+      "passRate": 55
+     }
+    }
+   ],
+   "hasData": true
+  },
+  {
+   "field": "electric",
+   "jmCd": "1150",
+   "name": "전기기사",
+   "years": [
+    {
+     "year": 2025,
+     "written": {
+      "applied": 102657,
+      "examined": 64080,
+      "passed": 19149,
+      "passRate": 29.9
+     },
+     "practical": {
+      "applied": 47918,
+      "examined": 41957,
+      "passed": 13918,
+      "passRate": 33.2
+     }
+    },
+    {
+     "year": 2024,
+     "written": {
+      "applied": 88900,
+      "examined": 57417,
+      "passed": 15005,
+      "passRate": 26.1
+     },
+     "practical": {
+      "applied": 31054,
+      "examined": 27063,
+      "passed": 10115,
+      "passRate": 37.4
+     }
+    },
+    {
+     "year": 2023,
+     "written": {
+      "applied": 82593,
+      "examined": 51630,
+      "passed": 11477,
+      "passRate": 22.2
+     },
+     "practical": {
+      "applied": 26895,
+      "examined": 23643,
+      "passed": 8774,
+      "passRate": 37.1
+     }
+    },
+    {
+     "year": 2022,
+     "written": {
+      "applied": 78129,
+      "examined": 52187,
+      "passed": 11611,
+      "passRate": 22.2
+     },
+     "practical": {
+      "applied": 37323,
+      "examined": 32640,
+      "passed": 12901,
+      "passRate": 39.5
+     }
+    },
+    {
+     "year": 2021,
+     "written": {
+      "applied": 84588,
+      "examined": 60500,
+      "passed": 13365,
+      "passRate": 22.1
+     },
+     "practical": {
+      "applied": 38135,
+      "examined": 33816,
+      "passed": 9916,
+      "passRate": 29.3
+     }
+    }
+   ],
+   "hasData": true
+  },
+  {
+   "field": "electric",
+   "jmCd": "2140",
+   "name": "전기산업기사",
+   "years": [
+    {
+     "year": 2025,
+     "written": {
+      "applied": 51598,
+      "examined": 33021,
+      "passed": 7327,
+      "passRate": 22.2
+     },
+     "practical": {
+      "applied": 16802,
+      "examined": 14696,
+      "passed": 5694,
+      "passRate": 38.7
+     }
+    },
+    {
+     "year": 2024,
+     "written": {
+      "applied": 47476,
+      "examined": 31584,
+      "passed": 6189,
+      "passRate": 19.6
+     },
+     "practical": {
+      "applied": 12634,
+      "examined": 10961,
+      "passed": 3105,
+      "passRate": 28.3
+     }
+    },
+    {
+     "year": 2023,
+     "written": {
+      "applied": 46106,
+      "examined": 29955,
+      "passed": 5577,
+      "passRate": 18.6
+     },
+     "practical": {
+      "applied": 12864,
+      "examined": 11193,
+      "passed": 5668,
+      "passRate": 50.6
+     }
+    },
+    {
+     "year": 2022,
+     "written": {
+      "applied": 49465,
+      "examined": 31121,
+      "passed": 6692,
+      "passRate": 21.5
+     },
+     "practical": {
+      "applied": 18621,
+      "examined": 16223,
+      "passed": 3917,
+      "passRate": 24.1
+     }
+    },
+    {
+     "year": 2021,
+     "written": {
+      "applied": 54573,
+      "examined": 37892,
+      "passed": 6991,
+      "passRate": 18.4
+     },
+     "practical": {
+      "applied": 20540,
+      "examined": 18416,
+      "passed": 5020,
+      "passRate": 27.3
+     }
+    }
+   ],
+   "hasData": true
+  },
+  {
+   "field": "electric",
+   "jmCd": "1160",
+   "name": "전기공사기사",
+   "years": [
+    {
+     "year": 2025,
+     "written": {
+      "applied": 18165,
+      "examined": 11730,
+      "passed": 6429,
+      "passRate": 54.8
+     },
+     "practical": {
+      "applied": 9574,
+      "examined": 7873,
+      "passed": 4663,
+      "passRate": 59.2
+     }
+    },
+    {
+     "year": 2024,
+     "written": {
+      "applied": 17241,
+      "examined": 11578,
+      "passed": 5938,
+      "passRate": 51.3
+     },
+     "practical": {
+      "applied": 8842,
+      "examined": 6943,
+      "passed": 3461,
+      "passRate": 49.8
+     }
+    },
+    {
+     "year": 2023,
+     "written": {
+      "applied": 23830,
+      "examined": 14972,
+      "passed": 6736,
+      "passRate": 45
+     },
+     "practical": {
+      "applied": 10030,
+      "examined": 8547,
+      "passed": 5315,
+      "passRate": 62.2
+     }
+    },
+    {
+     "year": 2022,
+     "written": {
+      "applied": 20562,
+      "examined": 13583,
+      "passed": 6475,
+      "passRate": 47.7
+     },
+     "practical": {
+      "applied": 10729,
+      "examined": 9161,
+      "passed": 6037,
+      "passRate": 65.9
+     }
+    },
+    {
+     "year": 2021,
+     "written": {
+      "applied": 22172,
+      "examined": 17055,
+      "passed": 8906,
+      "passRate": 52.2
+     },
+     "practical": {
+      "applied": 12142,
+      "examined": 10658,
+      "passed": 4508,
+      "passRate": 42.3
+     }
+    }
+   ],
+   "hasData": true
+  },
+  {
+   "field": "electric",
+   "jmCd": "2150",
+   "name": "전기공사산업기사",
+   "years": [
+    {
+     "year": 2025,
+     "written": {
+      "applied": 4745,
+      "examined": 2936,
+      "passed": 937,
+      "passRate": 31.9
+     },
+     "practical": {
+      "applied": 1533,
+      "examined": 1211,
+      "passed": 427,
+      "passRate": 35.3
+     }
+    },
+    {
+     "year": 2024,
+     "written": {
+      "applied": 5138,
+      "examined": 3360,
+      "passed": 1018,
+      "passRate": 30.3
+     },
+     "practical": {
+      "applied": 1851,
+      "examined": 1427,
+      "passed": 659,
+      "passRate": 46.2
+     }
+    },
+    {
+     "year": 2023,
+     "written": {
+      "applied": 7970,
+      "examined": 4796,
+      "passed": 1274,
+      "passRate": 26.6
+     },
+     "practical": {
+      "applied": 1981,
+      "examined": 1642,
+      "passed": 439,
+      "passRate": 26.7
+     }
+    },
+    {
+     "year": 2022,
+     "written": {
+      "applied": 8153,
+      "examined": 4713,
+      "passed": 1396,
+      "passRate": 29.6
+     },
+     "practical": {
+      "applied": 2329,
+      "examined": 1944,
+      "passed": 748,
+      "passRate": 38.5
+     }
+    },
+    {
+     "year": 2021,
+     "written": {
+      "applied": 7784,
+      "examined": 5151,
+      "passed": 1544,
+      "passRate": 30
+     },
+     "practical": {
+      "applied": 2202,
+      "examined": 1864,
+      "passed": 712,
+      "passRate": 38.2
+     }
+    }
+   ],
+   "hasData": true
+  },
+  {
+   "field": "fire",
+   "jmCd": "1910",
+   "name": "소방설비기사(전기분야)",
+   "years": [
+    {
+     "year": 2025,
+     "written": {
+      "applied": 55468,
+      "examined": 33756,
+      "passed": 16914,
+      "passRate": 50.1
+     },
+     "practical": {
+      "applied": 35850,
+      "examined": 29485,
+      "passed": 7625,
+      "passRate": 25.9
+     }
+    },
+    {
+     "year": 2024,
+     "written": {
+      "applied": 48529,
+      "examined": 30163,
+      "passed": 14028,
+      "passRate": 46.5
+     },
+     "practical": {
+      "applied": 30674,
+      "examined": 24518,
+      "passed": 10134,
+      "passRate": 41.3
+     }
+    },
+    {
+     "year": 2023,
+     "written": {
+      "applied": 51687,
+      "examined": 32202,
+      "passed": 15919,
+      "passRate": 49.4
+     },
+     "practical": {
+      "applied": 24688,
+      "examined": 20843,
+      "passed": 8679,
+      "passRate": 41.6
+     }
+    },
+    {
+     "year": 2022,
+     "written": {
+      "applied": 39497,
+      "examined": 26517,
+      "passed": 11902,
+      "passRate": 44.9
+     },
+     "practical": {
+      "applied": 25558,
+      "examined": 21427,
+      "passed": 9075,
+      "passRate": 42.4
+     }
+    },
+    {
+     "year": 2021,
+     "written": {
+      "applied": 37784,
+      "examined": 27083,
+      "passed": 12483,
+      "passRate": 46.1
+     },
+     "practical": {
+      "applied": 23155,
+      "examined": 19311,
+      "passed": 6687,
+      "passRate": 34.6
+     }
+    }
+   ],
+   "hasData": true
+  },
+  {
+   "field": "fire",
+   "jmCd": "1900",
+   "name": "소방설비기사(기계분야)",
+   "years": [
+    {
+     "year": 2025,
+     "written": {
+      "applied": 37331,
+      "examined": 22919,
+      "passed": 10900,
+      "passRate": 47.6
+     },
+     "practical": {
+      "applied": 20779,
+      "examined": 16541,
+      "passed": 6028,
+      "passRate": 36.4
+     }
+    },
+    {
+     "year": 2024,
+     "written": {
+      "applied": 33487,
+      "examined": 20888,
+      "passed": 9662,
+      "passRate": 46.3
+     },
+     "practical": {
+      "applied": 23602,
+      "examined": 18587,
+      "passed": 4493,
+      "passRate": 24.2
+     }
+    },
+    {
+     "year": 2023,
+     "written": {
+      "applied": 36680,
+      "examined": 23350,
+      "passed": 10669,
+      "passRate": 45.7
+     },
+     "practical": {
+      "applied": 23796,
+      "examined": 20510,
+      "passed": 5458,
+      "passRate": 26.6
+     }
+    },
+    {
+     "year": 2022,
+     "written": {
+      "applied": 25964,
+      "examined": 17523,
+      "passed": 8206,
+      "passRate": 46.8
+     },
+     "practical": {
+      "applied": 18123,
+      "examined": 15080,
+      "passed": 2346,
+      "passRate": 15.6
+     }
+    },
+    {
+     "year": 2021,
+     "written": {
+      "applied": 24819,
+      "examined": 17736,
+      "passed": 9048,
+      "passRate": 51
+     },
+     "practical": {
+      "applied": 20926,
+      "examined": 17709,
+      "passed": 5753,
+      "passRate": 32.5
+     }
+    }
+   ],
+   "hasData": true
+  },
+  {
+   "field": "fire",
+   "jmCd": "2910",
+   "name": "소방설비산업기사(전기분야)",
+   "years": [
+    {
+     "year": 2025,
+     "written": {
+      "applied": 13016,
+      "examined": 8219,
+      "passed": 3776,
+      "passRate": 45.9
+     },
+     "practical": {
+      "applied": 6297,
+      "examined": 4917,
+      "passed": 1866,
+      "passRate": 37.9
+     }
+    },
+    {
+     "year": 2024,
+     "written": {
+      "applied": 12356,
+      "examined": 7970,
+      "passed": 3197,
+      "passRate": 40.1
+     },
+     "practical": {
+      "applied": 7054,
+      "examined": 5437,
+      "passed": 1641,
+      "passRate": 30.2
+     }
+    },
+    {
+     "year": 2023,
+     "written": {
+      "applied": 12913,
+      "examined": 8281,
+      "passed": 3697,
+      "passRate": 44.6
+     },
+     "practical": {
+      "applied": 6077,
+      "examined": 4828,
+      "passed": 1373,
+      "passRate": 28.4
+     }
+    },
+    {
+     "year": 2022,
+     "written": {
+      "applied": 11087,
+      "examined": 7413,
+      "passed": 3451,
+      "passRate": 46.6
+     },
+     "practical": {
+      "applied": 5406,
+      "examined": 4244,
+      "passed": 1971,
+      "passRate": 46.4
+     }
+    },
+    {
+     "year": 2021,
+     "written": {
+      "applied": 12261,
+      "examined": 8050,
+      "passed": 3752,
+      "passRate": 46.6
+     },
+     "practical": {
+      "applied": 5742,
+      "examined": 4719,
+      "passed": 2115,
+      "passRate": 44.8
+     }
+    }
+   ],
+   "hasData": true
+  },
+  {
+   "field": "fire",
+   "jmCd": "2900",
+   "name": "소방설비산업기사(기계분야)",
+   "years": [
+    {
+     "year": 2025,
+     "written": {
+      "applied": 6277,
+      "examined": 3903,
+      "passed": 1606,
+      "passRate": 41.1
+     },
+     "practical": {
+      "applied": 2713,
+      "examined": 2118,
+      "passed": 528,
+      "passRate": 24.9
+     }
+    },
+    {
+     "year": 2024,
+     "written": {
+      "applied": 5850,
+      "examined": 3688,
+      "passed": 1427,
+      "passRate": 38.7
+     },
+     "practical": {
+      "applied": 2509,
+      "examined": 1960,
+      "passed": 833,
+      "passRate": 42.5
+     }
+    },
+    {
+     "year": 2023,
+     "written": {
+      "applied": 6594,
+      "examined": 4240,
+      "passed": 1717,
+      "passRate": 40.5
+     },
+     "practical": {
+      "applied": 2648,
+      "examined": 2241,
+      "passed": 728,
+      "passRate": 32.5
+     }
+    },
+    {
+     "year": 2022,
+     "written": {
+      "applied": 5441,
+      "examined": 3587,
+      "passed": 1365,
+      "passRate": 38.1
+     },
+     "practical": {
+      "applied": 2383,
+      "examined": 1983,
+      "passed": 568,
+      "passRate": 28.6
+     }
+    },
+    {
+     "year": 2021,
+     "written": {
+      "applied": 5682,
+      "examined": 3724,
+      "passed": 1455,
+      "passRate": 39.1
+     },
+     "practical": {
+      "applied": 2573,
+      "examined": 2219,
+      "passed": 702,
+      "passRate": 31.6
+     }
+    }
+   ],
+   "hasData": true
+  },
+  {
+   "field": "fire",
+   "jmCd": "9658",
+   "name": "소방시설관리사",
+   "years": [
+    {
+     "year": 2025
+    },
+    {
+     "year": 2024
+    },
+    {
+     "year": 2023
+    },
+    {
+     "year": 2022
+    },
+    {
+     "year": 2021
+    }
+   ],
+   "hasData": false
+  },
+  {
+   "field": "it",
+   "jmCd": "1320",
+   "name": "정보처리기사",
+   "years": [
+    {
+     "year": 2025,
+     "written": {
+      "applied": 98301,
+      "examined": 66308,
+      "passed": 43132,
+      "passRate": 65
+     },
+     "practical": {
+      "applied": 102228,
+      "examined": 73858,
+      "passed": 16326,
+      "passRate": 22.1
+     }
+    },
+    {
+     "year": 2024,
+     "written": {
+      "applied": 96287,
+      "examined": 66169,
+      "passed": 40207,
+      "passRate": 60.8
+     },
+     "practical": {
+      "applied": 91261,
+      "examined": 68745,
+      "passed": 19881,
+      "passRate": 28.9
+     }
+    },
+    {
+     "year": 2023,
+     "written": {
+      "applied": 88359,
+      "examined": 60024,
+      "passed": 35428,
+      "passRate": 59
+     },
+     "practical": {
+      "applied": 76686,
+      "examined": 58088,
+      "passed": 12205,
+      "passRate": 21
+     }
+    },
+    {
+     "year": 2022,
+     "written": {
+      "applied": 70694,
+      "examined": 48470,
+      "passed": 27208,
+      "passRate": 56.1
+     },
+     "practical": {
+      "applied": 71955,
+      "examined": 53307,
+      "passed": 11111,
+      "passRate": 20.8
+     }
+    },
+    {
+     "year": 2021,
+     "written": {
+      "applied": 71333,
+      "examined": 51640,
+      "passed": 32865,
+      "passRate": 63.6
+     },
+     "practical": {
+      "applied": 68837,
+      "examined": 52945,
+      "passed": 16323,
+      "passRate": 30.8
+     }
+    }
+   ],
+   "hasData": true
+  },
+  {
+   "field": "chem",
+   "jmCd": "2121",
+   "name": "위험물산업기사",
+   "years": [
+    {
+     "year": 2025,
+     "written": {
+      "applied": 54316,
+      "examined": 30058,
+      "passed": 15300,
+      "passRate": 50.9
+     },
+     "practical": {
+      "applied": 28261,
+      "examined": 20747,
+      "passed": 10631,
+      "passRate": 51.2
+     }
+    },
+    {
+     "year": 2024,
+     "written": {
+      "applied": 48358,
+      "examined": 27847,
+      "passed": 13651,
+      "passRate": 49
+     },
+     "practical": {
+      "applied": 29301,
+      "examined": 21003,
+      "passed": 9567,
+      "passRate": 45.6
+     }
+    },
+    {
+     "year": 2023,
+     "written": {
+      "applied": 52406,
+      "examined": 31065,
+      "passed": 16007,
+      "passRate": 51.5
+     },
+     "practical": {
+      "applied": 25224,
+      "examined": 19896,
+      "passed": 9116,
+      "passRate": 45.8
+     }
+    },
+    {
+     "year": 2022,
+     "written": {
+      "applied": 40247,
+      "examined": 25227,
+      "passed": 13416,
+      "passRate": 53.2
+     },
+     "practical": {
+      "applied": 21863,
+      "examined": 17393,
+      "passed": 8412,
+      "passRate": 48.4
+     }
+    },
+    {
+     "year": 2021,
+     "written": {
+      "applied": 38456,
+      "examined": 25076,
+      "passed": 13886,
+      "passRate": 55.4
+     },
+     "practical": {
+      "applied": 21821,
+      "examined": 18232,
+      "passed": 8691,
+      "passRate": 47.7
+     }
+    }
+   ],
+   "hasData": true
+  },
+  {
+   "field": "agri",
+   "jmCd": "1562",
+   "name": "식물보호기사",
+   "years": [
+    {
+     "year": 2025,
+     "written": {
+      "applied": 7730,
+      "examined": 5234,
+      "passed": 3055,
+      "passRate": 58.4
+     },
+     "practical": {
+      "applied": 5001,
+      "examined": 3929,
+      "passed": 1889,
+      "passRate": 48.1
+     }
+    },
+    {
+     "year": 2024,
+     "written": {
+      "applied": 6805,
+      "examined": 4716,
+      "passed": 2581,
+      "passRate": 54.7
+     },
+     "practical": {
+      "applied": 4847,
+      "examined": 3922,
+      "passed": 1913,
+      "passRate": 48.8
+     }
+    },
+    {
+     "year": 2023,
+     "written": {
+      "applied": 6248,
+      "examined": 4264,
+      "passed": 2320,
+      "passRate": 54.4
+     },
+     "practical": {
+      "applied": 3850,
+      "examined": 3180,
+      "passed": 1210,
+      "passRate": 38.1
+     }
+    },
+    {
+     "year": 2022,
+     "written": {
+      "applied": 5586,
+      "examined": 3952,
+      "passed": 2251,
+      "passRate": 57
+     },
+     "practical": {
+      "applied": 3757,
+      "examined": 3380,
+      "passed": 1691,
+      "passRate": 50
+     }
+    },
+    {
+     "year": 2021,
+     "written": {
+      "applied": 6526,
+      "examined": 4933,
+      "passed": 2718,
+      "passRate": 55.1
+     },
+     "practical": {
+      "applied": 3666,
+      "examined": 3408,
+      "passed": 2025,
+      "passRate": 59.4
+     }
+    }
+   ],
+   "hasData": true
+  }
+ ]
+}
