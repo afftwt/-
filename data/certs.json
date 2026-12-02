@@ -3,7 +3,7 @@
     "name": "자격 인사이트",
     "url": "https://xn--i89an39a22eoa2j285e.kr",
     "displayUrl": "자격인사이트.kr",
-    "eligibilityReady": false,
+    "eligibilityReady": true,
     "eligibilityReview": [
       "4년제·전문대 졸업 경로의 '관련학과' 기준과 정보처리 분야 학과 무관 여부",
       "전문대 졸업 후 필요한 실무 경력(3년제 1년 / 2년제 2년)",
