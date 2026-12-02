@@ -948,15 +948,50 @@ ${COLUMNS.length ? ld({ '@context': 'https://schema.org', '@type': 'ItemList', i
 ${headCommon(R)}
 </head><body>
 ${navCols(R)}
-<section class="hero"><div class="wrap">
+<section class="hero col-hero"><div class="wrap">
   <div class="memo"><b>자격 칼럼</b> · 관리자 화면(Pages CMS, app.pagescms.org)에서 글을 쓰고 저장하면 GitHub Action이 자동으로 이 목록과 글 페이지를 만듭니다. "임시저장(draft)"을 켜 둔 글은 사이트에 나오지 않아요.</div>
   <div class="crumb"><a href="${R}">홈</a> › 자격 칼럼</div>
-  <h1>자격 칼럼</h1>
-  <p>상담 현장에서 가장 많이 받는 질문을 칼럼으로 풀었어요. 응시자격, 공부법, 시험 개편, 취업까지.</p>
+  <div class="col-hero-in">
+    <div>
+      <span class="eyebrow">상담 현장에서 나온 이야기</span>
+      <h1>자격 칼럼</h1>
+      <p>응시자격 만들기부터 공부법, 시험 개편 소식, 선임·취업까지. 상담에서 가장 많이 받는 질문을 칼럼으로 풀었어요.</p>
+    </div>
+    ${COLUMNS.length ? `<label class="col-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="col-q" type="search" placeholder="궁금한 자격이나 주제를 검색해 보세요" aria-label="칼럼 검색"></label>` : ''}
+  </div>
 </div></section>
-<main class="wrap" style="padding-top:26px;padding-bottom:50px">
-${COLUMNS.length ? `<div class="col-list">${COLUMNS.map(x => card(R, x)).join('')}</div>` : '<div class="col-empty"><b>첫 칼럼을 준비하고 있어요.</b><br>곧 응시자격·공부법·시험 소식을 정리한 글이 올라와요.</div>'}
-<div class="cta" style="margin-top:26px"><div><h2>내 상황에 맞는 답이 필요하다면</h2><p>칼럼에서 다루지 못한 내 경우는 무료 상담으로 바로 확인해 드려요.</p></div><a class="btn" href="${R}consult/?from=columns">무료 상담 신청 →</a></div>
+<main class="wrap col-main">
+${(() => {
+  if (!COLUMNS.length) return `<div class="col-empty"><b>첫 칼럼을 준비하고 있어요</b><p>곧 응시자격·공부법·시험 소식을 정리한 글이 올라와요. 그 전에 아래에서 바로 확인해 보세요.</p><div class="col-empty-links"><a href="${R}eligibility/">응시자격 자가진단</a><a href="${R}appointment/">선임 기준</a><a href="${R}schedule/">시험일정</a></div></div>`;
+  const fieldOfCol = x => [...new Set(x.certs.map(s => certBySlug(s)?.field).filter(Boolean))];
+  const used = cfg.fields.filter(fl => COLUMNS.some(x => fieldOfCol(x).includes(fl.id)));
+  const attrs = x => `data-f="${fieldOfCol(x).join(' ')}" data-t="${esc((x.title + ' ' + (x.description || '') + ' ' + x.certs.map(certName).join(' ')).toLowerCase())}"`;
+  const [top, ...rest] = COLUMNS;
+  const topRel = top.certs.map(certName).filter(Boolean).slice(0, 3);
+  const feature = `<a class="col-feature" href="${R}columns/${top.slug}/" ${attrs(top)}>
+    ${top.cover ? `<img src="${esc(top.cover)}" alt="">` : `<div class="ph"><span>${esc(top.title)}</span></div>`}
+    <div class="in"><span class="new">최신 칼럼</span>${topRel.length ? `<div class="chips">${topRel.map(n => `<span class="chip">${n}</span>`).join('')}</div>` : ''}<h2>${esc(top.title)}</h2><p>${esc(top.description || '')}</p><span class="meta">${top.date} · ${esc(top.author || '자격 인사이트 편집팀')}</span><span class="go">읽어 보기 →</span></div></a>`;
+  const filters = used.length > 1 ? `<div class="col-filter" role="tablist" aria-label="분야별 보기"><button type="button" class="on" data-f="">전체 <small>${COLUMNS.length}</small></button>${used.map(fl => `<button type="button" data-f="${fl.id}" style="--fc:${fl.color}"><span class="dot" style="background:${fl.color}"></span>${fl.name} <small>${COLUMNS.filter(x => fieldOfCol(x).includes(fl.id)).length}</small></button>`).join('')}</div>` : '';
+  return `${feature}
+${filters}
+<div class="col-list" id="col-list">${rest.map(x => card(R, x).replace('<a class="col-card"', `<a class="col-card" ${attrs(x)}`)).join('')}</div>
+<p class="col-none" id="col-none" hidden>찾는 칼럼이 없어요. 다른 단어로 검색하거나 <a href="${R}consult/?from=columns-search">무료 상담</a>으로 바로 물어보세요.</p>
+<script>
+(()=>{const q=document.getElementById('col-q'),btns=[...document.querySelectorAll('.col-filter button')],items=[...document.querySelectorAll('[data-t]')],none=document.getElementById('col-none');let f='';
+function apply(){const s=(q?.value||'').trim().toLowerCase();let n=0;items.forEach(el=>{const ok=(!f||el.dataset.f.split(' ').includes(f))&&(!s||el.dataset.t.includes(s));el.hidden=!ok;if(ok)n++});none.hidden=n>0;}
+btns.forEach(b=>b.addEventListener('click',()=>{f=b.dataset.f;btns.forEach(x=>x.classList.toggle('on',x===b));apply();}));q?.addEventListener('input',apply);})();
+</script>`;
+})()}
+<section class="col-topics">
+  <h2>주제별로 바로 찾기</h2>
+  <div class="topic-grid">
+    <a href="${R}eligibility/"><b>응시자격</b><span>학력·경력별 응시 조건과 자가진단</span></a>
+    <a href="${R}appointment/"><b>선임 기준</b><span>내 자격으로 선임될 수 있는 곳</span></a>
+    <a href="${R}schedule/"><b>시험일정</b><span>회차별 접수·시험·발표 일정</span></a>
+    <a href="${R}jobs/"><b>취업·연봉</b><span>분야별 취업처와 연봉 분포</span></a>
+  </div>
+</section>
+<div class="cta" style="margin:30px 0 56px"><div><h2>내 상황에 맞는 답이 필요하다면</h2><p>칼럼에서 다루지 못한 내 경우는 무료 상담으로 바로 확인해 드려요.</p></div><a class="btn" href="${R}consult/?from=columns">무료 상담 신청 →</a></div>
 </main>
 ${siteFooter(R)}
 </body></html>`);
