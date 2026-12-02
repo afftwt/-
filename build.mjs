@@ -101,7 +101,7 @@ const siteFooter = R => `<footer class="site-footer"><div class="wrap">
   <div class="memo"><b>⑨ 푸터</b> · 모든 페이지에 전체 자격 목록을 일반 텍스트 링크로 넣어 검색엔진이 모든 종목 페이지를 찾게 합니다.</div>
   <div class="fgrid">
 ${footerCols(R)}
-    <div><h5>서비스</h5><a href="${R}consult/?from=footer">무료 상담 신청</a><a href="${R}certs/">자격증 전체</a><a href="${R}schedule/">시험일정</a><a href="#">센터 소개</a><a href="#">데이터 정책</a><a href="${R}privacy/"><b>개인정보처리방침</b></a></div>
+    <div><h5>서비스</h5><a href="${R}consult/?from=footer">무료 상담 신청</a><a href="${R}certs/">자격증 전체</a><a href="${R}schedule/">시험일정</a><a href="#">센터 소개</a><a href="${R}data-policy/">데이터 정책</a><a href="${R}privacy/"><b>개인정보처리방침</b></a></div>
   </div>
   <div class="biz">${bizLine()}<br>
   본 사이트는 공공기관이 아닌 민간 서비스이며, 자격·법령 정보는 반드시 공식 기관에서 최신 기준을 확인하세요.</div>
@@ -1094,6 +1094,80 @@ addEventListener('scroll',on,{passive:true});on();})();
   fs.writeFileSync('.pages.yml', '# 자격 인사이트 관리자 화면(Pages CMS) 설정 — build.mjs 가 자동 생성합니다. 직접 고치지 마세요.\n' + YAML.stringify(pagesYml));
 }
 
+// 3-0g) 데이터 정책 (출처·기준일·계산 방법·정정 절차) ---------------------
+{
+  const R = '../';
+  const title = `데이터 정책 · 출처와 갱신 기준 | ${NAME}`;
+  const desc = `${NAME}가 사용하는 합격률·시험일정·선임 기준·연봉 데이터의 공식 출처, 기준일, 계산 방법, 갱신 주기와 오류 정정 절차를 안내합니다.`;
+  const sch = fs.existsSync('data/schedule.json') ? JSON.parse(fs.readFileSync('data/schedule.json', 'utf8')) : {};
+  const man = fs.existsSync('data/manual-stats.json') ? JSON.parse(fs.readFileSync('data/manual-stats.json', 'utf8')) : {};
+  const sal = fs.existsSync('data/salary.json') ? JSON.parse(fs.readFileSync('data/salary.json', 'utf8')) : { fields: {} };
+  const salYear = Object.values(sal.fields)[0]?.year || '';
+  const rows = [
+    ['종목별 연도별 필기·실기 합격률', '한국산업인력공단 산업인력 국가기술자격 통계 정보 (공공데이터포털 오픈 API)', `${asOf} 조회 · ${stats.baseYY || ''}년까지 최근 5년`, '연 1회 (통계 공개 후)', '자격증 허브, 종목 상세'],
+    ['국가기술자격 시험일정', '한국산업인력공단 국가자격 시험일정 조회 서비스 (공공데이터포털 오픈 API)', `${(sch.fetchedAt || '').slice(0, 10)} 조회`, '수시 (공고·변경 시)', '시험일정'],
+    ['나무의사 회차별 합격 현황', '수목진료전문가 누리집 응시합격현황 (한국산림재난안전기술공단)', `${man['tree-doctor']?.fetchedAt || ''} 확인 · 최근 5회`, '연 1회 (시험 결과 발표 후)', '나무의사'],
+    ['소방시설관리사 최종 합격자 수', '소방청 알림/소식 › 공지사항 (최종 합격자 공지)', `${man['fire-facility-manager']?.finalsFetchedAt || ''} 확인`, '연 1회 (최종 합격자 발표 후)', '소방시설관리사'],
+    ['안전관리자 선임 기준', '산업안전보건법 시행령 별표 3', '개정 2024. 6. 25.', '법령 개정 시', '선임 기준'],
+    ['전기안전관리자 선임 기준', '전기안전관리법 시행규칙 별표 8', '개정 2022. 4. 22., 시행 2023. 4. 23.', '법령 개정 시', '선임 기준'],
+    ['소방안전관리자 선임 기준', '화재의 예방 및 안전관리에 관한 법률 시행령 별표 4', '개정 2024. 5. 7.', '법령 개정 시', '선임 기준'],
+    ['위험물안전관리자 선임 기준', '위험물안전관리법 시행령 별표 6', '국가법령정보센터 현행본', '법령 개정 시', '선임 기준'],
+    ['기사·산업기사 응시자격', '국가기술자격 응시자격 기준(큐넷 안내), 학점인정 등에 관한 법률 및 교육부 질의회답', '팀 검수 후 게시', '제도 변경 시', '응시자격'],
+    ['시험 과목·합격 기준', '한국산업인력공단 출제기준·시행 공고, 각 시행기관 공고', '종목별 검수 후 게시', '출제기준 변경 시', '종목 상세'],
+    ['분야별 연봉 분포', `${sal.source || '임금직업포털'}`, `${salYear}년 조사`, '연 1회 (조사 공개 후)', '취업·연봉'],
+  ];
+  const sec = (id, h, body) => `<section class="el-sec" id="${id}"><h2>${h}</h2>${body}</section>`;
+  write('data-policy/index.html', `<!DOCTYPE html>
+<html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${title}</title><meta name="description" content="${esc(desc)}">
+${headTags({ title, desc, path: '/data-policy/' })}
+${crumbLd([['홈', '/'], ['데이터 정책', '/data-policy/']])}
+${FONT}
+<link rel="stylesheet" href="${R}assets/hub.css">
+${FOOTER_CSS(R)}
+<link rel="stylesheet" href="${R}assets/elig.css">
+<style>.dp-principles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.dp-principles div{border:1px solid var(--line);border-radius:12px;padding:16px;background:#fff}.dp-principles b{display:block;font-size:15.5px;margin-bottom:4px;color:var(--navy)}.dp-principles span{font-size:13.5px;color:var(--muted);line-height:1.6}.el-table td:first-child{font-weight:700;color:#1b1f29}.el-sec ul{margin:0;padding-left:20px;font-size:14.5px;color:#384054}.el-sec li{margin:6px 0;line-height:1.7}.el-sec p{font-size:14.5px;color:#384054;line-height:1.75}@media(max-width:960px){.dp-principles{grid-template-columns:1fr 1fr}.el-table{display:block;overflow-x:auto}}@media(max-width:600px){.dp-principles{grid-template-columns:1fr}}</style>
+</head><body>
+<header><div class="wrap"><a class="logo" href="${R}"><i></i>자격 인사이트</a><nav class="gnb"><div class="has-mega"><a class="mtrigger" href="${R}certs/">자격증 <span class="caret">▾</span></a><div class="mega"><div class="wrap">${megaCols(R)}${megaPromo(R)}</div></div></div><a href="${R}eligibility/">응시자격</a><a href="${R}appointment/">선임 기준</a><a href="${R}schedule/">시험일정</a><a href="${R}jobs/">취업·연봉</a><a href="${R}columns/">자격 칼럼</a></nav><div class="headercta"><a class="btn" href="${R}consult/?from=header">무료 상담</a></div></div></header>
+<section class="hero"><div class="wrap">
+  <div class="crumb"><a href="${R}">홈</a> › 데이터 정책</div>
+  <h1>데이터 정책</h1>
+  <p>자격 인사이트의 숫자와 기준이 어디에서 왔는지, 언제 확인했는지, 어떻게 계산했는지 투명하게 공개해요.</p>
+</div></section>
+<main class="wrap" style="padding-bottom:50px">
+${sec('principles', '네 가지 원칙', `<div class="dp-principles">
+  <div><b>공식 출처만</b><span>정부·공공기관의 통계, 오픈 API, 법령 원문만 사용해요. 출처가 서로 다르면 공식 자료를 우선해요.</span></div>
+  <div><b>출처와 기준일 표기</b><span>모든 숫자 옆에 출처와 조회·조사 시점을 함께 적어요.</span></div>
+  <div><b>사람이 검수</b><span>시험 과목·응시자격·선임 기준은 팀이 원문과 대조한 뒤 게시해요.</span></div>
+  <div><b>틀리면 바로 정정</b><span>오류가 확인되면 신속히 고치고 수정일을 남겨요.</span></div>
+</div>`)}
+${sec('sources', '데이터별 출처와 기준일', `<table class="el-table"><thead><tr><th>데이터</th><th>출처</th><th>기준</th><th>갱신 주기</th><th>쓰이는 곳</th></tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>
+<p class="src-note">법령은 국가법령정보센터(law.go.kr) 현행 원문을, 공공데이터는 공공데이터포털(data.go.kr)의 공개 데이터를 이용해요. 공공데이터는 각 제공기관이 정한 이용허락 범위 안에서 사용해요.</p>`)}
+${sec('method', '계산 방법', `<ul>
+  <li><b>합격률</b> = 합격자 수 ÷ 응시자 수 × 100이며, 소수 첫째 자리까지 반올림해요. 접수자가 아니라 실제 응시자를 기준으로 해요.</li>
+  <li><b>최근 5년 평균</b>은 연도별 합격률을 단순 평균한 값이에요. 응시자 수로 가중하지 않아요.</li>
+  <li><b>나무의사</b>는 1차는 1차 응시자 대비, 2차는 2차 응시자 대비 합격률이에요. "1차 응시자 대비 최종 합격자" 기준과는 숫자가 크게 달라요.</li>
+  <li><b>소방시설관리사</b>는 공식 회차별 통계를 확보하기 전까지 소방청이 공지한 최종 합격자 수만 보여 줘요.</li>
+  <li><b>연봉</b>은 해당 직업 종사자 전체의 연봉 분포(하위 25%, 중위값, 상위 25%)예요. 자격증 보유자만의 연봉이 아니며, 경력·지역·사업장 규모에 따라 차이가 커요.</li>
+  <li><b>선임 기준</b>은 법령 별표를 이해하기 쉽게 요약한 것이에요. 업종 분류나 예외 조항은 원문으로 최종 확인해야 해요.</li>
+</ul>`)}
+${sec('update', '갱신과 자동화', `<ul>
+  <li>합격률과 시험일정은 공공데이터포털 오픈 API에서 자동으로 수집하고, 각 페이지에 조회일을 표시해요.</li>
+  <li>API 장애 등으로 새 데이터를 받지 못하면 직전에 확인한 데이터를 그대로 유지해요.</li>
+  <li>시험일정의 "완료·진행 중·D-day" 표시는 방문자 기기의 오늘 날짜로 계산돼요.</li>
+  <li>문서 초안 작성과 데이터 정리에 자동화 도구를 쓸 수 있지만, 게시 전에는 담당자가 원문과 대조해 검수해요.</li>
+</ul>`)}
+${sec('correction', '오류 신고와 정정', `<p>잘못된 숫자나 바뀐 기준을 발견하셨다면 알려 주세요. 확인 후 신속히 고치고, 칼럼은 본문에 수정일을 표시해요.</p>
+<ul>
+  <li>대표 연락처: ${esc(BIZ.phone || '')}</li>
+  <li>온라인: <a href="${R}consult/?from=data-policy" style="text-decoration:underline">상담 신청</a> 양식의 "궁금한 점"에 오류 내용을 적어 주세요.</li>
+</ul>`)}
+${sec('disclaimer', '꼭 알아 두세요', `<p>${NAME}는 공공기관이 아닌 민간 교육정보·상담 서비스예요. 원서 접수, 응시자격 판단, 선임 신고 등 중요한 결정 전에는 큐넷(q-net.or.kr), 국가법령정보센터(law.go.kr), 각 시행기관의 최신 공고를 반드시 확인하세요.</p>`)}
+</main>
+${siteFooter(R)}
+</body></html>`);
+}
+
 // 3-1) 개인정보처리방침 ------------------------------------------------
 {
   const R = '../';
@@ -1157,7 +1231,7 @@ redirect('certs-main.html', 'certs/');
 redirect('cert-detail-mockup.html', 'certs/industrial-safety-engineer/');
 
 // 5) sitemap.xml · robots.txt (검색 노출 대상만) ---------------------------
-const urls = ['/', '/certs/', ...(cfg.site.eligibilityReady ? ['/eligibility/'] : []), ...(cfg.site.appointReady ? ['/appointment/'] : []), '/schedule/', ...(cfg.site.jobsReady ? ['/jobs/'] : []), '/columns/', ...COLUMNS.map(x => `/columns/${x.slug}/`), '/privacy/',...cfg.certs.filter(isReady).map(c => `/certs/${c.slug}/`)];
+const urls = ['/', '/certs/', ...(cfg.site.eligibilityReady ? ['/eligibility/'] : []), ...(cfg.site.appointReady ? ['/appointment/'] : []), '/schedule/', ...(cfg.site.jobsReady ? ['/jobs/'] : []), '/columns/', ...COLUMNS.map(x => `/columns/${x.slug}/`), '/data-policy/', '/privacy/',...cfg.certs.filter(isReady).map(c => `/certs/${c.slug}/`)];
 fs.writeFileSync('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map(u => `  <url><loc>${SITE}${encodeURI(u)}</loc><lastmod>${asOf}</lastmod></url>`).join('\n')}
