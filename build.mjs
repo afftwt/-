@@ -133,7 +133,10 @@ const crumbLd = items => ld({ '@context': 'https://schema.org', '@type': 'Breadc
   const title = '자격 인사이트 | 응시자격부터 합격까지 자격증 무료 상담';
   const desc = '학력·경력이 부족해도 학점은행제로 응시자격을 갖추고, 산업안전기사·정보처리기사 등 주요 기사 종목은 필기·실기 온라인 특강으로 준비할 수 있습니다. 무료 상담으로 나에게 맞는 준비 순서를 확인하세요.';
   let h = fs.readFileSync('src/index.html', 'utf8');
-  const head = headTags({ title, desc, path: '/' }) + '\n' + FOOTER_CSS('./') + '\n' +
+  // 검색엔진 소유 확인 태그 (data/certs.json 의 site.verification)
+  const V = cfg.site.verification || {};
+  const verify = [V.google && `<meta name="google-site-verification" content="${esc(V.google)}">`, V.naver && `<meta name="naver-site-verification" content="${esc(V.naver)}">`].filter(Boolean).join('\n');
+  const head = headTags({ title, desc, path: '/' }) + '\n' + (verify ? verify + '\n' : '') + FOOTER_CSS('./') + '\n' +
     ld({ '@context': 'https://schema.org', '@type': 'WebSite', name: NAME, alternateName: cfg.site.displayUrl, url: SITE + '/', inLanguage: 'ko-KR' }) + '\n' +
     ld({ '@context': 'https://schema.org', '@type': 'Organization', name: NAME, url: SITE + '/' });
   h = h.replaceAll('{{HEAD}}', head).replaceAll('{{MEGA_COLS}}', megaCols(R)).replaceAll('{{FOOTER}}', siteFooter('./')).replaceAll('{{KAKAO}}', esc(cfg.site.kakaoChat || '#')).replaceAll('{{CONSULT_ENDPOINT}}', String(cfg.site.consultEndpoint || '').replace(/[^A-Za-z0-9:/._\-?=&]/g, '')).replaceAll('{{ROOT}}', R === '' ? './' : R);
