@@ -1182,18 +1182,24 @@ ${siteFooter(R)}
   const colsBy = m => COLUMNS.filter(x => managerOf(x.author) === m);
   const cardHtml = m => {
     const cols = colsBy(m);
-    return `<article class="mg-card" id="${m.id}">
-    <div class="mg-photo"><img src="${R}assets/managers/${m.id}-480.webp" srcset="${R}assets/managers/${m.id}-480.webp 480w, ${R}assets/managers/${m.id}-960.webp 960w" sizes="(max-width:760px) calc(100vw - 40px), 240px" alt="${esc(m.name)} 매니저" width="480" height="600" decoding="async"></div>
-    <div class="mg-body">
-      <span class="mg-brand"><i></i>${NAME}</span>
-      <h2>${esc(m.name)} <small>매니저</small></h2>
-      <p class="mg-title">${esc(m.title)} · <b>${m.years}년 차</b></p>
-      <div class="mg-areas">${m.areas.map(a => `<span>${esc(a)}</span>`).join('')}</div>
-      <p class="mg-intro">“${esc(m.intro)}”</p>
-      ${cols.length ? `<div class="mg-cols"><b>${esc(m.name)} 매니저가 쓴 칼럼</b>${cols.slice(0, 3).map(x => `<a href="${R}columns/${x.slug}/">${esc(x.title)}</a>`).join('')}</div>` : ''}
-      <a class="btn" href="${R}consult/?manager=${encodeURIComponent(m.name)}&from=managers">${esc(m.name)} 매니저에게 상담 신청</a>
+    return `<div class="bc-item" id="${m.id}">
+  <article class="bc" aria-label="${esc(m.name)} 매니저 명함">
+    <div class="bc-photo"><img src="${R}assets/managers/${m.id}-480.webp" srcset="${R}assets/managers/${m.id}-480.webp 480w, ${R}assets/managers/${m.id}-960.webp 960w" sizes="(max-width:700px) calc(100vw - 40px), 270px" alt="${esc(m.name)} 매니저" width="480" height="600" decoding="async"></div>
+    <div class="bc-main">
+      <div class="bc-top"><span class="bc-logo"><i></i>${NAME}</span><span class="bc-years">${m.years}년 차</span></div>
+      <div class="bc-name"><h2>${esc(m.name)}</h2><span>매니저</span></div>
+      <p class="bc-role">${esc(m.title)}</p>
+      <hr class="bc-line">
+      <ul class="bc-areas">${m.areas.map(a => `<li>${esc(a)}</li>`).join('')}</ul>
+      <p class="bc-intro">${esc(m.intro)}</p>
+      <div class="bc-foot"><span><b>T</b> ${esc(BIZ.phone || '')}</span><span><b>W</b> ${esc(cfg.site.displayUrl || '')}</span></div>
     </div>
-  </article>`;
+  </article>
+  <div class="bc-actions">
+    <a class="btn" href="${R}consult/?manager=${encodeURIComponent(m.name)}&from=managers">${esc(m.name)} 매니저에게 상담 신청</a>
+    ${cols.length ? `<div class="bc-cols"><b>쓴 칼럼</b>${cols.slice(0, 3).map(x => `<a href="${R}columns/${x.slug}/">${esc(x.title)}</a>`).join('')}</div>` : ''}
+  </div>
+</div>`;
   };
   write('managers/index.html', `<!DOCTYPE html>
 <html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1206,31 +1212,39 @@ ${FONT}
 ${FOOTER_CSS(R)}
 <link rel="stylesheet" href="${R}assets/elig.css">
 <style>
-.mg-list{display:grid;gap:20px;margin:26px 0 10px}
-.mg-card{display:grid;grid-template-columns:240px 1fr;background:#fff;border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 10px 30px rgba(20,33,61,.06);scroll-margin-top:90px}
-.mg-photo{background:linear-gradient(160deg,#eef1f7,#e2e7f1);position:relative}
-.mg-photo img{display:block;width:100%;height:100%;min-height:300px;object-fit:cover;object-position:center 18%}
-.mg-body{padding:26px 30px;display:flex;flex-direction:column;gap:8px;position:relative}
-.mg-body::after{content:"";position:absolute;right:26px;top:26px;width:46px;height:46px;border-radius:12px;background:var(--accent);opacity:.12}
-.mg-brand{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:800;color:var(--navy);letter-spacing:.02em}
-.mg-brand i{width:16px;height:16px;border-radius:5px;background:var(--accent);position:relative}
-.mg-brand i::after{content:"";position:absolute;inset:4px;border:2px solid #fff;border-radius:50%}
-.mg-body h2{font-size:28px;margin:2px 0 0;letter-spacing:-.6px}
-.mg-body h2 small{font-size:17px;color:var(--muted);font-weight:700;margin-left:2px}
-.mg-title{margin:0;color:#384054;font-size:15px}
-.mg-title b{color:var(--accent)}
-.mg-areas{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0}
-.mg-areas span{font-size:13px;font-weight:700;background:#f3f5f9;color:var(--navy);border-radius:999px;padding:5px 11px}
-.mg-intro{margin:6px 0 4px;font-size:16px;line-height:1.75;color:#2b3142;border-left:3px solid var(--accent);padding-left:14px}
-.mg-cols{background:#fafbfc;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px}
-.mg-cols b{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
-.mg-cols a{display:block;padding:3px 0;color:#c24e0c;text-decoration:underline}
-.mg-body .btn{align-self:flex-start;margin-top:6px}
+.mg-list{display:flex;flex-direction:column;align-items:center;gap:34px;margin:34px 0 16px}
+.bc-item{width:100%;max-width:760px;scroll-margin-top:90px}
+.bc{display:grid;grid-template-columns:270px 1fr;aspect-ratio:9/5;background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 2px 4px rgba(20,33,61,.06),0 18px 40px rgba(20,33,61,.12);position:relative}
+.bc::before{content:"";position:absolute;left:270px;top:0;bottom:0;width:6px;background:linear-gradient(180deg,var(--accent),#ff9a5c)}
+.bc::after{content:"";position:absolute;right:-46px;bottom:-46px;width:150px;height:150px;border-radius:50%;border:22px solid rgba(242,107,29,.10);pointer-events:none}
+.bc-photo{background:#e9edf4}
+.bc-photo img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 18%}
+.bc-main{padding:26px 30px 22px 38px;display:flex;flex-direction:column;min-width:0;position:relative;z-index:1}
+.bc-top{display:flex;justify-content:space-between;align-items:center}
+.bc-logo{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:800;color:var(--navy)}
+.bc-logo i{width:18px;height:18px;border-radius:5px;background:var(--accent);position:relative}
+.bc-logo i::after{content:"";position:absolute;inset:4px;border:2.5px solid #fff;border-radius:50%}
+.bc-years{font-size:12px;font-weight:800;color:#fff;background:var(--navy);border-radius:999px;padding:3px 10px}
+.bc-name{display:flex;align-items:baseline;gap:8px;margin-top:auto}
+.bc-name h2{margin:0;font-size:34px;letter-spacing:2px;color:#1b1f29;line-height:1.1}
+.bc-name span{font-size:15px;font-weight:700;color:var(--muted)}
+.bc-role{margin:6px 0 0;font-size:14.5px;font-weight:700;color:var(--accent)}
+.bc-line{border:0;height:1px;background:var(--line);margin:14px 0 12px;width:100%}
+.bc-areas{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.bc-areas li{position:relative;padding-left:14px;font-size:13.5px;color:#384054;line-height:1.5}
+.bc-areas li::before{content:"";position:absolute;left:0;top:.55em;width:6px;height:6px;border-radius:1px;background:var(--navy)}
+.bc-intro{margin:10px 0 0;font-size:13px;line-height:1.6;color:var(--muted);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.bc-foot{display:flex;gap:18px;margin-top:auto;padding-top:12px;font-size:12.5px;color:#5f6675;letter-spacing:.02em}
+.bc-foot b{color:var(--accent);margin-right:3px}
+.bc-actions{display:flex;align-items:flex-start;gap:14px;margin-top:14px;flex-wrap:wrap}
+.bc-cols{flex:1;min-width:220px;font-size:14px}
+.bc-cols b{display:block;font-size:12.5px;color:var(--muted);margin-bottom:2px}
+.bc-cols a{display:block;color:#c24e0c;text-decoration:underline;padding:2px 0}
 .mg-how{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 .mg-how div{border:1px solid var(--line);border-radius:12px;padding:16px;background:#fff}
 .mg-how b{display:block;font-size:15.5px;margin-bottom:4px}
 .mg-how span{font-size:14px;color:var(--muted);line-height:1.6}
-@media(max-width:760px){.mg-card{grid-template-columns:1fr}.mg-photo img{aspect-ratio:4/3;object-position:center 22%}.mg-body{padding:22px}.mg-how{grid-template-columns:1fr}}
+@media(max-width:700px){.bc{grid-template-columns:1fr;aspect-ratio:auto}.bc::before{left:0;right:0;top:auto;bottom:auto;width:auto;height:6px}.bc-photo img{aspect-ratio:4/3;object-position:center 22%}.bc-photo{position:relative}.bc::before{top:calc((100vw - 40px) * .75)}.bc-main{padding:22px 22px 18px}.bc-name{margin-top:14px}.bc-intro{-webkit-line-clamp:unset}.bc-foot{flex-direction:column;gap:2px;margin-top:14px}.mg-how{grid-template-columns:1fr}.bc-actions .btn{width:100%}}
 </style>
 </head><body>
 <header><div class="wrap"><a class="logo" href="${R}"><i></i>자격 인사이트</a><nav class="gnb"><div class="has-mega"><a class="mtrigger" href="${R}certs/">자격증 <span class="caret">▾</span></a><div class="mega"><div class="wrap">${megaCols(R)}${megaPromo(R)}</div></div></div><a href="${R}eligibility/">응시자격</a><a href="${R}appointment/">선임 기준</a><a href="${R}schedule/">시험일정</a><a href="${R}jobs/">취업·연봉</a><a href="${R}columns/">자격 칼럼</a></nav><div class="headercta"><a class="btn" href="${R}consult/?from=header">무료 상담</a></div></div></header>
