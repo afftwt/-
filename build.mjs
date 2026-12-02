@@ -518,7 +518,7 @@ ${FOOTER_CSS(R)}
     <form id="ap1">
       <div><label for="ap-cert">보유(또는 준비 중인) 자격</label><select id="ap-cert" name="cert">${certOpts}</select></div>
       <div><label for="ap-exp">취득 후 관련 실무 경력(년)</label><input id="ap-exp" name="exp" type="number" min="0" max="40" value="0" inputmode="numeric"><p class="hint">소방은 1급 대상물 소방안전관리자 근무 경력</p></div>
-      <div><button class="btn" type="submit">확인하기</button></div>
+      <div class="btn-cell"><label aria-hidden="true">&nbsp;</label><button class="btn" type="submit">확인하기</button></div>
     </form>
     <div id="ap1-out" hidden aria-live="polite"></div>
   </div>
@@ -531,7 +531,7 @@ ${FOOTER_CSS(R)}
         <option value="con">건설업</option></select></div>
       <div class="w-people"><label for="ap-people">상시근로자 수(명)</label><input id="ap-people" name="people" type="number" min="0" value="50" inputmode="numeric"></div>
       <div class="w-amount" hidden><label for="ap-amount">공사금액(억 원)</label><input id="ap-amount" name="amount" type="number" min="0" value="100" inputmode="numeric"><div class="chk" style="margin-top:8px"><label><input type="checkbox" name="sub"> 관계수급인</label><label><input type="checkbox" name="civil"> 토목공사업</label></div></div>
-      <div><button class="btn" type="submit">계산하기</button></div>
+      <div class="btn-cell"><label aria-hidden="true">&nbsp;</label><button class="btn" type="submit">계산하기</button></div>
     </form>
     <div id="ap2-out" hidden aria-live="polite"></div>
   </div>

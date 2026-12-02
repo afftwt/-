@@ -39,7 +39,7 @@
     <form id="ap1">
       <div><label for="ap-cert">보유(또는 준비 중인) 자격</label><select id="ap-cert" name="cert"><optgroup label="안전"><option value="industrial-safety-engineer">산업안전기사</option><option value="industrial-safety-industrial-engineer">산업안전산업기사</option><option value="construction-safety-engineer">건설안전기사</option><option value="construction-safety-industrial-engineer">건설안전산업기사</option></optgroup><optgroup label="전기"><option value="electrical-engineer">전기기사</option><option value="electrical-industrial-engineer">전기산업기사</option><option value="electrical-construction-engineer">전기공사기사</option><option value="electrical-construction-industrial-engineer">전기공사산업기사</option></optgroup><optgroup label="소방"><option value="fire-protection-engineer-electrical">소방설비기사(전기)</option><option value="fire-protection-engineer-mechanical">소방설비기사(기계)</option><option value="fire-protection-industrial-engineer-electrical">소방설비산업기사(전기)</option><option value="fire-protection-industrial-engineer-mechanical">소방설비산업기사(기계)</option><option value="fire-facility-manager">소방시설관리사</option></optgroup><optgroup label="정보통신"><option value="information-processing-engineer">정보처리기사</option></optgroup><optgroup label="화학·위험물"><option value="hazardous-materials-industrial-engineer">위험물산업기사</option></optgroup><optgroup label="농림·수목"><option value="tree-doctor">나무의사</option><option value="plant-protection-engineer">식물보호기사</option></optgroup></select></div>
       <div><label for="ap-exp">취득 후 관련 실무 경력(년)</label><input id="ap-exp" name="exp" type="number" min="0" max="40" value="0" inputmode="numeric"><p class="hint">소방은 1급 대상물 소방안전관리자 근무 경력</p></div>
-      <div><button class="btn" type="submit">확인하기</button></div>
+      <div class="btn-cell"><label aria-hidden="true">&nbsp;</label><button class="btn" type="submit">확인하기</button></div>
     </form>
     <div id="ap1-out" hidden aria-live="polite"></div>
   </div>
@@ -52,7 +52,7 @@
         <option value="con">건설업</option></select></div>
       <div class="w-people"><label for="ap-people">상시근로자 수(명)</label><input id="ap-people" name="people" type="number" min="0" value="50" inputmode="numeric"></div>
       <div class="w-amount" hidden><label for="ap-amount">공사금액(억 원)</label><input id="ap-amount" name="amount" type="number" min="0" value="100" inputmode="numeric"><div class="chk" style="margin-top:8px"><label><input type="checkbox" name="sub"> 관계수급인</label><label><input type="checkbox" name="civil"> 토목공사업</label></div></div>
-      <div><button class="btn" type="submit">계산하기</button></div>
+      <div class="btn-cell"><label aria-hidden="true">&nbsp;</label><button class="btn" type="submit">계산하기</button></div>
     </form>
     <div id="ap2-out" hidden aria-live="polite"></div>
   </div>

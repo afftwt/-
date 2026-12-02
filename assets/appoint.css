@@ -2,7 +2,9 @@
 .ap-tabs{display:flex;gap:8px;margin:0 0 16px}
 .ap-tabs button{flex:1;border:1px solid #e9c9b3;background:#fff;border-radius:10px;padding:12px;font-weight:700;color:#5f6675;cursor:pointer}
 .ap-tabs button[aria-selected=true]{border-color:var(--accent);color:var(--accent);background:#fff1e8}
-.ap-pane form{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 16px;align-items:end}
+.ap-pane form{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 16px;align-items:start}
+.ap-pane .btn-cell label{visibility:hidden}
+.ap-pane .btn-cell .btn{height:46px}
 .ap-pane .chk{display:flex;gap:16px;flex-wrap:wrap;font-size:14px}
 .ap-pane .chk label{display:flex;gap:6px;align-items:center;font-weight:600;margin:0}
 .ap-pane .chk input{width:auto}
