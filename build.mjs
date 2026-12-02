@@ -10,6 +10,10 @@ import YAML from 'yaml';
 const RELEASE = process.argv.includes('--release');
 const cfg = JSON.parse(fs.readFileSync('data/certs.json', 'utf8'));
 
+// 담당 매니저: data/managers.json (칼럼 작성자 이름에 매니저 이름이 들어가면 서로 연결)
+const MANAGERS = fs.existsSync('data/managers.json') ? JSON.parse(fs.readFileSync('data/managers.json', 'utf8')).managers : [];
+const managerOf = author => MANAGERS.find(m => String(author || '').includes(m.name));
+
 // 자격 칼럼: content/columns/*.md (관리자 화면 Pages CMS에서 작성 → 저장하면 GitHub Action이 다시 빌드)
 const COLUMNS = (fs.existsSync('content/columns') ? fs.readdirSync('content/columns') : [])
   .filter(f => f.endsWith('.md'))
@@ -101,7 +105,7 @@ const siteFooter = R => `<footer class="site-footer"><div class="wrap">
   <div class="memo"><b>⑨ 푸터</b> · 모든 페이지에 전체 자격 목록을 일반 텍스트 링크로 넣어 검색엔진이 모든 종목 페이지를 찾게 합니다.</div>
   <div class="fgrid">
 ${footerCols(R)}
-    <div><h5>서비스</h5><a href="${R}consult/?from=footer">무료 상담 신청</a><a href="${R}certs/">자격증 전체</a><a href="${R}schedule/">시험일정</a><a href="#">센터 소개</a><a href="${R}data-policy/">데이터 정책</a><a href="${R}privacy/"><b>개인정보처리방침</b></a></div>
+    <div><h5>서비스</h5><a href="${R}consult/?from=footer">무료 상담 신청</a><a href="${R}certs/">자격증 전체</a><a href="${R}schedule/">시험일정</a><a href="${R}managers/">담당 매니저</a><a href="${R}data-policy/">데이터 정책</a><a href="${R}privacy/"><b>개인정보처리방침</b></a></div>
   </div>
   <div class="biz">${bizLine()}<br>
   본 사이트는 공공기관이 아닌 민간 서비스이며, 자격·법령 정보는 반드시 공식 기관에서 최신 기준을 확인하세요.</div>
@@ -887,6 +891,7 @@ ${FOOTER_CSS(R)}
     <form id="cf" data-endpoint="${endpoint}" novalidate>
       <h2>무료 상담 신청</h2>
       <p class="qs">1분이면 충분해요. 상담은 무료예요.</p>
+      <p id="cf-manager" hidden style="align-items:center;gap:10px;background:#fff7f1;border:1px solid #ffd9c2;border-radius:10px;padding:8px 12px;margin:0 0 4px;font-size:14px"></p>
       <label for="cf-cert">관심 자격</label><select id="cf-cert" name="cert">${certOpts}</select>
       <div class="row">
         <div><label for="cf-edu">최종 학력</label><select id="cf-edu" name="edu"><option>고등학교 졸업</option><option>전문대 졸업</option><option>4년제 졸업</option><option>대학 중퇴</option><option>학점은행제 진행 중</option></select></div>
@@ -1018,6 +1023,7 @@ ${siteFooter(R)}
     const rel = x.certs.map(certBySlug).filter(Boolean);
     const others = COLUMNS.filter(y => y !== x).slice(0, 3);
     const author = x.author || '자격 인사이트 편집팀';
+    const mg = managerOf(author);
     const firstCert = rel[0];
     const consultHref = `${R}consult/?${firstCert ? `cert=${encodeURIComponent(firstCert.name)}&` : ''}from=column`;
     const tocLinks = tocItems.map(t => `<a href="#${t.id}">${t.text}</a>`).join('');
@@ -1027,7 +1033,7 @@ ${siteFooter(R)}
 ${headTags({ title, desc, path, type: 'article' })}
 ${x.cover ? `<meta property="og:image" content="${esc(x.cover.startsWith('http') ? x.cover : SITE + x.cover)}">` : ''}
 ${crumbLd([['홈', '/'], ['자격 칼럼', '/columns/'], [x.title, path]])}
-${ld({ '@context': 'https://schema.org', '@type': 'Article', headline: x.title, description: desc, datePublished: x.date, dateModified: x.updated ? new Date(x.updated).toISOString().slice(0, 10) : x.date, author: { '@type': 'Person', name: author }, publisher: { '@type': 'Organization', name: NAME, url: SITE + '/' }, mainEntityOfPage: SITE + encodeURI(path), ...(x.cover ? { image: x.cover.startsWith('http') ? x.cover : SITE + x.cover } : {}) })}
+${ld({ '@context': 'https://schema.org', '@type': 'Article', headline: x.title, description: desc, datePublished: x.date, dateModified: x.updated ? new Date(x.updated).toISOString().slice(0, 10) : x.date, author: mg ? { '@type': 'Person', name: mg.name, jobTitle: mg.title, url: `${SITE}/managers/#${mg.id}` } : { '@type': 'Organization', name: author }, publisher: { '@type': 'Organization', name: NAME, url: SITE + '/' }, mainEntityOfPage: SITE + encodeURI(path), ...(x.cover ? { image: x.cover.startsWith('http') ? x.cover : SITE + x.cover } : {}) })}
 ${headCommon(R)}
 </head><body>
 ${navCols(R)}
@@ -1046,7 +1052,7 @@ ${navCols(R)}
       ${tocItems.length > 1 ? `<div class="toc-mobile"><details><summary>목차 (${tocItems.length})</summary>${tocLinks}</details></div>` : ''}
       ${summary.length ? `<div class="art-summary"><b>3줄 요약</b><ul>${summary.map(s => `<li>${esc(s)}</li>`).join('')}</ul></div>` : ''}
       <article class="art" id="art">${html}</article>
-      <div class="art-author"><i>${esc(author.slice(0, 1))}</i><div><b>${esc(author)}</b>${esc(x.authorBio || '자격 인사이트 상담팀 · 응시자격 설계와 시험 준비를 상담합니다.')}</div></div>
+      ${mg ? `<a class="art-author" href="${R}managers/#${mg.id}"><img src="${R}${mg.photo.slice(1)}" alt="" width="56" height="56" style="width:56px;height:56px;border-radius:50%;object-fit:cover;flex:none"><div><b>${esc(mg.name)} 매니저 <span style="font-weight:600;color:var(--muted);font-size:13.5px">· ${esc(mg.title)} ${mg.years}년 차</span></b>${esc(x.authorBio || mg.intro)}<span style="display:block;margin-top:4px;color:#c24e0c;font-weight:700;font-size:13.5px">매니저 소개 보기 →</span></div></a>` : `<div class="art-author"><i>${esc(author.slice(0, 1))}</i><div><b>${esc(author)}</b>${esc(x.authorBio || '자격 인사이트 상담팀 · 응시자격 설계와 시험 준비를 상담합니다.')}</div></div>`}
     </div>
     <aside class="art-side">
       ${tocItems.length > 1 ? `<div class="toc-box" id="toc" role="navigation" aria-label="목차"><b>목차</b>${tocLinks}</div>` : ''}
@@ -1082,7 +1088,7 @@ addEventListener('scroll',on,{passive:true});on();})();
         { name: 'summary', label: '3줄 요약', type: 'text', description: '본문 위 요약 상자에 나와요. 한 줄에 한 문장씩, 2~4줄로 적어 주세요. AI 검색이 인용하기 좋은 핵심 문장이에요.' },
         { name: 'date', label: '발행일', type: 'date', required: true },
         { name: 'updated', label: '수정일', type: 'date', description: '내용을 크게 고쳤을 때만 넣어 주세요.' },
-        { name: 'author', label: '작성자', type: 'string', required: true, default: '자격 인사이트 편집팀' },
+        { name: 'author', label: '작성자', type: 'select', required: true, default: '자격 인사이트 편집팀', options: { values: [...MANAGERS.map(m => `${m.name} 매니저`), '자격 인사이트 편집팀'] }, description: '매니저를 고르면 글 아래에 매니저 명함이 붙고, 매니저 소개 페이지에도 이 글이 연결돼요.' },
         { name: 'authorBio', label: '작성자 소개', type: 'string', description: '예: 학점은행제 응시자격 상담 5년 차' },
         { name: 'certs', label: '관련 자격', type: 'select', options: { multiple: true, values: cfg.certs.map(c => ({ value: c.slug, label: c.name })) }, description: '고른 자격의 상세 페이지에 이 칼럼이 함께 나와요.' },
         { name: 'cover', label: '대표 이미지', type: 'image', description: '가로형(16:9)을 권장해요. 없으면 제목 카드가 자동으로 만들어져요.' },
@@ -1168,6 +1174,87 @@ ${siteFooter(R)}
 </body></html>`);
 }
 
+// 3-0h) 담당 매니저 소개 (명함) --------------------------------------------
+{
+  const R = '../';
+  const title = `담당 매니저 소개 · 학점은행제 학습설계 매니저 | ${NAME}`;
+  const desc = `기사·산업기사 응시자격과 학점은행제 학습설계를 상담하는 ${NAME} 담당 매니저 ${MANAGERS.map(m => m.name).join('·')}을 소개합니다.`;
+  const colsBy = m => COLUMNS.filter(x => managerOf(x.author) === m);
+  const cardHtml = m => {
+    const cols = colsBy(m);
+    return `<article class="mg-card" id="${m.id}">
+    <div class="mg-photo"><img src="${R}${m.photo.replace(/^\//, '')}" alt="${esc(m.name)} 매니저" width="240" height="240" loading="lazy"></div>
+    <div class="mg-body">
+      <span class="mg-brand"><i></i>${NAME}</span>
+      <h2>${esc(m.name)} <small>매니저</small></h2>
+      <p class="mg-title">${esc(m.title)} · <b>${m.years}년 차</b></p>
+      <div class="mg-areas">${m.areas.map(a => `<span>${esc(a)}</span>`).join('')}</div>
+      <p class="mg-intro">“${esc(m.intro)}”</p>
+      ${cols.length ? `<div class="mg-cols"><b>${esc(m.name)} 매니저가 쓴 칼럼</b>${cols.slice(0, 3).map(x => `<a href="${R}columns/${x.slug}/">${esc(x.title)}</a>`).join('')}</div>` : ''}
+      <a class="btn" href="${R}consult/?manager=${encodeURIComponent(m.name)}&from=managers">${esc(m.name)} 매니저에게 상담 신청</a>
+    </div>
+  </article>`;
+  };
+  write('managers/index.html', `<!DOCTYPE html>
+<html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${title}</title><meta name="description" content="${esc(desc)}">
+${headTags({ title, desc, path: '/managers/' })}
+${crumbLd([['홈', '/'], ['담당 매니저', '/managers/']])}
+${ld({ '@context': 'https://schema.org', '@graph': MANAGERS.map(m => ({ '@type': 'Person', '@id': `${SITE}/managers/#${m.id}`, name: m.name, jobTitle: m.title, description: m.intro, image: SITE + m.photo, knowsAbout: m.areas, worksFor: { '@type': 'Organization', name: NAME, url: SITE + '/' } })) })}
+${FONT}
+<link rel="stylesheet" href="${R}assets/hub.css">
+${FOOTER_CSS(R)}
+<link rel="stylesheet" href="${R}assets/elig.css">
+<style>
+.mg-list{display:grid;gap:20px;margin:26px 0 10px}
+.mg-card{display:grid;grid-template-columns:240px 1fr;background:#fff;border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 10px 30px rgba(20,33,61,.06);scroll-margin-top:90px}
+.mg-photo{background:linear-gradient(160deg,#eef1f7,#e2e7f1);position:relative}
+.mg-photo img{display:block;width:100%;height:100%;object-fit:cover;aspect-ratio:1/1}
+.mg-body{padding:26px 30px;display:flex;flex-direction:column;gap:8px;position:relative}
+.mg-body::after{content:"";position:absolute;right:26px;top:26px;width:46px;height:46px;border-radius:12px;background:var(--accent);opacity:.12}
+.mg-brand{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:800;color:var(--navy);letter-spacing:.02em}
+.mg-brand i{width:16px;height:16px;border-radius:5px;background:var(--accent);position:relative}
+.mg-brand i::after{content:"";position:absolute;inset:4px;border:2px solid #fff;border-radius:50%}
+.mg-body h2{font-size:28px;margin:2px 0 0;letter-spacing:-.6px}
+.mg-body h2 small{font-size:17px;color:var(--muted);font-weight:700;margin-left:2px}
+.mg-title{margin:0;color:#384054;font-size:15px}
+.mg-title b{color:var(--accent)}
+.mg-areas{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0}
+.mg-areas span{font-size:13px;font-weight:700;background:#f3f5f9;color:var(--navy);border-radius:999px;padding:5px 11px}
+.mg-intro{margin:6px 0 4px;font-size:16px;line-height:1.75;color:#2b3142;border-left:3px solid var(--accent);padding-left:14px}
+.mg-cols{background:#fafbfc;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px}
+.mg-cols b{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
+.mg-cols a{display:block;padding:3px 0;color:#c24e0c;text-decoration:underline}
+.mg-body .btn{align-self:flex-start;margin-top:6px}
+.mg-how{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.mg-how div{border:1px solid var(--line);border-radius:12px;padding:16px;background:#fff}
+.mg-how b{display:block;font-size:15.5px;margin-bottom:4px}
+.mg-how span{font-size:14px;color:var(--muted);line-height:1.6}
+@media(max-width:760px){.mg-card{grid-template-columns:1fr}.mg-photo img{aspect-ratio:4/3;object-position:center 22%}.mg-body{padding:22px}.mg-how{grid-template-columns:1fr}}
+</style>
+</head><body>
+<header><div class="wrap"><a class="logo" href="${R}"><i></i>자격 인사이트</a><nav class="gnb"><div class="has-mega"><a class="mtrigger" href="${R}certs/">자격증 <span class="caret">▾</span></a><div class="mega"><div class="wrap">${megaCols(R)}${megaPromo(R)}</div></div></div><a href="${R}eligibility/">응시자격</a><a href="${R}appointment/">선임 기준</a><a href="${R}schedule/">시험일정</a><a href="${R}jobs/">취업·연봉</a><a href="${R}columns/">자격 칼럼</a></nav><div class="headercta"><a class="btn" href="${R}consult/?from=header">무료 상담</a></div></div></header>
+<section class="hero"><div class="wrap">
+  <div class="crumb"><a href="${R}">홈</a> › 담당 매니저</div>
+  <h1>담당 매니저 소개</h1>
+  <p>학점은행제 학습설계 경력 7~8년 차 매니저가 응시자격 확인부터 이수 계획, 시험 일정까지 함께 챙겨요.</p>
+</div></section>
+<main class="wrap" style="padding-bottom:50px">
+  <div class="mg-list">${MANAGERS.map(cardHtml).join('\n')}</div>
+  <section class="el-sec">
+    <h2>상담은 이렇게 도와드려요</h2>
+    <div class="mg-how">
+      <div><b>응시요건 확인</b><span>최종 학력, 이수 학점, 경력으로 지금 응시할 수 있는지 먼저 확인해요.</span></div>
+      <div><b>학점은행제 이수 계획</b><span>부족한 학점을 계산하고 일상에서 무리 없는 과목 구성을 함께 짜요.</span></div>
+      <div><b>시험 일정까지 관리</b><span>학점인정 신청 시기와 목표 시험 회차를 맞춰 빠뜨리는 단계가 없게 해요.</span></div>
+    </div>
+  </section>
+  <div class="cta"><div><h2>어느 매니저와 상담할지 고민된다면</h2><p>상담을 신청하시면 목표 자격과 상황에 맞는 매니저가 연락드려요.</p></div><a class="btn" href="${R}consult/?from=managers">무료 상담 신청 →</a></div>
+</main>
+${siteFooter(R)}
+</body></html>`);
+}
+
 // 3-1) 개인정보처리방침 ------------------------------------------------
 {
   const R = '../';
@@ -1231,7 +1318,7 @@ redirect('certs-main.html', 'certs/');
 redirect('cert-detail-mockup.html', 'certs/industrial-safety-engineer/');
 
 // 5) sitemap.xml · robots.txt (검색 노출 대상만) ---------------------------
-const urls = ['/', '/certs/', ...(cfg.site.eligibilityReady ? ['/eligibility/'] : []), ...(cfg.site.appointReady ? ['/appointment/'] : []), '/schedule/', ...(cfg.site.jobsReady ? ['/jobs/'] : []), '/columns/', ...COLUMNS.map(x => `/columns/${x.slug}/`), '/data-policy/', '/privacy/',...cfg.certs.filter(isReady).map(c => `/certs/${c.slug}/`)];
+const urls = ['/', '/certs/', ...(cfg.site.eligibilityReady ? ['/eligibility/'] : []), ...(cfg.site.appointReady ? ['/appointment/'] : []), '/schedule/', ...(cfg.site.jobsReady ? ['/jobs/'] : []), '/columns/', ...COLUMNS.map(x => `/columns/${x.slug}/`), '/managers/', '/data-policy/', '/privacy/',...cfg.certs.filter(isReady).map(c => `/certs/${c.slug}/`)];
 fs.writeFileSync('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map(u => `  <url><loc>${SITE}${encodeURI(u)}</loc><lastmod>${asOf}</lastmod></url>`).join('\n')}

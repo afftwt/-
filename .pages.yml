@@ -54,9 +54,16 @@ content:
         description: 내용을 크게 고쳤을 때만 넣어 주세요.
       - name: author
         label: 작성자
-        type: string
+        type: select
         required: true
         default: 자격 인사이트 편집팀
+        options:
+          values:
+            - 노희진 매니저
+            - 박가영 매니저
+            - 조재희 매니저
+            - 자격 인사이트 편집팀
+        description: 매니저를 고르면 글 아래에 매니저 명함이 붙고, 매니저 소개 페이지에도 이 글이 연결돼요.
       - name: authorBio
         label: 작성자 소개
         type: string
