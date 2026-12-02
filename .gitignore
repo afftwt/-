@@ -7,3 +7,6 @@ api-samples/
 node_modules/
 .claude/settings.local.json
 .claude/
+
+# 명함 PNG(로컬 보관용)
+명함/

@@ -1192,7 +1192,7 @@ ${siteFooter(R)}
       <hr class="bc-line">
       <ul class="bc-areas">${m.areas.map(a => `<li>${esc(a)}</li>`).join('')}</ul>
       <p class="bc-intro">${esc(m.intro)}</p>
-      <div class="bc-foot"><span><b>T</b> ${esc(BIZ.phone || '')}</span><span><b>W</b> ${esc(cfg.site.displayUrl || '')}</span></div>
+      <div class="bc-foot"><a href="tel:${esc((m.phone || BIZ.phone || '').replace(/[^0-9]/g, ''))}"><b>T</b> ${esc(m.phone || BIZ.phone || '')}</a>${m.email ? `<a href="mailto:${esc(m.email)}"><b>E</b> ${esc(m.email)}</a>` : ''}<span><b>W</b> ${esc(cfg.site.displayUrl || '')}</span></div>
     </div>
   </article>
   <div class="bc-actions">
@@ -1234,7 +1234,15 @@ ${FOOTER_CSS(R)}
 .bc-areas li{position:relative;padding-left:14px;font-size:13.5px;color:#384054;line-height:1.5}
 .bc-areas li::before{content:"";position:absolute;left:0;top:.55em;width:6px;height:6px;border-radius:1px;background:var(--navy)}
 .bc-intro{margin:10px 0 0;font-size:13px;line-height:1.6;color:var(--muted);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.bc-foot{display:flex;gap:18px;margin-top:auto;padding-top:12px;font-size:12.5px;color:#5f6675;letter-spacing:.02em}
+.bc-foot{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:auto;padding-top:12px;font-size:12.5px;color:#5f6675;letter-spacing:.02em}
+.bc-foot a{color:inherit}.bc-foot a:hover{color:var(--navy)}
+/* 명함 PNG 저장용 화면: /managers/?card=<id>  (해당 명함만, 그림자·모서리 없이) */
+html.bc-export body{margin:0;background:#fff;overflow:hidden}
+html.bc-export body > *:not(main),html.bc-export main > *:not(.mg-list),html.bc-export .bc-item:not(.on),html.bc-export .bc-actions{display:none!important}
+html.bc-export main{padding:0!important;margin:0!important;max-width:none!important}
+html.bc-export .mg-list{margin:0;gap:0;display:block}
+html.bc-export .bc-item{max-width:none;width:760px}
+html.bc-export .bc{border-radius:0;box-shadow:none;width:760px;height:422px;aspect-ratio:auto}
 .bc-foot b{color:var(--accent);margin-right:3px}
 .bc-actions{display:flex;align-items:flex-start;gap:14px;margin-top:14px;flex-wrap:wrap}
 .bc-cols{flex:1;min-width:220px;font-size:14px}
@@ -1255,6 +1263,7 @@ ${FOOTER_CSS(R)}
 </div></section>
 <main class="wrap" style="padding-bottom:50px">
   <div class="mg-list">${MANAGERS.map(cardHtml).join('\n')}</div>
+  <script>(()=>{const id=new URLSearchParams(location.search).get('card');if(!id)return;const el=document.getElementById(id);if(!el)return;document.documentElement.classList.add('bc-export');el.classList.add('on');})();</script>
   <section class="el-sec">
     <h2>상담은 이렇게 도와드려요</h2>
     <div class="mg-how">
