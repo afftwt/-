@@ -150,7 +150,7 @@ ${FONT}
 <link rel="stylesheet" href="${R}assets/hub.css">
 ${FOOTER_CSS(R)}
 </head><body>
-<header><div class="wrap"><a class="logo" href="${R}"><i></i>자격 인사이트</a><nav class="gnb"><div class="has-mega"><a class="mtrigger on" href="./" aria-current="page">자격증 <span class="caret">▾</span></a><div class="mega"><div class="wrap">${megaCols(R)}${megaPromo(R)}</div></div></div><a href="${R}eligibility/">응시자격</a><a href="${R}appointment/">선임 기준</a><a href="${R}schedule/">시험일정</a><span>취업·연봉</span><span>자격 칼럼</span></nav><div class="headercta"><a class="btn btn-line" href="#" aria-disabled="true" onclick="return false">일정 알림</a><a class="btn" href="${R}#apply">무료 상담</a></div></div></header>
+<header><div class="wrap"><a class="logo" href="${R}"><i></i>자격 인사이트</a><nav class="gnb"><div class="has-mega"><a class="mtrigger on" href="./" aria-current="page">자격증 <span class="caret">▾</span></a><div class="mega"><div class="wrap">${megaCols(R)}${megaPromo(R)}</div></div></div><a href="${R}eligibility/">응시자격</a><a href="${R}appointment/">선임 기준</a><a href="${R}schedule/">시험일정</a><a href="${R}jobs/">취업·연봉</a><span>자격 칼럼</span></nav><div class="headercta"><a class="btn btn-line" href="#" aria-disabled="true" onclick="return false">일정 알림</a><a class="btn" href="${R}#apply">무료 상담</a></div></div></header>
 <section class="hero"><div class="wrap"><div class="crumb"><a href="${R}">홈</a> › 자격증</div><h1>국가기술자격증 한눈에 보기</h1><p>안전·전기·소방부터 정보통신·위험물·농림까지, 분야별 자격증 정보를 확인하세요.</p>
 <div class="categories" id="categories">${cfg.fields.map((f, i) => `<button class="category" data-i="${i}" aria-pressed="${i === 0}"><svg viewBox="0 0 24 24" fill="none" stroke="${f.color}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${f.icon}</svg><strong>${f.name} 분야</strong><small>${cfg.certs.filter(c => c.field === f.id).length}개 자격증 →</small></button>`).join('')}</div></div></section>
 <div class="tabbar"><div class="wrap tabs" role="tablist" aria-label="자격증 분야" id="tabs">${cfg.fields.map((f, i) => `<button role="tab" id="tab-${f.id}" aria-controls="panel-${f.id}" aria-selected="${i === 0}" tabindex="${i ? -1 : 0}" data-i="${i}">${f.name}</button>`).join('')}</div></div>
@@ -284,7 +284,7 @@ ${FOOTER_CSS(R)}
     <div class="has-mega">
       <a class="mtrigger on" href="${R}certs/">자격증 <span class="caret">▾</span></a>
       <div class="mega"><div class="wrap">${megaCols(R, c.slug)}${megaPromo(R)}</div></div>
-    </div><a href="${R}eligibility/">응시자격</a><a href="${R}appointment/">선임 기준</a><a href="${R}schedule/">시험일정</a><span>취업·연봉</span><span>자격 칼럼</span>
+    </div><a href="${R}eligibility/">응시자격</a><a href="${R}appointment/">선임 기준</a><a href="${R}schedule/">시험일정</a><a href="${R}jobs/">취업·연봉</a><span>자격 칼럼</span>
   </nav>
   <div class="hdr-cta"><a class="btn btn-accent" href="#consult">무료 상담</a></div>
 </div></header>
@@ -394,7 +394,7 @@ ${FONT}
 ${FOOTER_CSS(R)}
 <link rel="stylesheet" href="${R}assets/elig.css">
 </head><body>
-<header><div class="wrap"><a class="logo" href="${R}"><i></i>자격 인사이트</a><nav class="gnb"><div class="has-mega"><a class="mtrigger" href="${R}certs/">자격증 <span class="caret">▾</span></a><div class="mega"><div class="wrap">${megaCols(R)}${megaPromo(R)}</div></div></div><a class="on" href="./" aria-current="page">응시자격</a><a href="${R}appointment/">선임 기준</a><a href="${R}schedule/">시험일정</a><span>취업·연봉</span><span>자격 칼럼</span></nav><div class="headercta"><a class="btn" href="${R}#apply">무료 상담</a></div></div></header>
+<header><div class="wrap"><a class="logo" href="${R}"><i></i>자격 인사이트</a><nav class="gnb"><div class="has-mega"><a class="mtrigger" href="${R}certs/">자격증 <span class="caret">▾</span></a><div class="mega"><div class="wrap">${megaCols(R)}${megaPromo(R)}</div></div></div><a class="on" href="./" aria-current="page">응시자격</a><a href="${R}appointment/">선임 기준</a><a href="${R}schedule/">시험일정</a><a href="${R}jobs/">취업·연봉</a><span>자격 칼럼</span></nav><div class="headercta"><a class="btn" href="${R}#apply">무료 상담</a></div></div></header>
 <section class="hero"><div class="wrap">
   <div class="memo"><b>응시자격 페이지</b> · ${ready ? '검수 완료 → 검색 노출(index).' : '검수 전이라 noindex 상태입니다. 아래 항목을 팀에서 확인한 뒤 data/certs.json 의 site.eligibilityReady 를 true 로 바꾸면 검색에 노출됩니다.'}<br>확인할 것: ${review}</div>
   <div class="crumb"><a href="${R}">홈</a> › 응시자격</div>
@@ -501,7 +501,7 @@ ${FOOTER_CSS(R)}
 <link rel="stylesheet" href="${R}assets/elig.css">
 <link rel="stylesheet" href="${R}assets/appoint.css">
 </head><body>
-<header><div class="wrap"><a class="logo" href="${R}"><i></i>자격 인사이트</a><nav class="gnb"><div class="has-mega"><a class="mtrigger" href="${R}certs/">자격증 <span class="caret">▾</span></a><div class="mega"><div class="wrap">${megaCols(R)}${megaPromo(R)}</div></div></div><a href="${R}eligibility/">응시자격</a><a class="on" href="./" aria-current="page">선임 기준</a><a href="${R}schedule/">시험일정</a><span>취업·연봉</span><span>자격 칼럼</span></nav><div class="headercta"><a class="btn" href="${R}#apply">무료 상담</a></div></div></header>
+<header><div class="wrap"><a class="logo" href="${R}"><i></i>자격 인사이트</a><nav class="gnb"><div class="has-mega"><a class="mtrigger" href="${R}certs/">자격증 <span class="caret">▾</span></a><div class="mega"><div class="wrap">${megaCols(R)}${megaPromo(R)}</div></div></div><a href="${R}eligibility/">응시자격</a><a class="on" href="./" aria-current="page">선임 기준</a><a href="${R}schedule/">시험일정</a><a href="${R}jobs/">취업·연봉</a><span>자격 칼럼</span></nav><div class="headercta"><a class="btn" href="${R}#apply">무료 상담</a></div></div></header>
 <section class="hero"><div class="wrap">
   <div class="memo"><b>선임 기준 페이지</b> · ${ready ? '검수 완료 → 검색 노출(index).' : '검수 전이라 noindex 상태입니다. 아래 항목을 확인한 뒤 data/certs.json 의 site.appointReady 를 true 로 바꾸면 검색에 노출됩니다.'}<br>확인할 것: ${review}</div>
   <div class="crumb"><a href="${R}">홈</a> › 선임 기준</div>
@@ -660,7 +660,7 @@ ${FOOTER_CSS(R)}
 <link rel="stylesheet" href="${R}assets/elig.css">
 <link rel="stylesheet" href="${R}assets/schedule.css">
 </head><body>
-<header><div class="wrap"><a class="logo" href="${R}"><i></i>자격 인사이트</a><nav class="gnb"><div class="has-mega"><a class="mtrigger" href="${R}certs/">자격증 <span class="caret">▾</span></a><div class="mega"><div class="wrap">${megaCols(R)}${megaPromo(R)}</div></div></div><a href="${R}eligibility/">응시자격</a><a href="${R}appointment/">선임 기준</a><a class="on" href="./" aria-current="page">시험일정</a><span>취업·연봉</span><span>자격 칼럼</span></nav><div class="headercta"><a class="btn" href="${R}#apply">무료 상담</a></div></div></header>
+<header><div class="wrap"><a class="logo" href="${R}"><i></i>자격 인사이트</a><nav class="gnb"><div class="has-mega"><a class="mtrigger" href="${R}certs/">자격증 <span class="caret">▾</span></a><div class="mega"><div class="wrap">${megaCols(R)}${megaPromo(R)}</div></div></div><a href="${R}eligibility/">응시자격</a><a href="${R}appointment/">선임 기준</a><a class="on" href="./" aria-current="page">시험일정</a><a href="${R}jobs/">취업·연봉</a><span>자격 칼럼</span></nav><div class="headercta"><a class="btn" href="${R}#apply">무료 상담</a></div></div></header>
 <section class="hero"><div class="wrap">
   <div class="memo"><b>시험일정 페이지</b> · data/schedule.json(공공데이터포털 국가자격 시험일정 API)로 자동 생성. node collect.mjs → node build.mjs 로 갱신하면 새 회차가 자동으로 추가됩니다. 상태 배지(완료·진행 중·D-day)는 방문자 기기의 오늘 날짜로 계산돼요.</div>
   <div class="crumb"><a href="${R}">홈</a> › 시험일정</div>
@@ -706,6 +706,87 @@ ${siteFooter(R)}
 </body></html>`);
 }
 
+// 3-0d) 취업·연봉 (분야별 진로 + 나에게 맞는 자격 찾기) ------------------
+{
+  const R = '../';
+  const ready = Boolean(cfg.site.jobsReady);
+  const title = `자격증별 취업처·진로 정리 (안전·전기·소방·IT·위험물·수목) | ${NAME}`;
+  const desc = '산업안전기사, 전기기사, 소방설비기사, 정보처리기사, 위험물산업기사, 나무의사 등 자격증별로 어디에 취업하고 어떤 일을 하는지 정리했습니다. 나에게 맞는 자격도 바로 추천받아 보세요.';
+  const C = cfg.certs;
+  const names = f => C.filter(c => c.field === f).map(c => `<a href="${R}certs/${c.slug}/">${c.name}</a>`).join(' · ');
+  const CAREER = {
+    safety: { jobs: ['제조 공장·물류센터 안전관리자', '건설 현장 안전관리자(건설사·협력사)', '안전관리 대행·컨설팅 기관', '공공기관·공기업 안전 직무'], why: `상시근로자 50명 이상 사업장과 공사금액 50억 원 이상 건설 현장은 안전관리자를 법으로 선임해야 해요. 중대재해처벌법 적용이 5인 이상 사업장까지 넓어지면서 안전 인력을 찾는 곳도 늘었어요.`, link: 'safety' },
+    electric: { jobs: ['빌딩·공장·병원 전기안전관리자', '전기공사업체 시공·견적', '전기 설계·감리', '발전·전력 공기업 전기직'], why: '일정 규모 이상 전기설비를 갖춘 곳은 용량에 맞는 전기안전관리자를 선임해야 해요. 시설관리 채용 공고에서 가장 자주 요구되는 자격 중 하나예요.', link: 'electric' },
+    fire: { jobs: ['건물 시설관리 소방안전관리자', '소방시설 설계·시공 업체', '소방시설관리업체 점검 인력', '공공기관 시설직'], why: '11층 이상 건물이나 연면적 1만5천㎡ 이상 건물 등은 1급 소방안전관리자가 필요하고, 소방설비기사가 있으면 1급 자격증을 받을 수 있어요.', link: 'fire' },
+    it: { jobs: ['소프트웨어 개발자', '정보시스템 운영·유지보수', 'SI·IT 서비스 기업', '공공기관 전산직'], why: '법정 선임 자격은 아니지만 IT 개발·운영 직무와 공공기관 전산직 채용에서 대표적으로 확인하는 자격이에요.', link: null },
+    chem: { jobs: ['주유소·저장소 위험물안전관리자', '화학·제조 공장 안전·생산관리', '위험물 운송·저장 업체', '2급 소방안전관리자 겸직'], why: '위험물을 저장·취급하는 제조소·저장소·취급소는 위험물안전관리자를 선임해야 하고, 위험물산업기사는 규모 제한 없이 선임될 수 있어요.', link: 'hazmat' },
+    agri: { jobs: ['나무병원(수목 진단·치료)', '아파트·공원·학교 수목 관리', '농약·방제 업체', '공공 녹지·산림 직무'], why: '생활권 수목 진료는 나무의사만 할 수 있어요. 식물보호기사는 방제 업계 취업과 나무의사 준비 경로로 많이 쓰여요.', link: null },
+  };
+  const cards = cfg.fields.map(f => { const k = CAREER[f.id]; return `<section class="el-sec job-card" id="j-${f.id}" style="--field:${f.color};--field-soft:${f.soft}">
+  <h2><span class="dot" style="background:${f.color}"></span>${f.name}</h2>
+  <p class="certs">${names(f.id)}</p>
+  <div class="job-cols">
+    <div><h3>이런 곳에서 일해요</h3><ul>${k.jobs.map(j => `<li>${j}</li>`).join('')}</ul></div>
+    <div><h3>수요가 꾸준한 이유</h3><p>${k.why}${k.link ? ` <a href="${R}appointment/#${k.link}">선임 기준 보기</a>` : ''}</p>
+      <h3>연봉 정보</h3><p class="pending-pay">공식 임금 통계를 확인해 곧 추가할 예정이에요. 조사마다 차이가 커서 출처를 하나로 맞춘 뒤 보여 드릴게요.</p></div>
+  </div></section>`; }).join('\n');
+  const faq = [
+    ['안전관리자는 어디에 취업하나요?', '상시근로자 50명 이상 제조·서비스 사업장과 공사금액 50억 원 이상 건설 현장이 안전관리자를 선임해야 합니다. 건설사·제조 공장·물류센터와 안전관리 대행기관이 대표적인 취업처입니다.'],
+    ['시설관리 쪽으로 취업하려면 어떤 자격이 좋나요?', '건물 시설관리는 전기안전관리자와 소방안전관리자 선임이 필요해 전기산업기사 이상과 소방설비기사(또는 산업기사) 조합을 많이 찾습니다.'],
+    ['위험물산업기사로 어디에 취업하나요?', '주유소, 위험물 저장소, 화학·제조 공장의 위험물안전관리자로 선임될 수 있고, 2급 소방안전관리자 자격증도 받을 수 있어 시설관리 분야에서도 활용됩니다.'],
+  ];
+  const review = (cfg.site.jobsReview || []).map(esc).join(' / ');
+  write('jobs/index.html', `<!DOCTYPE html>
+<html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${title}</title><meta name="description" content="${esc(desc)}">
+${headTags({ title, desc, path: '/jobs/', index: ready, type: 'article' })}
+${crumbLd([['홈', '/'], ['취업·연봉', '/jobs/']])}
+${ld({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) })}
+${FONT}
+<link rel="stylesheet" href="${R}assets/hub.css">
+${FOOTER_CSS(R)}
+<link rel="stylesheet" href="${R}assets/elig.css">
+<link rel="stylesheet" href="${R}assets/appoint.css">
+<style>.job-card h2{display:flex;align-items:center;gap:10px}.job-card .dot{width:12px;height:12px}.job-card .certs{font-size:14px;color:var(--muted);margin:0 0 14px}.job-card .certs a{text-decoration:underline}.job-cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}.job-cols h3{font-size:15.5px;margin:0 0 8px;color:var(--field)}.job-cols ul{margin:0 0 6px;padding-left:20px;font-size:14.5px;color:#384054}.job-cols li{margin:4px 0}.job-cols p{font-size:14.5px;color:#384054;margin:0 0 14px}.job-cols p a{text-decoration:underline;font-weight:700}.pending-pay{border:1px dashed #cfd5e0;border-radius:10px;padding:10px 12px;background:#fafbfc;color:var(--muted)!important;font-size:13.5px!important}@media(max-width:960px){.job-cols{grid-template-columns:1fr}}</style>
+</head><body>
+<header><div class="wrap"><a class="logo" href="${R}"><i></i>자격 인사이트</a><nav class="gnb"><div class="has-mega"><a class="mtrigger" href="${R}certs/">자격증 <span class="caret">▾</span></a><div class="mega"><div class="wrap">${megaCols(R)}${megaPromo(R)}</div></div></div><a href="${R}eligibility/">응시자격</a><a href="${R}appointment/">선임 기준</a><a href="${R}schedule/">시험일정</a><a class="on" href="./" aria-current="page">취업·연봉</a><span>자격 칼럼</span></nav><div class="headercta"><a class="btn" href="${R}#apply">무료 상담</a></div></div></header>
+<section class="hero"><div class="wrap">
+  <div class="memo"><b>취업·연봉 페이지</b> · ${ready ? '검수 완료 → 검색 노출(index).' : '연봉 수치 추가와 검수 전이라 noindex 상태입니다. data/certs.json 의 site.jobsReady 를 true 로 바꾸면 검색에 노출됩니다.'}<br>확인할 것: ${review}</div>
+  <div class="crumb"><a href="${R}">홈</a> › 취업·연봉</div>
+  <h1>자격증별 취업처와 진로</h1>
+  <p>자격증을 따면 어디에서 어떤 일을 하는지, 왜 꾸준히 찾는지 분야별로 정리했어요.</p>
+  <div class="jump"><a class="primary" href="#find">나에게 맞는 자격 찾기</a>${cfg.fields.map(f => `<a href="#j-${f.id}">${f.name}</a>`).join('')}</div>
+</div></section>
+<main class="wrap">
+
+<section class="el-sec ec" id="find">
+  <h2>나에게 맞는 자격 찾기</h2>
+  <p class="sub">일하고 싶은 곳과 목표를 고르면 맞는 자격을 추천해 드려요. 입력한 내용은 저장되지 않아요.</p>
+  <div class="ap-pane"><form id="jf">
+    <div><label for="jf-place">일하고 싶은 곳</label><select id="jf-place" name="place">
+      <option value="site">제조 공장·건설 현장</option><option value="building">빌딩·병원 등 시설관리</option><option value="power">전기설비·전기공사</option><option value="office">사무실·IT 개발</option><option value="chem">화학 공장·주유소·저장소</option><option value="green">공원·아파트 수목·야외</option></select></div>
+    <div><label for="jf-goal">목표</label><select id="jf-goal" name="goal">
+      <option value="fast">빠르게 취업하고 싶어요</option><option value="public">공기업·공공기관에 가고 싶어요</option><option value="pro">전문 자격으로 독립하고 싶어요</option></select></div>
+    <div class="btn-cell"><label aria-hidden="true">&nbsp;</label><button class="btn" type="submit">추천받기</button></div>
+  </form>
+  <div id="jf-out" hidden aria-live="polite"></div></div>
+</section>
+
+${cards}
+
+<section class="el-sec faq" id="faq">
+  <h2>자주 묻는 질문</h2>
+  ${faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('\n  ')}
+</section>
+
+<div class="cta"><div><h2>어떤 자격으로 시작할지 고민된다면</h2><p>학력·경력과 원하는 진로를 알려 주시면 가장 빠른 자격 조합을 무료로 설계해 드려요.</p></div><a class="btn" href="${R}#apply">무료 상담 신청 →</a></div>
+</main>
+${siteFooter(R)}
+<script type="application/json" id="jobs-certs">${JSON.stringify(C.map(c => ({ slug: c.slug, name: c.name, desc: c.desc })))}</script>
+<script src="${R}assets/jobs.js" defer></script>
+</body></html>`);
+}
+
 // 3-1) 개인정보처리방침 ------------------------------------------------
 {
   const R = '../';
@@ -747,7 +828,7 @@ ${FONT}
 ${FOOTER_CSS(R)}
 <style>.pv-wrap{max-width:860px}.pv-lead{font-size:15.5px;color:#384054}.pv{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px 24px;margin:14px 0}.pv h2{font-size:18px;margin:0 0 10px}.pv p,.pv li{font-size:14.5px;color:#384054}.pv ul{padding-left:20px;margin:6px 0}.pv table{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0}.pv th,.pv td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}.pv th{background:#f3f5f9;width:32%;font-weight:700;color:#384054}.pv a{text-decoration:underline}</style>
 </head><body>
-<header><div class="wrap"><a class="logo" href="${R}"><i></i>자격 인사이트</a><nav class="gnb"><div class="has-mega"><a class="mtrigger" href="${R}certs/">자격증 <span class="caret">▾</span></a><div class="mega"><div class="wrap">${megaCols(R)}${megaPromo(R)}</div></div></div><a href="${R}eligibility/">응시자격</a><a href="${R}appointment/">선임 기준</a><a href="${R}schedule/">시험일정</a><span>취업·연봉</span><span>자격 칼럼</span></nav><div class="headercta"><a class="btn" href="${R}#apply">무료 상담</a></div></div></header>
+<header><div class="wrap"><a class="logo" href="${R}"><i></i>자격 인사이트</a><nav class="gnb"><div class="has-mega"><a class="mtrigger" href="${R}certs/">자격증 <span class="caret">▾</span></a><div class="mega"><div class="wrap">${megaCols(R)}${megaPromo(R)}</div></div></div><a href="${R}eligibility/">응시자격</a><a href="${R}appointment/">선임 기준</a><a href="${R}schedule/">시험일정</a><a href="${R}jobs/">취업·연봉</a><span>자격 칼럼</span></nav><div class="headercta"><a class="btn" href="${R}#apply">무료 상담</a></div></div></header>
 <section class="hero"><div class="wrap pv-wrap"><div class="crumb"><a href="${R}">홈</a> › 개인정보처리방침</div><h1>개인정보처리방침</h1><p>시행일 ${esc(BIZ.privacyEffective)}</p></div></section>
 <main class="wrap pv-wrap">
 ${body}
@@ -769,7 +850,7 @@ redirect('certs-main.html', 'certs/');
 redirect('cert-detail-mockup.html', 'certs/industrial-safety-engineer/');
 
 // 5) sitemap.xml · robots.txt (검색 노출 대상만) ---------------------------
-const urls = ['/', '/certs/', ...(cfg.site.eligibilityReady ? ['/eligibility/'] : []), ...(cfg.site.appointReady ? ['/appointment/'] : []), '/schedule/', '/privacy/', ...cfg.certs.filter(isReady).map(c => `/certs/${c.slug}/`)];
+const urls = ['/', '/certs/', ...(cfg.site.eligibilityReady ? ['/eligibility/'] : []), ...(cfg.site.appointReady ? ['/appointment/'] : []), '/schedule/', ...(cfg.site.jobsReady ? ['/jobs/'] : []), '/privacy/', ...cfg.certs.filter(isReady).map(c => `/certs/${c.slug}/`)];
 fs.writeFileSync('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map(u => `  <url><loc>${SITE}${u}</loc><lastmod>${asOf}</lastmod></url>`).join('\n')}

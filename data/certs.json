@@ -17,6 +17,11 @@
       "건설안전기사·산업기사가 제조업(별표 3 제1~27호) 안전관리자에서 제외된다는 해석",
       "정보처리기사·식물보호기사·나무의사 활용 문구"
     ],
+    "jobsReady": false,
+    "jobsReview": [
+      "분야별 취업처·직무 설명이 실제 채용 현장과 맞는지",
+      "연봉 정보 출처 확정 전(임금직업포털·고용24 직업정보 중 하나로 통일) — 수치가 들어가기 전까지 noindex 유지"
+    ],
     "consultEndpoint": "https://script.google.com/macros/s/AKfycbxthvp5pNDFyTum8ClWumXI7FyfKzueldFkNLFb9NRKul7kv9KV-Kb3C3fwKyHDgfiEBw/exec",
     "business": {
       "name": "에듀진",
