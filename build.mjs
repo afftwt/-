@@ -77,7 +77,17 @@ const megaPromo = R => `<div class="mpromo"><b>분야별로 비교해 보세요<
 // 사업자 정보 · 공통 푸터
 const BIZ = cfg.site.business || {};
 const bizLine = () => [`상호 ${BIZ.name}`, `대표 ${BIZ.ceo}`, `사업자등록번호 ${BIZ.bizNo}`, `주소 ${BIZ.address}`, `대표 연락처 ${BIZ.phone}`, `개인정보 보호책임자 ${BIZ.privacyOfficer}`].map(esc).join(' · ');
-const siteFooter = R => `<footer><div class="wrap">${bizLine()}<br><a href="${R}privacy/" style="font-weight:700;color:#fff">개인정보처리방침</a> · 자격 인사이트는 공공기관이 아닌 민간 교육정보 서비스입니다. 자격·법령 정보는 반드시 큐넷과 국가법령정보센터에서 최신 기준을 확인하세요.</div></footer>`;
+// 모든 페이지 공통 푸터: 분야별 전체 자격 목록 + 서비스 + 사업자 정보 (스타일은 assets/footer.css)
+const FOOTER_CSS = R => `<link rel="stylesheet" href="${R}assets/footer.css">`;
+const siteFooter = R => `<footer class="site-footer"><div class="wrap">
+  <div class="memo"><b>⑨ 푸터</b> · 모든 페이지에 전체 자격 목록을 일반 텍스트 링크로 넣어 검색엔진이 모든 종목 페이지를 찾게 합니다.</div>
+  <div class="fgrid">
+${footerCols(R)}
+    <div><h5>서비스</h5><a href="${R}#apply">무료 상담 신청</a><a href="${R}certs/">자격증 전체</a><a href="#">시험일정</a><a href="#">센터 소개</a><a href="#">데이터 정책</a><a href="${R}privacy/"><b>개인정보처리방침</b></a></div>
+  </div>
+  <div class="biz">${bizLine()}<br>
+  본 사이트는 공공기관이 아닌 민간 서비스이며, 자격·법령 정보는 반드시 공식 기관에서 최신 기준을 확인하세요.</div>
+</div></footer>`;
 
 function headTags({ title, desc, path, index = true, type = 'website' }) {
   const url = SITE + path;
@@ -101,10 +111,10 @@ const crumbLd = items => ld({ '@context': 'https://schema.org', '@type': 'Breadc
   const title = '자격 인사이트 | 응시자격부터 합격까지 자격증 무료 상담';
   const desc = '학력·경력이 부족해도 학점은행제로 응시자격을 갖추고, 산업안전기사·정보처리기사 등 주요 기사 종목은 필기·실기 온라인 특강으로 준비할 수 있습니다. 무료 상담으로 나에게 맞는 준비 순서를 확인하세요.';
   let h = fs.readFileSync('src/index.html', 'utf8');
-  const head = headTags({ title, desc, path: '/' }) + '\n' +
+  const head = headTags({ title, desc, path: '/' }) + '\n' + FOOTER_CSS('./') + '\n' +
     ld({ '@context': 'https://schema.org', '@type': 'WebSite', name: NAME, alternateName: cfg.site.displayUrl, url: SITE + '/', inLanguage: 'ko-KR' }) + '\n' +
     ld({ '@context': 'https://schema.org', '@type': 'Organization', name: NAME, url: SITE + '/' });
-  h = h.replaceAll('{{HEAD}}', head).replaceAll('{{MEGA_COLS}}', megaCols(R)).replaceAll('{{FOOTER_COLS}}', footerCols(R)).replaceAll('{{BIZ}}', bizLine()).replaceAll('{{CONSULT_ENDPOINT}}', String(cfg.site.consultEndpoint || '').replace(/[^A-Za-z0-9:/._\-?=&]/g, '')).replaceAll('{{ROOT}}', R === '' ? './' : R);
+  h = h.replaceAll('{{HEAD}}', head).replaceAll('{{MEGA_COLS}}', megaCols(R)).replaceAll('{{FOOTER}}', siteFooter('./')).replaceAll('{{CONSULT_ENDPOINT}}', String(cfg.site.consultEndpoint || '').replace(/[^A-Za-z0-9:/._\-?=&]/g, '')).replaceAll('{{ROOT}}', R === '' ? './' : R);
   // {{ROOT}}certs/ → ./certs/ 가 되므로 그대로 동작합니다.
   write('index.html', h);
 }
@@ -137,6 +147,7 @@ ${ld({ '@context': 'https://schema.org', '@type': 'ItemList', name: '자격 인�
   itemListElement: cfg.certs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, url: `${SITE}/certs/${c.slug}/` })) })}
 ${FONT}
 <link rel="stylesheet" href="${R}assets/hub.css">
+${FOOTER_CSS(R)}
 </head><body>
 <header><div class="wrap"><a class="logo" href="${R}"><i></i>자격 인사이트</a><nav class="gnb"><div class="has-mega"><a class="mtrigger on" href="./" aria-current="page">자격증 <span class="caret">▾</span></a><div class="mega"><div class="wrap">${megaCols(R)}${megaPromo(R)}</div></div></div><a href="${R}#apply">응시자격</a><span>선임 기준</span><span>시험일정</span><span>취업·연봉</span><span>자격 칼럼</span></nav><div class="headercta"><a class="btn btn-line" href="#" aria-disabled="true" onclick="return false">일정 알림</a><a class="btn" href="${R}#apply">무료 상담</a></div></div></header>
 <section class="hero"><div class="wrap"><div class="crumb"><a href="${R}">홈</a> › 자격증</div><h1>국가기술자격증 한눈에 보기</h1><p>안전·전기·소방부터 정보통신·위험물·농림까지, 분야별 자격증 정보를 확인하세요.</p>
@@ -262,6 +273,7 @@ ${crumbLd([['홈', '/'], ['자격증', '/certs/'], [c.name, path]])}
 ${ld({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(x => ({ '@type': 'Question', name: x.q, acceptedAnswer: { '@type': 'Answer', text: x.a } })) })}
 ${FONT}
 <link rel="stylesheet" href="${R}assets/cert.css">
+${FOOTER_CSS(R)}
 <style>:root{--field:${f.color};--field-soft:${f.soft}}</style>
 </head>
 <body>
@@ -382,6 +394,7 @@ ${s ? `<script type="application/json" id="cert-data">${JSON.stringify({ name: c
 ${headTags({ title, desc, path: '/privacy/' })}
 ${FONT}
 <link rel="stylesheet" href="${R}assets/hub.css">
+${FOOTER_CSS(R)}
 <style>.pv-wrap{max-width:860px}.pv-lead{font-size:15.5px;color:#384054}.pv{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px 24px;margin:14px 0}.pv h2{font-size:18px;margin:0 0 10px}.pv p,.pv li{font-size:14.5px;color:#384054}.pv ul{padding-left:20px;margin:6px 0}.pv table{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0}.pv th,.pv td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}.pv th{background:#f3f5f9;width:32%;font-weight:700;color:#384054}.pv a{text-decoration:underline}</style>
 </head><body>
 <header><div class="wrap"><a class="logo" href="${R}"><i></i>자격 인사이트</a><nav class="gnb"><div class="has-mega"><a class="mtrigger" href="${R}certs/">자격증 <span class="caret">▾</span></a><div class="mega"><div class="wrap">${megaCols(R)}${megaPromo(R)}</div></div></div><a href="${R}#apply">응시자격</a><span>선임 기준</span><span>시험일정</span><span>취업·연봉</span><span>자격 칼럼</span></nav><div class="headercta"><a class="btn" href="${R}#apply">무료 상담</a></div></div></header>

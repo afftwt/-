@@ -1,0 +1,8 @@
+/* 모든 페이지 공통 푸터 (build.mjs 의 siteFooter 가 만드는 마크업) */
+footer.site-footer{background:#11182b;color:#aab5d1;font-size:13px;line-height:1.6;padding:44px 0 90px}
+footer.site-footer h5{color:#fff;font-size:14px;margin:0 0 10px}
+.site-footer .fgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin-bottom:28px}
+.site-footer .fgrid a{display:block;margin-bottom:5px;color:inherit;text-decoration:none}
+.site-footer .fgrid a:hover{color:#fff}
+.site-footer .biz{border-top:1px solid #263049;padding-top:18px;line-height:1.8}
+@media(max-width:960px){.site-footer .fgrid{grid-template-columns:1fr 1fr}}
