@@ -722,19 +722,31 @@ ${siteFooter(R)}
     chem: { jobs: ['주유소·저장소 위험물안전관리자', '화학·제조 공장 안전·생산관리', '위험물 운송·저장 업체', '2급 소방안전관리자 겸직'], why: '위험물을 저장·취급하는 제조소·저장소·취급소는 위험물안전관리자를 선임해야 하고, 위험물산업기사는 규모 제한 없이 선임될 수 있어요.', link: 'hazmat' },
     agri: { jobs: ['나무병원(수목 진단·치료)', '아파트·공원·학교 수목 관리', '농약·방제 업체', '공공 녹지·산림 직무'], why: '생활권 수목 진료는 나무의사만 할 수 있어요. 식물보호기사는 방제 업계 취업과 나무의사 준비 경로로 많이 쓰여요.', link: null },
   };
+  // 연봉: data/salary.json (임금직업포털, 분야별 대표 직업)
+  const SAL = fs.existsSync('data/salary.json') ? JSON.parse(fs.readFileSync('data/salary.json', 'utf8')) : { fields: {} };
+  const won = n => `${fmt(n)}만 원`;
+  const payHtml = id => {
+    const s = SAL.fields[id];
+    if (!s) return '<p class="pending-pay">공식 임금 통계를 확인해 곧 추가할 예정이에요.</p>';
+    return `<p class="pay-answer">${SAL.source} ${s.year}년 조사에서 <b>${esc(s.job)}</b>의 연봉 중위값은 <b>${won(s.p50)}</b>이에요.</p>
+      <div class="pay"><div><span>하위 25%</span><b>${won(s.p25)}</b></div><div class="mid"><span>중위값</span><b>${won(s.p50)}</b></div><div><span>상위 25%</span><b>${won(s.p75)}</b></div></div>
+      <p class="pay-src">출처: ${SAL.source}, ${s.year}년 조사 · 직업명 "${esc(s.job)}" 기준이며 자격증 보유자만의 연봉은 아니에요.</p>`;
+  };
   const cards = cfg.fields.map(f => { const k = CAREER[f.id]; return `<section class="el-sec job-card" id="j-${f.id}" style="--field:${f.color};--field-soft:${f.soft}">
   <h2><span class="dot" style="background:${f.color}"></span>${f.name}</h2>
   <p class="certs">${names(f.id)}</p>
   <div class="job-cols">
     <div><h3>이런 곳에서 일해요</h3><ul>${k.jobs.map(j => `<li>${j}</li>`).join('')}</ul></div>
     <div><h3>수요가 꾸준한 이유</h3><p>${k.why}${k.link ? ` <a href="${R}appointment/#${k.link}">선임 기준 보기</a>` : ''}</p>
-      <h3>연봉 정보</h3><p class="pending-pay">공식 임금 통계를 확인해 곧 추가할 예정이에요. 조사마다 차이가 커서 출처를 하나로 맞춘 뒤 보여 드릴게요.</p></div>
+      <h3>연봉 정보</h3>${payHtml(f.id)}</div>
   </div></section>`; }).join('\n');
   const faq = [
     ['안전관리자는 어디에 취업하나요?', '상시근로자 50명 이상 제조·서비스 사업장과 공사금액 50억 원 이상 건설 현장이 안전관리자를 선임해야 합니다. 건설사·제조 공장·물류센터와 안전관리 대행기관이 대표적인 취업처입니다.'],
     ['시설관리 쪽으로 취업하려면 어떤 자격이 좋나요?', '건물 시설관리는 전기안전관리자와 소방안전관리자 선임이 필요해 전기산업기사 이상과 소방설비기사(또는 산업기사) 조합을 많이 찾습니다.'],
     ['위험물산업기사로 어디에 취업하나요?', '주유소, 위험물 저장소, 화학·제조 공장의 위험물안전관리자로 선임될 수 있고, 2급 소방안전관리자 자격증도 받을 수 있어 시설관리 분야에서도 활용됩니다.'],
   ];
+  const salFaq = cfg.fields.filter(f => SAL.fields[f.id]).map(f => `${SAL.fields[f.id].job} ${won(SAL.fields[f.id].p50)}`);
+  if (salFaq.length) faq.unshift(['자격증 분야별 연봉은 어느 정도인가요?', `${SAL.source} ${SAL.fields[cfg.fields.find(f => SAL.fields[f.id]).id].year}년 조사의 연봉 중위값은 ${salFaq.join(', ')}입니다. 직업 전체 기준이며 경력·지역·사업장 규모에 따라 차이가 큽니다.`]);
   const review = (cfg.site.jobsReview || []).map(esc).join(' / ');
   write('jobs/index.html', `<!DOCTYPE html>
 <html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -747,7 +759,7 @@ ${FONT}
 ${FOOTER_CSS(R)}
 <link rel="stylesheet" href="${R}assets/elig.css">
 <link rel="stylesheet" href="${R}assets/appoint.css">
-<style>.job-card h2{display:flex;align-items:center;gap:10px}.job-card .dot{width:12px;height:12px}.job-card .certs{font-size:14px;color:var(--muted);margin:0 0 14px}.job-card .certs a{text-decoration:underline}.job-cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}.job-cols h3{font-size:15.5px;margin:0 0 8px;color:var(--field)}.job-cols ul{margin:0 0 6px;padding-left:20px;font-size:14.5px;color:#384054}.job-cols li{margin:4px 0}.job-cols p{font-size:14.5px;color:#384054;margin:0 0 14px}.job-cols p a{text-decoration:underline;font-weight:700}.pending-pay{border:1px dashed #cfd5e0;border-radius:10px;padding:10px 12px;background:#fafbfc;color:var(--muted)!important;font-size:13.5px!important}@media(max-width:960px){.job-cols{grid-template-columns:1fr}}</style>
+<style>.job-card h2{display:flex;align-items:center;gap:10px}.job-card .dot{width:12px;height:12px}.job-card .certs{font-size:14px;color:var(--muted);margin:0 0 14px}.job-card .certs a{text-decoration:underline}.job-cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}.job-cols h3{font-size:15.5px;margin:0 0 8px;color:var(--field)}.job-cols ul{margin:0 0 6px;padding-left:20px;font-size:14.5px;color:#384054}.job-cols li{margin:4px 0}.job-cols p{font-size:14.5px;color:#384054;margin:0 0 14px}.job-cols p a{text-decoration:underline;font-weight:700}.pay{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 8px}.pay div{background:#f3f5f9;border-radius:10px;padding:10px 12px}.pay div.mid{background:var(--field-soft);outline:1px solid var(--field)}.pay span{display:block;font-size:12.5px;color:var(--muted);font-weight:600}.pay b{font-size:17px;color:var(--ink,#1b1f29)}.pay .mid b{color:var(--field)}.pay-answer{margin:0 0 10px!important}.pay-src{font-size:12.5px!important;color:var(--muted)!important;margin:0!important}.pending-pay{border:1px dashed #cfd5e0;border-radius:10px;padding:10px 12px;background:#fafbfc;color:var(--muted)!important;font-size:13.5px!important}@media(max-width:960px){.job-cols{grid-template-columns:1fr}}</style>
 </head><body>
 <header><div class="wrap"><a class="logo" href="${R}"><i></i>자격 인사이트</a><nav class="gnb"><div class="has-mega"><a class="mtrigger" href="${R}certs/">자격증 <span class="caret">▾</span></a><div class="mega"><div class="wrap">${megaCols(R)}${megaPromo(R)}</div></div></div><a href="${R}eligibility/">응시자격</a><a href="${R}appointment/">선임 기준</a><a href="${R}schedule/">시험일정</a><a class="on" href="./" aria-current="page">취업·연봉</a><span>자격 칼럼</span></nav><div class="headercta"><a class="btn" href="${R}#apply">무료 상담</a></div></div></header>
 <section class="hero"><div class="wrap">
