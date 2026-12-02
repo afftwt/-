@@ -40,6 +40,6 @@ form.addEventListener('submit', e => {
   out.innerHTML = `<div class="ap-res"><b class="st">이런 자격을 추천해요</b><p class="fine">${WHY[place]}</p><ul>${top.map((c, i) =>
     `<li class="y"><b>${i + 1}. <a href="../certs/${c.slug}/" style="text-decoration:underline">${c.name}</a></b> · ${c.desc}</li>`).join('')}</ul>
     <p class="fine">응시자격이 되는지 먼저 확인해 보세요. <a href="../eligibility/" style="text-decoration:underline">응시자격 자가진단</a> · <a href="../appointment/" style="text-decoration:underline">선임 기준</a></p>
-    <a class="btn" href="../?cert=${encodeURIComponent(top[0]?.name || '')}#apply">${top[0]?.name || '자격'} 준비 상담</a></div>`;
+    <a class="btn" href="../consult/?cert=${encodeURIComponent(top[0]?.name || '')}&from=jobs">${top[0]?.name || '자격'} 준비 상담</a></div>`;
   out.hidden = false; out.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 });

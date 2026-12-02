@@ -84,7 +84,7 @@ const siteFooter = R => `<footer class="site-footer"><div class="wrap">
   <div class="memo"><b>⑨ 푸터</b> · 모든 페이지에 전체 자격 목록을 일반 텍스트 링크로 넣어 검색엔진이 모든 종목 페이지를 찾게 합니다.</div>
   <div class="fgrid">
 ${footerCols(R)}
-    <div><h5>서비스</h5><a href="${R}#apply">무료 상담 신청</a><a href="${R}certs/">자격증 전체</a><a href="${R}schedule/">시험일정</a><a href="#">센터 소개</a><a href="#">데이터 정책</a><a href="${R}privacy/"><b>개인정보처리방침</b></a></div>
+    <div><h5>서비스</h5><a href="${R}consult/?from=footer">무료 상담 신청</a><a href="${R}certs/">자격증 전체</a><a href="${R}schedule/">시험일정</a><a href="#">센터 소개</a><a href="#">데이터 정책</a><a href="${R}privacy/"><b>개인정보처리방침</b></a></div>
   </div>
   <div class="biz">${bizLine()}<br>
   본 사이트는 공공기관이 아닌 민간 서비스이며, 자격·법령 정보는 반드시 공식 기관에서 최신 기준을 확인하세요.</div>
@@ -150,13 +150,13 @@ ${FONT}
 <link rel="stylesheet" href="${R}assets/hub.css">
 ${FOOTER_CSS(R)}
 </head><body>
-<header><div class="wrap"><a class="logo" href="${R}"><i></i>자격 인사이트</a><nav class="gnb"><div class="has-mega"><a class="mtrigger on" href="./" aria-current="page">자격증 <span class="caret">▾</span></a><div class="mega"><div class="wrap">${megaCols(R)}${megaPromo(R)}</div></div></div><a href="${R}eligibility/">응시자격</a><a href="${R}appointment/">선임 기준</a><a href="${R}schedule/">시험일정</a><a href="${R}jobs/">취업·연봉</a><span>자격 칼럼</span></nav><div class="headercta"><a class="btn btn-line" href="#" aria-disabled="true" onclick="return false">일정 알림</a><a class="btn" href="${R}#apply">무료 상담</a></div></div></header>
+<header><div class="wrap"><a class="logo" href="${R}"><i></i>자격 인사이트</a><nav class="gnb"><div class="has-mega"><a class="mtrigger on" href="./" aria-current="page">자격증 <span class="caret">▾</span></a><div class="mega"><div class="wrap">${megaCols(R)}${megaPromo(R)}</div></div></div><a href="${R}eligibility/">응시자격</a><a href="${R}appointment/">선임 기준</a><a href="${R}schedule/">시험일정</a><a href="${R}jobs/">취업·연봉</a><span>자격 칼럼</span></nav><div class="headercta"><a class="btn btn-line" href="#" aria-disabled="true" onclick="return false">일정 알림</a><a class="btn" href="${R}consult/?from=header">무료 상담</a></div></div></header>
 <section class="hero"><div class="wrap"><div class="crumb"><a href="${R}">홈</a> › 자격증</div><h1>국가기술자격증 한눈에 보기</h1><p>안전·전기·소방부터 정보통신·위험물·농림까지, 분야별 자격증 정보를 확인하세요.</p>
 <div class="categories" id="categories">${cfg.fields.map((f, i) => `<button class="category" data-i="${i}" aria-pressed="${i === 0}"><svg viewBox="0 0 24 24" fill="none" stroke="${f.color}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${f.icon}</svg><strong>${f.name} 분야</strong><small>${cfg.certs.filter(c => c.field === f.id).length}개 자격증 →</small></button>`).join('')}</div></div></section>
 <div class="tabbar"><div class="wrap tabs" role="tablist" aria-label="자격증 분야" id="tabs">${cfg.fields.map((f, i) => `<button role="tab" id="tab-${f.id}" aria-controls="panel-${f.id}" aria-selected="${i === 0}" tabindex="${i ? -1 : 0}" data-i="${i}">${f.name}</button>`).join('')}</div></div>
 <main class="wrap">
 ${panels}
-<div class="cta" id="consult"><div><h2>나에게 맞는 자격증은 무엇일까요?</h2><p>최종학력과 경력에 맞는 준비 방법을 무료 상담으로 확인하세요.</p></div><a class="btn" href="${R}#apply">무료 상담 신청 →</a></div>
+<div class="cta" id="consult"><div><h2>나에게 맞는 자격증은 무엇일까요?</h2><p>최종학력과 경력에 맞는 준비 방법을 무료 상담으로 확인하세요.</p></div><a class="btn" href="${R}consult/">무료 상담 신청 →</a></div>
 <p class="notice">합격률은 한국산업인력공단 국가기술자격 통계(공공데이터포털, ${asOf} 조회) 기준입니다.</p>
 </main>
 ${siteFooter(R)}
@@ -286,7 +286,7 @@ ${FOOTER_CSS(R)}
       <div class="mega"><div class="wrap">${megaCols(R, c.slug)}${megaPromo(R)}</div></div>
     </div><a href="${R}eligibility/">응시자격</a><a href="${R}appointment/">선임 기준</a><a href="${R}schedule/">시험일정</a><a href="${R}jobs/">취업·연봉</a><span>자격 칼럼</span>
   </nav>
-  <div class="hdr-cta"><a class="btn btn-accent" href="#consult">무료 상담</a></div>
+  <div class="hdr-cta"><a class="btn btn-accent" href="${R}consult/?cert=${encodeURIComponent(c.name)}&from=cert-header">무료 상담</a></div>
 </div></header>
 
 <div class="top"><div class="wrap">
@@ -330,7 +330,7 @@ ${FOOTER_CSS(R)}
 
   <div class="bottom-cta" id="consult">
     <div><h2>${c.name} 준비, 어디서부터 할지 막막하다면</h2><p>내 상황에 맞는 준비 순서를 1:1 무료 상담으로 설계해 드려요</p></div>
-    <a class="btn btn-accent" href="${R}#apply">무료 상담 신청</a>
+    <a class="btn btn-accent" href="${R}consult/?cert=${encodeURIComponent(c.name)}&from=cert-bottom">무료 상담 신청</a>
   </div>
 </main>
 
@@ -338,7 +338,7 @@ ${FOOTER_CSS(R)}
   <div class="scard dark">
     <h4>합격까지 무엇부터 할까?</h4>
     <p>지금 상황을 알려 주시면 시험 준비 순서를 무료로 설계해 드려요.</p>
-    <a class="btn btn-accent" href="${R}#apply">무료 상담 신청</a>
+    <a class="btn btn-accent" href="${R}consult/?cert=${encodeURIComponent(c.name)}&from=cert-side">무료 상담 신청</a>
   </div>
   <div class="scard">
     <h4>${f.name} 분야 자격증</h4>
@@ -349,7 +349,7 @@ ${FOOTER_CSS(R)}
 </div>
 
 ${siteFooter(R)}
-<div class="mbar"><a class="btn btn-line" href="${R}certs/">자격증 전체</a><a class="btn btn-accent" href="${R}#apply">무료 상담</a></div>
+<div class="mbar"><a class="btn btn-line" href="${R}certs/">자격증 전체</a><a class="btn btn-accent" href="${R}consult/">무료 상담</a></div>
 ${s ? `<script type="application/json" id="cert-data">${JSON.stringify({ name: c.name, years: s.years, labels: s.labels, k1: s.k1, k2: s.k2, unit: s.unit, unitName: s.unitName, w: s.w, p: s.p })}</script>` : ''}
 <script src="${R}assets/cert.js" defer></script>
 </body>
@@ -394,7 +394,7 @@ ${FONT}
 ${FOOTER_CSS(R)}
 <link rel="stylesheet" href="${R}assets/elig.css">
 </head><body>
-<header><div class="wrap"><a class="logo" href="${R}"><i></i>자격 인사이트</a><nav class="gnb"><div class="has-mega"><a class="mtrigger" href="${R}certs/">자격증 <span class="caret">▾</span></a><div class="mega"><div class="wrap">${megaCols(R)}${megaPromo(R)}</div></div></div><a class="on" href="./" aria-current="page">응시자격</a><a href="${R}appointment/">선임 기준</a><a href="${R}schedule/">시험일정</a><a href="${R}jobs/">취업·연봉</a><span>자격 칼럼</span></nav><div class="headercta"><a class="btn" href="${R}#apply">무료 상담</a></div></div></header>
+<header><div class="wrap"><a class="logo" href="${R}"><i></i>자격 인사이트</a><nav class="gnb"><div class="has-mega"><a class="mtrigger" href="${R}certs/">자격증 <span class="caret">▾</span></a><div class="mega"><div class="wrap">${megaCols(R)}${megaPromo(R)}</div></div></div><a class="on" href="./" aria-current="page">응시자격</a><a href="${R}appointment/">선임 기준</a><a href="${R}schedule/">시험일정</a><a href="${R}jobs/">취업·연봉</a><span>자격 칼럼</span></nav><div class="headercta"><a class="btn" href="${R}consult/?from=header">무료 상담</a></div></div></header>
 <section class="hero"><div class="wrap">
   <div class="memo"><b>응시자격 페이지</b> · ${ready ? '검수 완료 → 검색 노출(index).' : '검수 전이라 noindex 상태입니다. 아래 항목을 팀에서 확인한 뒤 data/certs.json 의 site.eligibilityReady 를 true 로 바꾸면 검색에 노출됩니다.'}<br>확인할 것: ${review}</div>
   <div class="crumb"><a href="${R}">홈</a> › 응시자격</div>
@@ -448,7 +448,7 @@ ${FOOTER_CSS(R)}
     <li><b>기존 학점 옮기기</b>전문대·대학 이수 학점, 자격증 학점을 옮겨 인정받아요. 2년제 최대 80학점, 3년제 최대 120학점, 4년제 중퇴 최대 140학점까지 인정돼요.</li>
     <li><b>부족한 학점 채우고 학점인정 신청</b>온라인 수업·자격증·독학학위제로 부족분을 채우고, 1·4·7·10월 학점인정 신청 기간에 신청해요. 목표 시험 접수 전에 끝내야 해요.</li>
   </ol>
-  <p class="src-note">학점 계산과 과목 구성은 사람마다 달라요. <a href="${R}#apply" style="text-decoration:underline">무료 상담</a>에서 지금 학점으로 가장 빠른 방법을 계산해 드려요.</p>
+  <p class="src-note">학점 계산과 과목 구성은 사람마다 달라요. <a href="${R}consult/" style="text-decoration:underline">무료 상담</a>에서 지금 학점으로 가장 빠른 방법을 계산해 드려요.</p>
 </section>
 
 <section class="el-sec" id="special">
@@ -465,7 +465,7 @@ ${FOOTER_CSS(R)}
   ${faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('\n  ')}
 </section>
 
-<div class="cta"><div><h2>내 학력으로 가장 빠른 방법이 궁금하다면</h2><p>학력·경력·보유 학점을 알려 주시면 응시자격을 갖추는 순서를 무료로 설계해 드려요.</p></div><a class="btn" href="${R}#apply">무료 상담 신청 →</a></div>
+<div class="cta"><div><h2>내 학력으로 가장 빠른 방법이 궁금하다면</h2><p>학력·경력·보유 학점을 알려 주시면 응시자격을 갖추는 순서를 무료로 설계해 드려요.</p></div><a class="btn" href="${R}consult/">무료 상담 신청 →</a></div>
 </main>
 ${siteFooter(R)}
 <script type="application/json" id="elig-certs">${JSON.stringify(ecCerts)}</script>
@@ -501,7 +501,7 @@ ${FOOTER_CSS(R)}
 <link rel="stylesheet" href="${R}assets/elig.css">
 <link rel="stylesheet" href="${R}assets/appoint.css">
 </head><body>
-<header><div class="wrap"><a class="logo" href="${R}"><i></i>자격 인사이트</a><nav class="gnb"><div class="has-mega"><a class="mtrigger" href="${R}certs/">자격증 <span class="caret">▾</span></a><div class="mega"><div class="wrap">${megaCols(R)}${megaPromo(R)}</div></div></div><a href="${R}eligibility/">응시자격</a><a class="on" href="./" aria-current="page">선임 기준</a><a href="${R}schedule/">시험일정</a><a href="${R}jobs/">취업·연봉</a><span>자격 칼럼</span></nav><div class="headercta"><a class="btn" href="${R}#apply">무료 상담</a></div></div></header>
+<header><div class="wrap"><a class="logo" href="${R}"><i></i>자격 인사이트</a><nav class="gnb"><div class="has-mega"><a class="mtrigger" href="${R}certs/">자격증 <span class="caret">▾</span></a><div class="mega"><div class="wrap">${megaCols(R)}${megaPromo(R)}</div></div></div><a href="${R}eligibility/">응시자격</a><a class="on" href="./" aria-current="page">선임 기준</a><a href="${R}schedule/">시험일정</a><a href="${R}jobs/">취업·연봉</a><span>자격 칼럼</span></nav><div class="headercta"><a class="btn" href="${R}consult/?from=header">무료 상담</a></div></div></header>
 <section class="hero"><div class="wrap">
   <div class="memo"><b>선임 기준 페이지</b> · ${ready ? '검수 완료 → 검색 노출(index).' : '검수 전이라 noindex 상태입니다. 아래 항목을 확인한 뒤 data/certs.json 의 site.appointReady 를 true 로 바꾸면 검색에 노출됩니다.'}<br>확인할 것: ${review}</div>
   <div class="crumb"><a href="${R}">홈</a> › 선임 기준</div>
@@ -606,7 +606,7 @@ ${FOOTER_CSS(R)}
   ${faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('\n  ')}
 </section>
 
-<div class="cta"><div><h2>선임에 필요한 자격, 어떻게 준비할지 막막하다면</h2><p>응시자격부터 필기·실기 준비까지 무료 상담으로 순서를 설계해 드려요.</p></div><a class="btn" href="${R}#apply">무료 상담 신청 →</a></div>
+<div class="cta"><div><h2>선임에 필요한 자격, 어떻게 준비할지 막막하다면</h2><p>응시자격부터 필기·실기 준비까지 무료 상담으로 순서를 설계해 드려요.</p></div><a class="btn" href="${R}consult/">무료 상담 신청 →</a></div>
 <p class="src-note">이 페이지는 법령 기준표를 이해하기 쉽게 요약한 것이에요. 실제 선임 전에는 국가법령정보센터의 현행 원문과 관할 기관 안내를 확인하세요.</p>
 </main>
 ${siteFooter(R)}
@@ -660,7 +660,7 @@ ${FOOTER_CSS(R)}
 <link rel="stylesheet" href="${R}assets/elig.css">
 <link rel="stylesheet" href="${R}assets/schedule.css">
 </head><body>
-<header><div class="wrap"><a class="logo" href="${R}"><i></i>자격 인사이트</a><nav class="gnb"><div class="has-mega"><a class="mtrigger" href="${R}certs/">자격증 <span class="caret">▾</span></a><div class="mega"><div class="wrap">${megaCols(R)}${megaPromo(R)}</div></div></div><a href="${R}eligibility/">응시자격</a><a href="${R}appointment/">선임 기준</a><a class="on" href="./" aria-current="page">시험일정</a><a href="${R}jobs/">취업·연봉</a><span>자격 칼럼</span></nav><div class="headercta"><a class="btn" href="${R}#apply">무료 상담</a></div></div></header>
+<header><div class="wrap"><a class="logo" href="${R}"><i></i>자격 인사이트</a><nav class="gnb"><div class="has-mega"><a class="mtrigger" href="${R}certs/">자격증 <span class="caret">▾</span></a><div class="mega"><div class="wrap">${megaCols(R)}${megaPromo(R)}</div></div></div><a href="${R}eligibility/">응시자격</a><a href="${R}appointment/">선임 기준</a><a class="on" href="./" aria-current="page">시험일정</a><a href="${R}jobs/">취업·연봉</a><span>자격 칼럼</span></nav><div class="headercta"><a class="btn" href="${R}consult/?from=header">무료 상담</a></div></div></header>
 <section class="hero"><div class="wrap">
   <div class="memo"><b>시험일정 페이지</b> · data/schedule.json(공공데이터포털 국가자격 시험일정 API)로 자동 생성. node collect.mjs → node build.mjs 로 갱신하면 새 회차가 자동으로 추가됩니다. 상태 배지(완료·진행 중·D-day)는 방문자 기기의 오늘 날짜로 계산돼요.</div>
   <div class="crumb"><a href="${R}">홈</a> › 시험일정</div>
@@ -698,7 +698,7 @@ ${FOOTER_CSS(R)}
   <p class="sub">${link2(R, 'fire-facility-manager', '소방시설관리사')}는 한국산업인력공단, ${link2(R, 'tree-doctor', '나무의사')}는 한국산림재난안전기술공단이 연 1회 시행해요. 정확한 일정은 각 시행처 공고를 확인하세요.</p>
 </section>
 
-<div class="cta"><div><h2>목표 회차에 맞춰 준비 순서를 짜 드려요</h2><p>응시자격 확보부터 필기·실기 준비까지, 남은 기간에 맞는 계획을 무료로 상담해 드려요.</p></div><a class="btn" href="${R}#apply">무료 상담 신청 →</a></div>
+<div class="cta"><div><h2>목표 회차에 맞춰 준비 순서를 짜 드려요</h2><p>응시자격 확보부터 필기·실기 준비까지, 남은 기간에 맞는 계획을 무료로 상담해 드려요.</p></div><a class="btn" href="${R}consult/">무료 상담 신청 →</a></div>
 </main>
 ${siteFooter(R)}
 <script type="application/json" id="sch-data">${JSON.stringify(clientData)}</script>
@@ -761,7 +761,7 @@ ${FOOTER_CSS(R)}
 <link rel="stylesheet" href="${R}assets/appoint.css">
 <style>.job-card h2{display:flex;align-items:center;gap:10px}.job-card .dot{width:12px;height:12px}.job-card .certs{font-size:14px;color:var(--muted);margin:0 0 14px}.job-card .certs a{text-decoration:underline}.job-cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}.job-cols h3{font-size:15.5px;margin:0 0 8px;color:var(--field)}.job-cols ul{margin:0 0 6px;padding-left:20px;font-size:14.5px;color:#384054}.job-cols li{margin:4px 0}.job-cols p{font-size:14.5px;color:#384054;margin:0 0 14px}.job-cols p a{text-decoration:underline;font-weight:700}.pay{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 8px}.pay div{background:#f3f5f9;border-radius:10px;padding:10px 12px}.pay div.mid{background:var(--field-soft);outline:1px solid var(--field)}.pay span{display:block;font-size:12.5px;color:var(--muted);font-weight:600}.pay b{font-size:17px;color:var(--ink,#1b1f29)}.pay .mid b{color:var(--field)}.pay-answer{margin:0 0 10px!important}.pay-src{font-size:12.5px!important;color:var(--muted)!important;margin:0!important}.pending-pay{border:1px dashed #cfd5e0;border-radius:10px;padding:10px 12px;background:#fafbfc;color:var(--muted)!important;font-size:13.5px!important}@media(max-width:960px){.job-cols{grid-template-columns:1fr}}</style>
 </head><body>
-<header><div class="wrap"><a class="logo" href="${R}"><i></i>자격 인사이트</a><nav class="gnb"><div class="has-mega"><a class="mtrigger" href="${R}certs/">자격증 <span class="caret">▾</span></a><div class="mega"><div class="wrap">${megaCols(R)}${megaPromo(R)}</div></div></div><a href="${R}eligibility/">응시자격</a><a href="${R}appointment/">선임 기준</a><a href="${R}schedule/">시험일정</a><a class="on" href="./" aria-current="page">취업·연봉</a><span>자격 칼럼</span></nav><div class="headercta"><a class="btn" href="${R}#apply">무료 상담</a></div></div></header>
+<header><div class="wrap"><a class="logo" href="${R}"><i></i>자격 인사이트</a><nav class="gnb"><div class="has-mega"><a class="mtrigger" href="${R}certs/">자격증 <span class="caret">▾</span></a><div class="mega"><div class="wrap">${megaCols(R)}${megaPromo(R)}</div></div></div><a href="${R}eligibility/">응시자격</a><a href="${R}appointment/">선임 기준</a><a href="${R}schedule/">시험일정</a><a class="on" href="./" aria-current="page">취업·연봉</a><span>자격 칼럼</span></nav><div class="headercta"><a class="btn" href="${R}consult/?from=header">무료 상담</a></div></div></header>
 <section class="hero"><div class="wrap">
   <div class="memo"><b>취업·연봉 페이지</b> · ${ready ? '검수 완료 → 검색 노출(index).' : '연봉 수치 추가와 검수 전이라 noindex 상태입니다. data/certs.json 의 site.jobsReady 를 true 로 바꾸면 검색에 노출됩니다.'}<br>확인할 것: ${review}</div>
   <div class="crumb"><a href="${R}">홈</a> › 취업·연봉</div>
@@ -791,11 +791,113 @@ ${cards}
   ${faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('\n  ')}
 </section>
 
-<div class="cta"><div><h2>어떤 자격으로 시작할지 고민된다면</h2><p>학력·경력과 원하는 진로를 알려 주시면 가장 빠른 자격 조합을 무료로 설계해 드려요.</p></div><a class="btn" href="${R}#apply">무료 상담 신청 →</a></div>
+<div class="cta"><div><h2>어떤 자격으로 시작할지 고민된다면</h2><p>학력·경력과 원하는 진로를 알려 주시면 가장 빠른 자격 조합을 무료로 설계해 드려요.</p></div><a class="btn" href="${R}consult/">무료 상담 신청 →</a></div>
 </main>
 ${siteFooter(R)}
 <script type="application/json" id="jobs-certs">${JSON.stringify(C.map(c => ({ slug: c.slug, name: c.name, desc: c.desc })))}</script>
 <script src="${R}assets/jobs.js" defer></script>
+</body></html>`);
+}
+
+// 3-0e) 상담 신청 랜딩 ---------------------------------------------------
+{
+  const R = '../';
+  const title = `무료 상담 신청 · 응시자격부터 합격까지 | ${NAME}`;
+  const desc = '학력·경력이 부족해도 학점은행제로 응시자격을 갖출 수 있어요. 지금 상황을 남겨 주시면 응시자격 진단, 학점 설계, 필기·실기 준비 순서를 무료로 안내해 드립니다.';
+  const endpoint = String(cfg.site.consultEndpoint || '').replace(/[^A-Za-z0-9:/._\-?=&]/g, '');
+  const certOpts = cfg.fields.map(f => `<optgroup label="${f.name}">${cfg.certs.filter(c => c.field === f.id).map(c => `<option value="${c.name}">${c.name}</option>`).join('')}</optgroup>`).join('') + '<option value="아직 정하지 못했어요">아직 정하지 못했어요</option>';
+  const faq = [
+    ['상담 비용이 있나요?', '상담은 무료예요. 응시자격 진단과 준비 순서 안내까지 비용 없이 받아 보실 수 있어요.'],
+    ['언제 연락이 오나요?', '신청 내용을 확인한 뒤 남겨 주신 연락처로 연락드려요. 연락 희망 시간을 적어 주시면 맞춰서 연락드릴게요.'],
+    ['응시자격이 전혀 없어도 상담할 수 있나요?', '네. 고졸이거나 비전공이어도 학점은행제로 응시자격을 갖추는 방법을 지금 학력·경력에 맞춰 안내해 드려요.'],
+    ['남긴 정보는 어떻게 관리되나요?', '상담 연락에만 쓰고 상담 종료 후 1년이 지나면 파기해요. 자세한 내용은 개인정보처리방침에서 확인할 수 있어요.'],
+  ];
+  write('consult/index.html', `<!DOCTYPE html>
+<html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${title}</title><meta name="description" content="${esc(desc)}">
+${headTags({ title, desc, path: '/consult/', index: false })}
+${FONT}
+<link rel="stylesheet" href="${R}assets/hub.css">
+${FOOTER_CSS(R)}
+<link rel="stylesheet" href="${R}assets/elig.css">
+<style>
+.cl-hero{background:linear-gradient(160deg,var(--navy),var(--navy2));color:#fff;padding:36px 0 44px}
+.cl-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:36px;align-items:start}
+.cl-hero h1{font-size:36px;letter-spacing:-1px;margin:10px 0 10px;line-height:1.3}.cl-hero h1 em{font-style:normal;color:#ffb27f}
+.cl-hero .lead{color:#c9d2e8;font-size:16px;margin:0 0 22px}
+.cl-points{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.cl-points li{background:rgba(255,255,255,.08);border-radius:12px;padding:14px 16px;font-size:14.5px;color:#dfe5f3}
+.cl-points b{display:block;color:#fff;font-size:16px;margin-bottom:2px}
+.cl-form{background:#fff;color:#1b1f29;border-radius:16px;padding:24px;box-shadow:0 18px 40px rgba(0,0,0,.25)}
+.cl-form h2{margin:0 0 4px;font-size:20px}.cl-form .qs{margin:0 0 16px;color:var(--muted);font-size:13.5px}
+.cl-form label{display:block;font-size:13px;font-weight:700;color:#384054;margin:12px 0 6px}
+.cl-form select,.cl-form input,.cl-form textarea{width:100%;font:inherit;font-size:15px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.cl-form textarea{min-height:84px;resize:vertical}
+.cl-form .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cl-form .agree{display:flex;gap:8px;align-items:flex-start;font-weight:500;font-size:13.5px;margin-top:14px}
+.cl-form .agree input{width:auto;margin-top:3px}
+.cl-form .agree a{text-decoration:underline}
+.cl-form .btn{width:100%;margin-top:14px;padding:14px;font-size:16px}
+.cl-form .qerr{color:#c24e0c;font-size:13.5px;margin:10px 0 0}
+.cl-done{text-align:center;padding:30px 10px}.cl-done b{display:block;font-size:20px;margin-bottom:6px}.cl-done p{color:var(--muted);margin:0 0 16px}
+.cl-steps{counter-reset:s;list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.cl-steps li{border:1px solid var(--line);border-radius:12px;padding:16px;position:relative;font-size:14px;color:#384054}
+.cl-steps li::before{counter-increment:s;content:"STEP " counter(s);display:block;font-size:12px;font-weight:800;color:var(--accent);margin-bottom:6px}
+.cl-steps b{display:block;color:#1b1f29;font-size:15.5px;margin-bottom:4px}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+@media(max-width:960px){.cl-grid,.cl-steps{grid-template-columns:1fr}.cl-hero h1{font-size:27px}}
+</style>
+</head><body>
+<header><div class="wrap"><a class="logo" href="${R}"><i></i>자격 인사이트</a><nav class="gnb"><div class="has-mega"><a class="mtrigger" href="${R}certs/">자격증 <span class="caret">▾</span></a><div class="mega"><div class="wrap">${megaCols(R)}${megaPromo(R)}</div></div></div><a href="${R}eligibility/">응시자격</a><a href="${R}appointment/">선임 기준</a><a href="${R}schedule/">시험일정</a><a href="${R}jobs/">취업·연봉</a><span>자격 칼럼</span></nav><div class="headercta"><a class="btn" href="#cf">무료 상담</a></div></div></header>
+<section class="cl-hero"><div class="wrap cl-grid">
+  <div>
+    <div class="memo"><b>상담 신청 랜딩</b> · 사이트의 모든 "무료 상담" 버튼이 이 페이지로 연결됩니다. 어느 버튼에서 왔는지는 주소의 ?from= 값으로 시트의 "신청 페이지" 칸에 남아요. 검색 노출은 하지 않아요(noindex).</div>
+    <div class="crumb" style="color:#aab5d1;font-size:13px"><a href="${R}">홈</a> › 무료 상담 신청</div>
+    <h1>자격증, <em>응시자격부터 합격까지</em><br>무료로 설계해 드려요</h1>
+    <p class="lead">지금 학력과 경력을 남겨 주시면, 가장 빠르게 시험을 볼 수 있는 방법을 안내해 드려요.</p>
+    <ul class="cl-points">
+      <li><b>응시자격 진단</b>학력·경력·보유 학점으로 지금 응시할 수 있는지, 무엇이 부족한지 확인해 드려요.</li>
+      <li><b>학점은행제로 응시자격 갖추기</b>부족한 학점을 계산하고 가장 빠른 과목 구성을 설계해 드려요.</li>
+      <li><b>필기·실기 온라인 특강 안내</b>산업안전기사·정보처리기사 등 주요 종목은 필기·실기 특강으로 이어서 준비할 수 있어요.</li>
+    </ul>
+  </div>
+  <div class="cl-form">
+    <form id="cf" data-endpoint="${endpoint}" novalidate>
+      <h2>무료 상담 신청</h2>
+      <p class="qs">1분이면 충분해요. 상담은 무료예요.</p>
+      <label for="cf-cert">관심 자격</label><select id="cf-cert" name="cert">${certOpts}</select>
+      <div class="row">
+        <div><label for="cf-edu">최종 학력</label><select id="cf-edu" name="edu"><option>고등학교 졸업</option><option>전문대 졸업</option><option>4년제 졸업</option><option>대학 중퇴</option><option>학점은행제 진행 중</option></select></div>
+        <div><label for="cf-name">이름</label><input id="cf-name" name="name" maxlength="30" placeholder="홍길동" autocomplete="name"></div>
+      </div>
+      <label for="cf-phone">연락처</label><input id="cf-phone" name="phone" type="tel" inputmode="numeric" maxlength="13" placeholder="010-0000-0000" autocomplete="tel" required>
+      <label for="cf-time">연락 희망 시간 <span style="font-weight:500;color:var(--muted)">(선택)</span></label><select id="cf-time" name="time"><option value="">언제든 괜찮아요</option><option>오전 (9~12시)</option><option>오후 (12~18시)</option><option>저녁 (18시 이후)</option></select>
+      <label for="cf-msg">궁금한 점 <span style="font-weight:500;color:var(--muted)">(선택)</span></label><textarea id="cf-msg" name="msg" maxlength="500" placeholder="예) 고졸인데 산업안전기사 응시자격을 언제 갖출 수 있을까요?"></textarea>
+      <div class="hp" aria-hidden="true"><label>웹사이트<input name="website" tabindex="-1" autocomplete="off"></label></div>
+      <label class="agree"><input type="checkbox" name="agree" value="Y"> <span>상담을 위한 개인정보 수집·이용에 동의합니다. 수집 항목: 이름, 연락처, 관심 자격, 최종 학력, 연락 희망 시간, 문의 내용 · 이용 목적: 상담 연락 · 보유 기간: 상담 종료 후 1년. <a href="${R}privacy/">개인정보처리방침</a></span></label>
+      <p class="qerr" role="alert" hidden></p>
+      <button class="btn" type="submit">무료 상담 신청하기</button>
+    </form>
+    <div class="cl-done" id="cf-done" hidden><b>상담 신청이 접수되었어요</b><p>담당자가 확인 후 남겨 주신 연락처로 연락드릴게요.</p><a class="btn btn-line" href="${R}eligibility/">기다리는 동안 응시자격 자가진단 해 보기</a></div>
+  </div>
+</div></section>
+<main class="wrap">
+<section class="el-sec">
+  <h2>상담은 이렇게 진행돼요</h2>
+  <ol class="cl-steps">
+    <li><b>상담 신청</b>관심 자격과 학력을 남겨 주세요.</li>
+    <li><b>응시자격 진단</b>지금 응시할 수 있는지, 부족한 것이 무엇인지 확인해요.</li>
+    <li><b>준비 순서 설계</b>학점은행제·시험 일정·공부 순서를 정리해 드려요.</li>
+    <li><b>시험 준비</b>필기·실기 특강으로 합격까지 이어서 준비해요.</li>
+  </ol>
+</section>
+<section class="el-sec faq">
+  <h2>자주 묻는 질문</h2>
+  ${faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('\n  ')}
+</section>
+</main>
+${siteFooter(R)}
+<script src="${R}assets/consult.js" defer></script>
 </body></html>`);
 }
 
@@ -809,7 +911,7 @@ ${siteFooter(R)}
   const body = [
     `<p class="pv-lead">${esc(BIZ.name)}(이하 "회사")는 "${NAME}"(${esc(cfg.site.displayUrl)}) 서비스를 운영하면서 「개인정보 보호법」에 따라 이용자의 개인정보를 보호하고 관련 고충을 원활하게 처리하기 위해 다음과 같이 개인정보처리방침을 둡니다.</p>`,
     sec('1. 개인정보의 처리 목적', `<p>회사는 다음 목적으로만 개인정보를 처리하며, 목적이 바뀌면 별도 동의를 받는 등 필요한 조치를 합니다.</p>${ul(['자격 취득·응시자격·학습 방법에 관한 무료 상담 신청 접수와 상담 연락', '상담 이력 관리와 문의 응대'])}`),
-    sec('2. 처리하는 개인정보 항목과 수집 방법', ul(['필수 항목: 연락처(휴대전화 번호)', '선택 항목: 이름, 관심 자격, 최종 학력', '자동 기록: 상담을 신청한 페이지 주소, 신청 일시', '수집 방법: 사이트의 상담 신청 양식에 이용자가 직접 입력']) + '<p>회사는 만 14세 미만 아동의 개인정보를 수집하지 않습니다.</p>'),
+    sec('2. 처리하는 개인정보 항목과 수집 방법', ul(['필수 항목: 연락처(휴대전화 번호)', '선택 항목: 이름, 관심 자격, 최종 학력, 연락 희망 시간, 문의 내용', '자동 기록: 상담을 신청한 페이지 주소, 신청 일시', '수집 방법: 사이트의 상담 신청 양식에 이용자가 직접 입력']) + '<p>회사는 만 14세 미만 아동의 개인정보를 수집하지 않습니다.</p>'),
     sec('3. 개인정보의 보유 및 이용 기간', `<p>상담 신청 정보는 <b>${esc(BIZ.retention)}</b> 동안 보유한 뒤 지체 없이 파기합니다. 이용자가 삭제를 요청하면 즉시 파기합니다. 다른 법령에 따라 보존해야 하는 경우에는 그 기간 동안 보관합니다.</p>`),
     sec('4. 개인정보의 제3자 제공', '<p>회사는 이용자의 개인정보를 제3자에게 제공하지 않습니다. 앞으로 제공이 필요해지면 제공받는 자, 목적, 항목, 보유 기간을 알리고 별도 동의를 받습니다.</p>'),
     sec('5. 개인정보 처리업무의 위탁 및 국외 이전', `<p>회사는 상담 신청 정보를 저장하고 담당자에게 알림을 보내기 위해 다음과 같이 업무를 위탁하며, 이 과정에서 개인정보가 국외 서버에 저장될 수 있습니다.</p>
@@ -818,7 +920,7 @@ ${siteFooter(R)}
 <tr><th>위탁 업무</th><td>상담 신청 정보 저장(Google 스프레드시트), 담당자 알림 메일 발송</td></tr>
 <tr><th>이전 국가</th><td>미국 등 Google 데이터센터 소재 국가</td></tr>
 <tr><th>이전 일시 및 방법</th><td>상담 신청 시 정보통신망을 통해 전송</td></tr>
-<tr><th>이전 항목</th><td>연락처, 이름, 관심 자격, 최종 학력, 신청 페이지 주소, 신청 일시</td></tr>
+<tr><th>이전 항목</th><td>연락처, 이름, 관심 자격, 최종 학력, 연락 희망 시간, 문의 내용, 신청 페이지 주소, 신청 일시</td></tr>
 <tr><th>보유 및 이용 기간</th><td>위 3번의 보유 기간과 같음(위탁 계약 종료 시까지)</td></tr>
 <tr><th>수탁자 연락처</th><td><a href="https://support.google.com/policies/contact/general_privacy_form" rel="nofollow">Google 개인정보 문의</a></td></tr>
 </tbody></table>
@@ -840,7 +942,7 @@ ${FONT}
 ${FOOTER_CSS(R)}
 <style>.pv-wrap{max-width:860px}.pv-lead{font-size:15.5px;color:#384054}.pv{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px 24px;margin:14px 0}.pv h2{font-size:18px;margin:0 0 10px}.pv p,.pv li{font-size:14.5px;color:#384054}.pv ul{padding-left:20px;margin:6px 0}.pv table{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0}.pv th,.pv td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}.pv th{background:#f3f5f9;width:32%;font-weight:700;color:#384054}.pv a{text-decoration:underline}</style>
 </head><body>
-<header><div class="wrap"><a class="logo" href="${R}"><i></i>자격 인사이트</a><nav class="gnb"><div class="has-mega"><a class="mtrigger" href="${R}certs/">자격증 <span class="caret">▾</span></a><div class="mega"><div class="wrap">${megaCols(R)}${megaPromo(R)}</div></div></div><a href="${R}eligibility/">응시자격</a><a href="${R}appointment/">선임 기준</a><a href="${R}schedule/">시험일정</a><a href="${R}jobs/">취업·연봉</a><span>자격 칼럼</span></nav><div class="headercta"><a class="btn" href="${R}#apply">무료 상담</a></div></div></header>
+<header><div class="wrap"><a class="logo" href="${R}"><i></i>자격 인사이트</a><nav class="gnb"><div class="has-mega"><a class="mtrigger" href="${R}certs/">자격증 <span class="caret">▾</span></a><div class="mega"><div class="wrap">${megaCols(R)}${megaPromo(R)}</div></div></div><a href="${R}eligibility/">응시자격</a><a href="${R}appointment/">선임 기준</a><a href="${R}schedule/">시험일정</a><a href="${R}jobs/">취업·연봉</a><span>자격 칼럼</span></nav><div class="headercta"><a class="btn" href="${R}consult/?from=header">무료 상담</a></div></div></header>
 <section class="hero"><div class="wrap pv-wrap"><div class="crumb"><a href="${R}">홈</a> › 개인정보처리방침</div><h1>개인정보처리방침</h1><p>시행일 ${esc(BIZ.privacyEffective)}</p></div></section>
 <main class="wrap pv-wrap">
 ${body}

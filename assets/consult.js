@@ -1,0 +1,34 @@
+// 상담 신청 랜딩: 폼 전송 (구글 Apps Script 웹 앱으로)
+if (new URLSearchParams(location.search).has('memo')) document.body.classList.add('show-memo');
+
+const form = document.getElementById('cf');
+const ENDPOINT = form.dataset.endpoint;
+
+// ?cert=자격명 으로 들어오면 관심 자격 미리 선택
+const want = new URLSearchParams(location.search).get('cert');
+if (want) {
+  const sel = form.cert;
+  if (![...sel.options].some(o => o.value === want)) sel.add(new Option(want, want), 0);
+  sel.value = want;
+}
+
+form.addEventListener('submit', async e => {
+  e.preventDefault();
+  const err = form.querySelector('.qerr'), btn = form.querySelector('button[type=submit]');
+  const fd = new FormData(form);
+  const digits = String(fd.get('phone') || '').replace(/[^0-9]/g, '');
+  const fail = m => { err.textContent = m; err.hidden = false; btn.disabled = false; btn.textContent = '무료 상담 신청하기'; };
+  if (digits.length < 9 || digits.length > 11) return fail('연락처를 정확히 입력해 주세요.');
+  if (fd.get('agree') !== 'Y') return fail('개인정보 수집·이용에 동의해 주세요.');
+  err.hidden = true; btn.disabled = true; btn.textContent = '전송 중…';
+  fd.set('page', location.href);
+  if (!ENDPOINT) return fail('상담 신청 접수를 준비 중입니다. 잠시 후 다시 시도해 주세요.');
+  try {
+    const r = await fetch(ENDPOINT, { method: 'POST', body: new URLSearchParams(fd) });
+    const j = await r.json().catch(() => ({ ok: r.ok }));
+    if (!j.ok) return fail(j.error === 'phone' ? '연락처를 정확히 입력해 주세요.' : '전송에 실패했어요. 잠시 후 다시 시도해 주세요.');
+  } catch (_) { return fail('전송에 실패했어요. 인터넷 연결을 확인한 뒤 다시 시도해 주세요.'); }
+  form.hidden = true;
+  document.getElementById('cf-done').hidden = false;
+  document.getElementById('cf-done').scrollIntoView({ behavior: 'smooth', block: 'center' });
+});

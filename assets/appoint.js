@@ -92,7 +92,7 @@ document.getElementById('ap1').addEventListener('submit', e => {
   const exp = Math.max(0, Number(f.exp.value) || 0);
   out1.innerHTML = `<div class="ap-res"><b class="st">${sel.textContent}(으)로 선임될 수 있는 곳</b><ul>${byCert(f.cert.value, exp)}</ul>
     <p class="fine"><span class="lg y">가능</span> <span class="lg c">조건 필요</span> <span class="lg n">해당 없음</span> · 실제 선임은 사업장 업종·규모와 자격증 발급 여부에 따라 달라요.</p>
-    <a class="btn" href="../?cert=${encodeURIComponent(sel.textContent)}#apply">${sel.textContent} 취득 상담</a></div>`;
+    <a class="btn" href="../consult/?cert=${encodeURIComponent(sel.textContent)}&from=appointment">${sel.textContent} 취득 상담</a></div>`;
   out1.hidden = false; out1.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 });
 

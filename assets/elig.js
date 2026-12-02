@@ -58,7 +58,7 @@ form.addEventListener('submit', e => {
   e.preventDefault();
   const c = certs.find(x => x.slug === $('cert').value);
   if (!c) return;
-  const cta = `<a class="btn" href="../?cert=${encodeURIComponent(c.name)}#apply">${c.name} 응시자격 무료 상담</a>`;
+  const cta = `<a class="btn" href="../consult/?cert=${encodeURIComponent(c.name)}&from=eligibility">${c.name} 응시자격 무료 상담</a>`;
   if (c.special) {
     out.innerHTML = `<div class="ec-res maybe"><b class="st">별도 요건 자격이에요</b><p>${c.name}은(는) 국가전문자격이라 기사·산업기사와 응시 요건이 달라요. <a href="../certs/${c.slug}/">${c.name} 페이지</a>에서 요건을 확인하거나 상담으로 확인해 보세요.</p>${cta}</div>`;
     out.hidden = false; out.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
