@@ -40,6 +40,10 @@ content:
         type: text
         required: true
         description: 검색 결과 제목 아래에 나오는 2문장 요약이에요. 80~120자를 권장해요.
+      - name: summary
+        label: 3줄 요약
+        type: text
+        description: 본문 위 요약 상자에 나와요. 한 줄에 한 문장씩, 2~4줄로 적어 주세요. AI 검색이 인용하기 좋은 핵심 문장이에요.
       - name: date
         label: 발행일
         type: date

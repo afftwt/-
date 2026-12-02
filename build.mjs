@@ -928,7 +928,7 @@ ${siteFooter(R)}
   const certName = s => certBySlug(s)?.name;
   const navCols = R => `<header><div class="wrap"><a class="logo" href="${R}"><i></i>자격 인사이트</a><nav class="gnb"><div class="has-mega"><a class="mtrigger" href="${R}certs/">자격증 <span class="caret">▾</span></a><div class="mega"><div class="wrap">${megaCols(R)}${megaPromo(R)}</div></div></div><a href="${R}eligibility/">응시자격</a><a href="${R}appointment/">선임 기준</a><a href="${R}schedule/">시험일정</a><a href="${R}jobs/">취업·연봉</a><a class="on" href="${R}columns/">자격 칼럼</a></nav><div class="headercta"><a class="btn" href="${R}consult/?from=header">무료 상담</a></div></div></header>`;
   const headCommon = R => `${FONT}\n<link rel="stylesheet" href="${R}assets/hub.css">\n${FOOTER_CSS(R)}\n<link rel="stylesheet" href="${R}assets/elig.css">\n<link rel="stylesheet" href="${R}assets/columns.css">`;
-  const card = (R, x) => `<a class="col-card" href="${R}columns/${x.slug}/">${x.cover ? `<img src="${esc(x.cover)}" alt="" loading="lazy">` : `<div class="ph">${esc(x.title)}</div>`}<div class="in">${x.certs.length ? `<div class="chips">${x.certs.map(certName).filter(Boolean).slice(0, 3).map(n => `<span class="chip">${n}</span>`).join('')}</div>` : ''}<h2>${esc(x.title)}</h2><p>${esc(x.description || '')}</p><span class="meta">${x.date} · ${esc(x.author || '자격 인사이트 편집팀')}</span></div></a>`;
+  const card = (R, x) => `<a class="col-card" href="${R}columns/${x.slug}/">${x.cover ? `<img src="${esc(x.cover)}" alt="" loading="lazy">` : `<div class="ph"><span>${esc(x.title)}</span></div>`}<div class="in">${x.certs.length ? `<div class="chips">${x.certs.map(certName).filter(Boolean).slice(0, 3).map(n => `<span class="chip">${n}</span>`).join('')}</div>` : ''}<h2>${esc(x.title)}</h2><p>${esc(x.description || '')}</p><span class="meta">${x.date} · ${esc(x.author || '자격 인사이트 편집팀')}</span></div></a>`;
 
   // 임시저장으로 돌리거나 지운 칼럼의 옛 페이지 정리
   if (fs.existsSync('columns')) for (const d of fs.readdirSync('columns', { withFileTypes: true }))
@@ -968,11 +968,24 @@ ${siteFooter(R)}
     const path = `/columns/${x.slug}/`;
     const title = `${x.title} | ${NAME}`;
     const desc = x.description || x.body.replace(/[#>*_`\[\]()!-]/g, '').replace(/\s+/g, ' ').trim().slice(0, 140);
-    const html = marked.parse(x.body);
+    // 본문: 소제목(h2·h3)에 목차용 id, 표는 가로 스크롤 상자로 감싸기
+    const toc = [];
+    let html = marked.parse(x.body).replace(/<(h[23])>([\s\S]*?)<\/\1>/g, (_, tag, inner) => {
+      const id = `s${toc.length + 1}`;
+      if (tag === 'h2') toc.push({ id, text: inner.replace(/<[^>]+>/g, '') });
+      else toc.push({ id, text: null });
+      return `<${tag} id="${id}">${inner}</${tag}>`;
+    }).replace(/<table>/g, '<div class="tbl-wrap"><table>').replace(/<\/table>/g, '</table></div>');
+    const tocItems = toc.filter(t => t.text);
+    const plain = x.body.replace(/<[^>]+>|[#>*_`|\-\[\]()!]/g, '');
+    const minutes = Math.max(1, Math.round(plain.replace(/\s/g, '').length / 500));
+    const summary = String(x.summary || '').split(/\r?\n/).map(s => s.replace(/^[-*•\s]+/, '').trim()).filter(Boolean);
     const rel = x.certs.map(certBySlug).filter(Boolean);
     const others = COLUMNS.filter(y => y !== x).slice(0, 3);
     const author = x.author || '자격 인사이트 편집팀';
     const firstCert = rel[0];
+    const consultHref = `${R}consult/?${firstCert ? `cert=${encodeURIComponent(firstCert.name)}&` : ''}from=column`;
+    const tocLinks = tocItems.map(t => `<a href="#${t.id}">${t.text}</a>`).join('');
     write(`columns/${x.slug}/index.html`, `<!DOCTYPE html>
 <html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title><meta name="description" content="${esc(desc)}">
@@ -983,21 +996,40 @@ ${ld({ '@context': 'https://schema.org', '@type': 'Article', headline: x.title, 
 ${headCommon(R)}
 </head><body>
 ${navCols(R)}
-<section class="hero art-hero"><div class="wrap art-wrap">
+<div class="read-bar" id="read-bar"></div>
+<section class="hero art-hero"><div class="wrap">
   <div class="crumb"><a href="${R}">홈</a> › <a href="${R}columns/">자격 칼럼</a></div>
-  ${rel.length ? `<div class="chips" style="margin-top:14px">${rel.map(c => `<a class="chip" href="${R}certs/${c.slug}/">${c.name}</a>`).join('')}</div>` : ''}
+  ${rel.length ? `<div class="chips" style="margin-top:16px">${rel.map(c => `<a class="chip" href="${R}certs/${c.slug}/">${c.name}</a>`).join('')}</div>` : ''}
   <h1>${esc(x.title)}</h1>
-  <p class="art-meta">${x.date}${x.updated ? ` (수정 ${new Date(x.updated).toISOString().slice(0, 10)})` : ''} · ${esc(author)}</p>
+  ${x.description ? `<p class="dek">${esc(x.description)}</p>` : ''}
+  <div class="art-meta"><i>${esc(author.slice(0, 1))}</i><b>${esc(author)}</b><span class="dot"></span><span>${x.date}${x.updated ? ` (수정 ${new Date(x.updated).toISOString().slice(0, 10)})` : ''}</span><span class="dot"></span><span>${minutes}분 읽기</span></div>
 </div></section>
-<main class="wrap art-wrap">
-  ${x.cover ? `<img class="art-cover" src="${esc(x.cover)}" alt="">` : ''}
-  <article class="art">${html}</article>
-  <div class="art-author"><i>${esc(author.slice(0, 1))}</i><div><b>${esc(author)}</b>${esc(x.authorBio || '자격 인사이트 상담팀 · 응시자격 설계와 시험 준비를 상담합니다.')}</div></div>
-  ${rel.length ? `<section class="el-sec"><h2>이 글과 관련된 자격</h2><div class="rel" style="display:grid;grid-template-columns:repeat(${Math.min(rel.length, 3)},1fr);gap:12px">${rel.map(c => `<a href="${R}certs/${c.slug}/" style="border:1px solid var(--line);border-radius:12px;padding:14px;display:block"><b>${c.name}</b><br><span style="font-size:13.5px;color:var(--muted)">${c.desc}</span></a>`).join('')}</div></section>` : ''}
-  <div class="cta"><div><h2>${firstCert ? `${firstCert.name}, 내 상황에선 어떻게 준비할까?` : '내 상황에 맞는 준비 순서가 궁금하다면'}</h2><p>학력·경력을 알려 주시면 응시자격부터 시험 준비까지 무료로 설계해 드려요.</p></div><a class="btn" href="${R}consult/?${firstCert ? `cert=${encodeURIComponent(firstCert.name)}&` : ''}from=column">무료 상담 신청 →</a></div>
-  ${others.length ? `<section style="margin:26px 0 50px"><h2 style="font-size:20px">다른 칼럼</h2><div class="col-list">${others.map(y => card(R, y)).join('')}</div></section>` : '<div style="height:40px"></div>'}
+<main class="wrap">
+  <div class="art-layout">
+    <div>
+      ${x.cover ? `<img class="art-cover" src="${esc(x.cover)}" alt="">` : ''}
+      ${tocItems.length > 1 ? `<div class="toc-mobile"><details><summary>목차 (${tocItems.length})</summary>${tocLinks}</details></div>` : ''}
+      ${summary.length ? `<div class="art-summary"><b>3줄 요약</b><ul>${summary.map(s => `<li>${esc(s)}</li>`).join('')}</ul></div>` : ''}
+      <article class="art" id="art">${html}</article>
+      <div class="art-author"><i>${esc(author.slice(0, 1))}</i><div><b>${esc(author)}</b>${esc(x.authorBio || '자격 인사이트 상담팀 · 응시자격 설계와 시험 준비를 상담합니다.')}</div></div>
+    </div>
+    <aside class="art-side">
+      ${tocItems.length > 1 ? `<div class="toc-box" id="toc" role="navigation" aria-label="목차"><b>목차</b>${tocLinks}</div>` : ''}
+      <div class="side-cta"><p>${firstCert ? `${firstCert.name}, 내 학력으로 언제 응시할 수 있을까요?` : '내 학력으로 언제 응시할 수 있을까요?'}</p><a class="btn" href="${consultHref}">무료 상담 신청</a></div>
+    </aside>
+  </div>
+  ${rel.length ? `<section class="el-sec"><h2>이 글과 관련된 자격</h2><div class="art-rel">${rel.map(c => `<a href="${R}certs/${c.slug}/"><b>${c.name}</b><span>${c.desc}</span></a>`).join('')}</div></section>` : ''}
+  <div class="cta"><div><h2>${firstCert ? `${firstCert.name}, 내 상황에선 어떻게 준비할까?` : '내 상황에 맞는 준비 순서가 궁금하다면'}</h2><p>학력·경력을 알려 주시면 응시자격부터 시험 준비까지 무료로 설계해 드려요.</p></div><a class="btn" href="${consultHref}">무료 상담 신청 →</a></div>
+  ${others.length ? `<section style="margin:30px 0 56px"><h2 style="font-size:21px;margin:0 0 14px">다른 칼럼</h2><div class="col-list">${others.map(y => card(R, y)).join('')}</div></section>` : '<div style="height:40px"></div>'}
 </main>
 ${siteFooter(R)}
+<script>
+(()=>{const bar=document.getElementById('read-bar'),art=document.getElementById('art');
+const links=[...document.querySelectorAll('#toc a')];const heads=links.map(a=>document.getElementById(a.hash.slice(1)));
+function on(){const r=art.getBoundingClientRect(),h=r.height-innerHeight;bar.style.width=Math.min(100,Math.max(0,-r.top/(h>0?h:1)*100))+'%';
+let cur=0;heads.forEach((h,i)=>{if(h&&h.getBoundingClientRect().top<120)cur=i});links.forEach((a,i)=>a.classList.toggle('on',i===cur));}
+addEventListener('scroll',on,{passive:true});on();})();
+</script>
 </body></html>`);
   }
 
@@ -1012,6 +1044,7 @@ ${siteFooter(R)}
         { name: 'title', label: '제목', type: 'string', required: true, description: '검색 결과에 나오는 제목이에요. 30~40자 안에서 핵심 검색어를 앞에 두세요.' },
         { name: 'slug', label: '주소(영문)', type: 'string', required: true, pattern: { regex: '^[a-z0-9-]+$', message: '영문 소문자, 숫자, 하이픈(-)만 쓸 수 있어요' }, description: '예: industrial-safety-eligibility-highschool → 자격인사이트.kr/columns/industrial-safety-eligibility-highschool/' },
         { name: 'description', label: '요약(검색 설명)', type: 'text', required: true, description: '검색 결과 제목 아래에 나오는 2문장 요약이에요. 80~120자를 권장해요.' },
+        { name: 'summary', label: '3줄 요약', type: 'text', description: '본문 위 요약 상자에 나와요. 한 줄에 한 문장씩, 2~4줄로 적어 주세요. AI 검색이 인용하기 좋은 핵심 문장이에요.' },
         { name: 'date', label: '발행일', type: 'date', required: true },
         { name: 'updated', label: '수정일', type: 'date', description: '내용을 크게 고쳤을 때만 넣어 주세요.' },
         { name: 'author', label: '작성자', type: 'string', required: true, default: '자격 인사이트 편집팀' },
