@@ -116,7 +116,9 @@ const crumbLd = items => ld({ '@context': 'https://schema.org', '@type': 'Breadc
 <p class="muted">${f.desc}</p>
 <div class="cards">${items.map(c => {
       const s = statOf(c);
-      const rate = s ? `<p class="rate">${s.lastL} 합격률 · ${s.k1} <b>${s.last.written.passRate}%</b> · ${s.k2} <b>${s.last.practical.passRate}%</b></p>` : '<p class="rate">합격률 통계 준비 중</p>';
+      const rate = s ? `<p class="rate">${s.lastL} 합격률 · ${s.k1} <b>${s.last.written.passRate}%</b> · ${s.k2} <b>${s.last.practical.passRate}%</b></p>` : (manual[c.slug]?.finals || []).length
+        ? (r => `<p class="rate">제${r.round}회(${r.year}년) 최종 합격자 <b>${fmt(r.passed)}명</b></p>`)([...manual[c.slug].finals].sort((a, b) => b.round - a.round)[0])
+        : '<p class="rate">합격률 통계 준비 중</p>';
       return `<article class="cert"><span class="type" style="color:${f.color}">${c.grade}</span><h3><a href="${certUrl(R, c)}">${c.name}</a></h3><p>${c.desc}</p>${rate}<a class="detail" href="${certUrl(R, c)}">자격증 상세보기 →</a></article>`;
     }).join('')}</div>
 </section>`;
@@ -190,9 +192,16 @@ for (const c of cfg.certs) {
     cards.push(card('#exam', '자격 종류', c.grade.replace('국가기술자격 · ', ''), c.grade.startsWith('국가기술') ? '국가기술자격' : '시행 기관 별도'));
     cards.push(card('#exam', '분야', f.name, c.desc));
   }
+  // 합격률 대신 최종 합격자 수만 공개된 경우 (manual-stats.json 의 finals)
+  const fm = manual[c.slug] || {};
+  const fin = !s && (fm.finals || []).length ? [...fm.finals].sort((a, b) => b.round - a.round) : null;
+  const finL = r => `제${r.round}회(${r.year}년)`;
   if (s) {
     cards.push(card('#passrate', `최근 ${s.k1} 합격률`, `${s.last.written.passRate}<small>%</small>`, `${s.lastL} · 응시 ${fmt(s.last.written.examined)}명`));
     cards.push(card('#passrate', `최근 ${s.k2} 합격률`, `${s.last.practical.passRate}<small>%</small>`, `${s.lastL} · 응시 ${fmt(s.last.practical.examined)}명`));
+  } else if (fin) {
+    cards.push(card('#passrate', '최근 최종 합격자', `${fmt(fin[0].passed)}<small>명</small>`, finL(fin[0])));
+    cards.push(card('#passrate', fin[1] ? '직전 회차 최종 합격자' : '합격률', fin[1] ? `${fmt(fin[1].passed)}<small>명</small>` : '준비 중', fin[1] ? finL(fin[1]) : '공식 통계 확인 후 게재'));
   } else {
     cards.push(card('#passrate', '합격률', '준비 중', '공식 통계 확인 후 게재'));
     cards.push(card('#faq', '자주 묻는 질문', 'FAQ', '시험 준비 안내'));
@@ -213,6 +222,9 @@ for (const c of cfg.certs) {
     <details class="tbl"><summary>표로 보기</summary><table id="ctable"></table></details>
     <noscript><table><thead><tr><th>${s.unitName}</th><th>${s.k1} 합격률</th><th>${s.k2} 합격률</th></tr></thead><tbody>${s.labels.map((y, i) => `<tr><td>${y}</td><td>${s.w.rate[i]}%</td><td>${s.p.rate[i]}%</td></tr>`).reverse().join('')}</tbody></table></noscript>
     <p class="src">${esc(s.src)}</p>`
+    : fin ? `<p class="answer">${esc(fm.finalsOrg)} 공지에 따르면 <b>${finL(fin[0])} ${c.name} 최종 합격자는 ${fmt(fin[0].passed)}명</b>입니다.${fin[1] ? ` ${finL(fin[1])}에는 ${fmt(fin[1].passed)}명이 최종 합격했습니다.` : ''}</p>
+    <table><thead><tr><th>회차</th><th style="text-align:right">최종 합격자</th><th>근거</th></tr></thead><tbody>${fin.map(r => `<tr><td>${finL(r)}</td><td class="num">${fmt(r.passed)}명</td><td><a href="${esc(r.url)}" rel="nofollow" style="text-decoration:underline">최종 합격자 공지</a></td></tr>`).join('')}</tbody></table>
+    <p class="src">출처: ${esc(fm.finalsOrg)} 공지사항(최종 합격자 공지), ${esc(fm.finalsFetchedAt)} 확인 · 1차·2차 응시자 수와 합격률은 공식 자료 확인 후 추가할 예정입니다.</p>`
     : `<div class="pending-box">${c.name}의 연도별 합격률은 공공데이터포털 국가기술자격 통계에 포함되어 있지 않습니다. 시행 기관의 공식 통계를 확인해 추가할 예정입니다.</div>`;
 
   // 관련 자격: 직접 지정 → 같은 분야 → 다른 분야 순으로 3개
@@ -230,6 +242,7 @@ for (const c of cfg.certs) {
     const d = (s.last.written.examined - s.first.written.examined) / s.first.written.examined * 100;
     faq.push({ q: `${c.name} 응시자는 ${s.unit === '년' ? '매년' : '회차마다'} 얼마나 되나요?`, a: `${s.lastL} ${s.k1} 응시자는 ${fmt(s.last.written.examined)}명으로, ${s.firstL}(${fmt(s.first.written.examined)}명)보다 ${Math.abs(d).toFixed(1)}% ${d >= 0 ? '늘었습니다' : '줄었습니다'}. 같은 ${s.unit === '년' ? '해' : '회차'} ${s.k2} 응시자는 ${fmt(s.last.practical.examined)}명입니다.` });
   }
+  if (fin) faq.push({ q: `${c.name} 최종 합격자는 몇 명인가요?`, a: `${fm.finalsOrg} 공지 기준으로 ${fin.map(r => `${finL(r)} ${fmt(r.passed)}명`).join(', ')}이 최종 합격했습니다.` });
   faq.push({ q: `${c.name} 준비는 어떻게 시작하면 좋을까요?`, a: `먼저 응시자격을 갖췄는지 확인해야 합니다. 학력이나 경력이 부족하면 학점은행제로 응시자격을 갖출 수 있습니다. 자격 인사이트 무료 상담에서 현재 학력·경력에 맞는 준비 순서를 안내해 드립니다.` });
 
   const html = `<!DOCTYPE html>
@@ -280,7 +293,7 @@ ${FONT}
 
   <section id="passrate">
     <div class="memo"><b>③ 연도별 합격률</b> · 공공데이터포털 국가기술자격 통계 API로 만든 이 페이지만의 숫자. 첫 문단은 AI 검색이 그대로 인용하기 좋은 사실 문장입니다.</div>
-    <h2>${s && s.unit === '회' ? '회차별' : '연도별'} 합격률</h2>
+    <h2>${fin ? '회차별 최종 합격자' : `${s && s.unit === '회' ? '회차별' : '연도별'} 합격률`}</h2>
     ${s ? `<p class="sub">${span} · ${s.org} 통계</p>` : ''}
     ${passrate}
   </section>
