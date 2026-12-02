@@ -149,7 +149,7 @@ ${FONT}
 <link rel="stylesheet" href="${R}assets/hub.css">
 ${FOOTER_CSS(R)}
 </head><body>
-<header><div class="wrap"><a class="logo" href="${R}"><i></i>자격 인사이트</a><nav class="gnb"><div class="has-mega"><a class="mtrigger on" href="./" aria-current="page">자격증 <span class="caret">▾</span></a><div class="mega"><div class="wrap">${megaCols(R)}${megaPromo(R)}</div></div></div><a href="${R}eligibility/">응시자격</a><span>선임 기준</span><span>시험일정</span><span>취업·연봉</span><span>자격 칼럼</span></nav><div class="headercta"><a class="btn btn-line" href="#" aria-disabled="true" onclick="return false">일정 알림</a><a class="btn" href="${R}#apply">무료 상담</a></div></div></header>
+<header><div class="wrap"><a class="logo" href="${R}"><i></i>자격 인사이트</a><nav class="gnb"><div class="has-mega"><a class="mtrigger on" href="./" aria-current="page">자격증 <span class="caret">▾</span></a><div class="mega"><div class="wrap">${megaCols(R)}${megaPromo(R)}</div></div></div><a href="${R}eligibility/">응시자격</a><a href="${R}appointment/">선임 기준</a><span>시험일정</span><span>취업·연봉</span><span>자격 칼럼</span></nav><div class="headercta"><a class="btn btn-line" href="#" aria-disabled="true" onclick="return false">일정 알림</a><a class="btn" href="${R}#apply">무료 상담</a></div></div></header>
 <section class="hero"><div class="wrap"><div class="crumb"><a href="${R}">홈</a> › 자격증</div><h1>국가기술자격증 한눈에 보기</h1><p>안전·전기·소방부터 정보통신·위험물·농림까지, 분야별 자격증 정보를 확인하세요.</p>
 <div class="categories" id="categories">${cfg.fields.map((f, i) => `<button class="category" data-i="${i}" aria-pressed="${i === 0}"><svg viewBox="0 0 24 24" fill="none" stroke="${f.color}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${f.icon}</svg><strong>${f.name} 분야</strong><small>${cfg.certs.filter(c => c.field === f.id).length}개 자격증 →</small></button>`).join('')}</div></div></section>
 <div class="tabbar"><div class="wrap tabs" role="tablist" aria-label="자격증 분야" id="tabs">${cfg.fields.map((f, i) => `<button role="tab" id="tab-${f.id}" aria-controls="panel-${f.id}" aria-selected="${i === 0}" tabindex="${i ? -1 : 0}" data-i="${i}">${f.name}</button>`).join('')}</div></div>
@@ -283,7 +283,7 @@ ${FOOTER_CSS(R)}
     <div class="has-mega">
       <a class="mtrigger on" href="${R}certs/">자격증 <span class="caret">▾</span></a>
       <div class="mega"><div class="wrap">${megaCols(R, c.slug)}${megaPromo(R)}</div></div>
-    </div><a href="${R}eligibility/">응시자격</a><span>선임 기준</span><span>시험일정</span><span>취업·연봉</span><span>자격 칼럼</span>
+    </div><a href="${R}eligibility/">응시자격</a><a href="${R}appointment/">선임 기준</a><span>시험일정</span><span>취업·연봉</span><span>자격 칼럼</span>
   </nav>
   <div class="hdr-cta"><a class="btn btn-accent" href="#consult">무료 상담</a></div>
 </div></header>
@@ -393,7 +393,7 @@ ${FONT}
 ${FOOTER_CSS(R)}
 <link rel="stylesheet" href="${R}assets/elig.css">
 </head><body>
-<header><div class="wrap"><a class="logo" href="${R}"><i></i>자격 인사이트</a><nav class="gnb"><div class="has-mega"><a class="mtrigger" href="${R}certs/">자격증 <span class="caret">▾</span></a><div class="mega"><div class="wrap">${megaCols(R)}${megaPromo(R)}</div></div></div><a class="on" href="./" aria-current="page">응시자격</a><span>선임 기준</span><span>시험일정</span><span>취업·연봉</span><span>자격 칼럼</span></nav><div class="headercta"><a class="btn" href="${R}#apply">무료 상담</a></div></div></header>
+<header><div class="wrap"><a class="logo" href="${R}"><i></i>자격 인사이트</a><nav class="gnb"><div class="has-mega"><a class="mtrigger" href="${R}certs/">자격증 <span class="caret">▾</span></a><div class="mega"><div class="wrap">${megaCols(R)}${megaPromo(R)}</div></div></div><a class="on" href="./" aria-current="page">응시자격</a><a href="${R}appointment/">선임 기준</a><span>시험일정</span><span>취업·연봉</span><span>자격 칼럼</span></nav><div class="headercta"><a class="btn" href="${R}#apply">무료 상담</a></div></div></header>
 <section class="hero"><div class="wrap">
   <div class="memo"><b>응시자격 페이지</b> · ${ready ? '검수 완료 → 검색 노출(index).' : '검수 전이라 noindex 상태입니다. 아래 항목을 팀에서 확인한 뒤 data/certs.json 의 site.eligibilityReady 를 true 로 바꾸면 검색에 노출됩니다.'}<br>확인할 것: ${review}</div>
   <div class="crumb"><a href="${R}">홈</a> › 응시자격</div>
@@ -472,6 +472,147 @@ ${siteFooter(R)}
 </body></html>`);
 }
 
+// 3-0b) 선임 기준 (관리자별 기준표 + 자가진단) ---------------------------
+{
+  const R = '../';
+  const ready = Boolean(cfg.site.appointReady);
+  const title = `안전관리자·전기·소방·위험물 안전관리자 선임 기준과 자격 | ${NAME}`;
+  const desc = '안전관리자, 전기안전관리자, 소방안전관리자, 위험물안전관리자를 누가, 몇 명 선임해야 하는지 법령 기준표로 정리했습니다. 내 자격증으로 어디에 선임될 수 있는지 바로 확인해 보세요.';
+  const certOpts = cfg.fields.map(f => `<optgroup label="${f.name}">${cfg.certs.filter(c => c.field === f.id).map(c => `<option value="${c.slug}">${c.name}</option>`).join('')}</optgroup>`).join('');
+  const link = (slug, t) => `<a href="${R}certs/${slug}/" style="text-decoration:underline">${t}</a>`;
+  const faq = [
+    ['안전관리자는 몇 명부터 선임해야 하나요?', '대부분 업종은 상시근로자 50명 이상이면 1명 이상을 선임해야 합니다. 주요 제조업 등은 500명 이상, 그 밖의 업종은 1,000명 이상이면 2명 이상입니다. 건설업은 공사금액 50억 원 이상부터 선임 대상이며, 금액이 커질수록 인원이 늘어납니다.'],
+    ['산업안전산업기사로도 안전관리자가 될 수 있나요?', '네. 산업안전산업기사 이상 자격자는 안전관리자로 선임될 수 있습니다. 다만 상시근로자 500명 이상인 주요 제조업 등에서는 반드시 포함해야 하는 1명을 산업안전산업기사로 채울 수 없어 산업안전기사 이상 등이 필요합니다.'],
+    ['전기산업기사로 전기안전관리자가 될 수 있나요?', '전압 10만V 미만이고 용량 1,500kW 미만인 설비는 경력 없이 가능합니다. 2,000kW 미만은 취득 후 실무 2년, 10만V 미만 모든 용량은 실무 4년이 필요합니다.'],
+    ['소방설비기사를 따면 소방안전관리자가 되나요?', '소방설비기사 또는 소방설비산업기사 자격이 있으면 1급 소방안전관리자 자격증을 발급받을 수 있고, 1급 이하 대상물에 선임될 수 있습니다. 특급은 1급 대상물 근무 경력(기사 5년, 산업기사 7년)이 더 필요합니다.'],
+    ['위험물산업기사는 어디에 선임되나요?', '위험물산업기사는 규모 제한 없이 모든 제조소·저장소·취급소의 위험물안전관리자로 선임될 수 있고, 2급 소방안전관리자 자격증도 발급받을 수 있습니다.'],
+  ];
+  const review = (cfg.site.appointReview || []).map(esc).join(' / ');
+  write('appointment/index.html', `<!DOCTYPE html>
+<html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${title}</title><meta name="description" content="${esc(desc)}">
+${headTags({ title, desc, path: '/appointment/', index: ready, type: 'article' })}
+${crumbLd([['홈', '/'], ['선임 기준', '/appointment/']])}
+${ld({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) })}
+${FONT}
+<link rel="stylesheet" href="${R}assets/hub.css">
+${FOOTER_CSS(R)}
+<link rel="stylesheet" href="${R}assets/elig.css">
+<link rel="stylesheet" href="${R}assets/appoint.css">
+</head><body>
+<header><div class="wrap"><a class="logo" href="${R}"><i></i>자격 인사이트</a><nav class="gnb"><div class="has-mega"><a class="mtrigger" href="${R}certs/">자격증 <span class="caret">▾</span></a><div class="mega"><div class="wrap">${megaCols(R)}${megaPromo(R)}</div></div></div><a href="${R}eligibility/">응시자격</a><a class="on" href="./" aria-current="page">선임 기준</a><span>시험일정</span><span>취업·연봉</span><span>자격 칼럼</span></nav><div class="headercta"><a class="btn" href="${R}#apply">무료 상담</a></div></div></header>
+<section class="hero"><div class="wrap">
+  <div class="memo"><b>선임 기준 페이지</b> · ${ready ? '검수 완료 → 검색 노출(index).' : '검수 전이라 noindex 상태입니다. 아래 항목을 확인한 뒤 data/certs.json 의 site.appointReady 를 true 로 바꾸면 검색에 노출됩니다.'}<br>확인할 것: ${review}</div>
+  <div class="crumb"><a href="${R}">홈</a> › 선임 기준</div>
+  <h1>안전관리자 선임 기준, 자격증별로 한눈에</h1>
+  <p>사업장이 꼭 두어야 하는 관리자와 그 자격을 법령 기준표로 정리했어요. 내 자격증으로 어디에 선임될 수 있는지도 바로 확인해 보세요.</p>
+  <div class="jump"><a class="primary" href="#check">자가진단</a><a href="#safety">안전관리자</a><a href="#electric">전기</a><a href="#fire">소방</a><a href="#hazmat">위험물</a></div>
+</div></section>
+<main class="wrap">
+
+<section class="el-sec ec" id="check">
+  <h2>선임 자가진단</h2>
+  <p class="sub">자격증을 준비하는 분은 왼쪽, 사업장 담당자는 오른쪽 탭을 이용하세요. 입력한 내용은 저장되지 않아요.</p>
+  <div class="ap-tabs" role="tablist"><button type="button" role="tab" aria-selected="true" data-pane="ap-p1">내 자격증으로 어디에 선임될까?</button><button type="button" role="tab" aria-selected="false" data-pane="ap-p2">우리 사업장은 몇 명 필요할까?</button></div>
+  <div class="ap-pane" id="ap-p1">
+    <form id="ap1">
+      <div><label for="ap-cert">보유(또는 준비 중인) 자격</label><select id="ap-cert" name="cert">${certOpts}</select></div>
+      <div><label for="ap-exp">취득 후 관련 실무 경력(년)</label><input id="ap-exp" name="exp" type="number" min="0" max="40" value="0" inputmode="numeric"><p class="hint">소방은 1급 대상물 소방안전관리자 근무 경력</p></div>
+      <div><button class="btn" type="submit">확인하기</button></div>
+    </form>
+    <div id="ap1-out" hidden aria-live="polite"></div>
+  </div>
+  <div class="ap-pane" id="ap-p2" hidden>
+    <form id="ap2">
+      <div><label for="ap-ind">업종</label><select id="ap-ind" name="ind">
+        <option value="mfg">주요 제조업·운수창고·발전업 등 (별표 3 제1~27호)</option>
+        <option value="svc">그 밖의 업종: 농림어업·도소매·숙박·통신 등 (제28~46호)</option>
+        <option value="svc100">부동산업(부동산 관리업 제외)·사진처리업</option>
+        <option value="con">건설업</option></select></div>
+      <div class="w-people"><label for="ap-people">상시근로자 수(명)</label><input id="ap-people" name="people" type="number" min="0" value="50" inputmode="numeric"></div>
+      <div class="w-amount" hidden><label for="ap-amount">공사금액(억 원)</label><input id="ap-amount" name="amount" type="number" min="0" value="100" inputmode="numeric"><div class="chk" style="margin-top:8px"><label><input type="checkbox" name="sub"> 관계수급인</label><label><input type="checkbox" name="civil"> 토목공사업</label></div></div>
+      <div><button class="btn" type="submit">계산하기</button></div>
+    </form>
+    <div id="ap2-out" hidden aria-live="polite"></div>
+  </div>
+</section>
+
+<section class="el-sec">
+  <h2>꼭 두어야 하는 관리자 4가지</h2>
+  <p class="sub">자격증마다 선임될 수 있는 관리자가 달라요. 눌러서 기준표로 이동하세요.</p>
+  <div class="mgr-grid">
+    <a class="mgr" href="#safety"><b>안전관리자</b><span>산업안전보건법 · 상시근로자 50명 이상, 건설 50억 원 이상</span><em>산업안전·건설안전 (산업)기사</em></a>
+    <a class="mgr" href="#electric"><b>전기안전관리자</b><span>전기안전관리법 · 전기설비 전압·용량별</span><em>전기기사·전기산업기사</em></a>
+    <a class="mgr" href="#fire"><b>소방안전관리자</b><span>화재예방법 · 건물 등급(특급~3급)별</span><em>소방설비(산업)기사·소방시설관리사</em></a>
+    <a class="mgr" href="#hazmat"><b>위험물안전관리자</b><span>위험물안전관리법 · 제조소·저장소·취급소</span><em>위험물산업기사</em></a>
+  </div>
+</section>
+
+<section class="el-sec" id="safety">
+  <h2>안전관리자 (산업안전보건법)</h2>
+  <p class="sub">${link('industrial-safety-engineer', '산업안전기사')}·${link('industrial-safety-industrial-engineer', '산업안전산업기사')}, ${link('construction-safety-engineer', '건설안전기사')}·${link('construction-safety-industrial-engineer', '건설안전산업기사')} 보유자가 주로 선임돼요. 건설안전 자격은 주요 제조업(별표 3 제1~27호)에서는 선임 대상에서 빠져요.</p>
+  <h3>업종·규모별 선임 인원</h3>
+  <table class="el-table"><thead><tr><th>업종</th><th>규모</th><th>인원</th><th>꼭 포함해야 하는 사람</th></tr></thead><tbody>
+    <tr><td rowspan="2">주요 제조업·운수창고·발전업 등 (제1~27호)</td><td>상시근로자 50~499명</td><td>1명 이상</td><td>-</td></tr>
+    <tr><td>500명 이상</td><td>2명 이상</td><td>산업안전지도사·산업안전기사 이상 등 1명 이상 (산업안전산업기사 제외)</td></tr>
+    <tr><td rowspan="2">그 밖의 업종 (제28~46호)</td><td>50~999명 (부동산·사진처리업 100~999명)</td><td>1명 이상</td><td>-</td></tr>
+    <tr><td>1,000명 이상</td><td>2명 이상</td><td>산업안전지도사·산업안전산업기사 이상 등 1명 이상</td></tr>
+    <tr><td rowspan="5">건설업</td><td>공사금액 50억~800억 원 (관계수급인 100억 원~)</td><td>1명 이상</td><td>-</td></tr>
+    <tr><td>800억~1,500억 원</td><td>2명 이상</td><td>산업안전·건설안전 산업기사 이상 등 1명 이상</td></tr>
+    <tr><td>1,500억~3,000억 원</td><td>3~4명 이상</td><td>산업안전지도사등 1명 이상</td></tr>
+    <tr><td>3,000억~1조 원</td><td>5~10명 이상</td><td>산업안전지도사등 2~3명 이상</td></tr>
+    <tr><td>1조 원 이상</td><td>11명 이상 (2천억 원마다 1명 추가)</td><td>산업안전지도사등 3명 이상</td></tr>
+  </tbody></table>
+  <p class="src-note">"산업안전지도사등"은 산업안전지도사·건설안전기술사와, 건설안전기사·산업안전기사 취득 후 건설안전 업무 7년 이상, 건설안전산업기사·산업안전산업기사 취득 후 10년 이상인 사람을 말해요. 건설 현장은 공사 시작·종료 전 각 15% 기간에 인원 기준이 낮아져요. 출처: 산업안전보건법 시행령 별표 3(개정 2024. 6. 25.)</p>
+</section>
+
+<section class="el-sec" id="electric">
+  <h2>전기안전관리자 (전기안전관리법)</h2>
+  <p class="sub">${link('electrical-engineer', '전기기사')}·${link('electrical-industrial-engineer', '전기산업기사')} 보유자가 설비의 전압·용량과 실무 경력에 따라 선임돼요. 전기공사기사·전기공사산업기사는 이 기준에 포함되지 않아요.</p>
+  <table class="el-table"><thead><tr><th>전기수용설비 규모</th><th>전기기사·전기기능장</th><th>전기산업기사</th></tr></thead><tbody>
+    <tr><td>모든 전기설비</td><td>취득 후 실무 2년 (또는 전기·안전관리 기술사)</td><td>-</td></tr>
+    <tr><td>전압 10만V 미만</td><td>취득 후 실무 2년</td><td>취득 후 실무 4년</td></tr>
+    <tr><td>10만V 미만, 2,000kW 미만</td><td>취득 후 실무 1년</td><td>취득 후 실무 2년</td></tr>
+    <tr><td>10만V 미만, 1,500kW 미만</td><td>경력 없이 가능</td><td>경력 없이 가능</td></tr>
+  </tbody></table>
+  <p class="src-note">용량 5천kW 이상은 안전관리보조원(기능사 이상 또는 같은 분야 5년 경력)이 추가로 필요해요. 발전설비·송변전설비도 기준이 같아요. 출처: 전기안전관리법 시행규칙 별표 8</p>
+</section>
+
+<section class="el-sec" id="fire">
+  <h2>소방안전관리자 (화재예방법)</h2>
+  <p class="sub">건물 등급에 맞는 소방안전관리자 자격증을 발급받은 사람을 선임해요. ${link('fire-protection-engineer-mechanical', '소방설비기사')}·산업기사는 1급, ${link('fire-facility-manager', '소방시설관리사')}는 특급 자격증 발급 대상이에요.</p>
+  <table class="el-table"><thead><tr><th>등급</th><th>대상 건물 (예시)</th><th>국가기술자격으로 선임되는 경우</th></tr></thead><tbody>
+    <tr><td>특급</td><td>50층 이상·200m 이상 아파트, 30층 이상·120m 이상 건물, 연면적 10만㎡ 이상</td><td>소방기술사·소방시설관리사, 소방설비기사+1급 근무 5년, 소방설비산업기사+1급 근무 7년</td></tr>
+    <tr><td>1급</td><td>30층 이상·120m 이상 아파트, 연면적 1만5천㎡ 이상, 11층 이상 건물, 가연성 가스 1천톤 이상</td><td>소방설비기사 또는 소방설비산업기사</td></tr>
+    <tr><td>2급</td><td>옥내소화전·스프링클러 설치 대상, 가연성 가스 100~1천톤, 지하구, 해당 공동주택 등</td><td>위험물기능장·위험물산업기사·위험물기능사</td></tr>
+    <tr><td>3급</td><td>간이스프링클러·자동화재탐지설비 설치 대상</td><td>상위 등급 자격증 보유자 또는 3급 시험 합격자</td></tr>
+  </tbody></table>
+  <p class="src-note">국가기술자격 외에 소방공무원 경력이나 소방청장이 실시하는 등급별 시험 합격으로도 자격증을 받을 수 있어요. 출처: 화재의 예방 및 안전관리에 관한 법률 시행령 별표 4(개정 2024. 5. 7.)</p>
+</section>
+
+<section class="el-sec" id="hazmat">
+  <h2>위험물안전관리자 (위험물안전관리법)</h2>
+  <p class="sub">${link('hazardous-materials-industrial-engineer', '위험물산업기사')}는 규모 제한 없이 모든 제조소·저장소·취급소에 선임될 수 있어요.</p>
+  <table class="el-table"><thead><tr><th>시설 규모</th><th>선임 가능 자격</th></tr></thead><tbody>
+    <tr><td>제4류 위험물만 지정수량 5배 이하로 취급하는 제조소, 주유취급소, 소규모 저장소·일반취급소 등</td><td>위험물기능장·위험물산업기사·위험물기능사·안전관리자교육이수자·소방공무원경력자</td></tr>
+    <tr><td>그 밖의 모든 제조소·저장소·취급소</td><td>위험물기능장·위험물산업기사, 또는 실무 2년 이상인 위험물기능사</td></tr>
+  </tbody></table>
+  <p class="src-note">위험물기능사의 실무경력은 위험물안전관리자로 선임되거나 보조한 기간이에요. 출처: 위험물안전관리법 시행령 별표 6</p>
+</section>
+
+<section class="el-sec faq" id="faq">
+  <h2>자주 묻는 질문</h2>
+  ${faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('\n  ')}
+</section>
+
+<div class="cta"><div><h2>선임에 필요한 자격, 어떻게 준비할지 막막하다면</h2><p>응시자격부터 필기·실기 준비까지 무료 상담으로 순서를 설계해 드려요.</p></div><a class="btn" href="${R}#apply">무료 상담 신청 →</a></div>
+<p class="src-note">이 페이지는 법령 기준표를 이해하기 쉽게 요약한 것이에요. 실제 선임 전에는 국가법령정보센터의 현행 원문과 관할 기관 안내를 확인하세요.</p>
+</main>
+${siteFooter(R)}
+<script src="${R}assets/appoint.js" defer></script>
+</body></html>`);
+}
+
 // 3-1) 개인정보처리방침 ------------------------------------------------
 {
   const R = '../';
@@ -513,7 +654,7 @@ ${FONT}
 ${FOOTER_CSS(R)}
 <style>.pv-wrap{max-width:860px}.pv-lead{font-size:15.5px;color:#384054}.pv{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px 24px;margin:14px 0}.pv h2{font-size:18px;margin:0 0 10px}.pv p,.pv li{font-size:14.5px;color:#384054}.pv ul{padding-left:20px;margin:6px 0}.pv table{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0}.pv th,.pv td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}.pv th{background:#f3f5f9;width:32%;font-weight:700;color:#384054}.pv a{text-decoration:underline}</style>
 </head><body>
-<header><div class="wrap"><a class="logo" href="${R}"><i></i>자격 인사이트</a><nav class="gnb"><div class="has-mega"><a class="mtrigger" href="${R}certs/">자격증 <span class="caret">▾</span></a><div class="mega"><div class="wrap">${megaCols(R)}${megaPromo(R)}</div></div></div><a href="${R}eligibility/">응시자격</a><span>선임 기준</span><span>시험일정</span><span>취업·연봉</span><span>자격 칼럼</span></nav><div class="headercta"><a class="btn" href="${R}#apply">무료 상담</a></div></div></header>
+<header><div class="wrap"><a class="logo" href="${R}"><i></i>자격 인사이트</a><nav class="gnb"><div class="has-mega"><a class="mtrigger" href="${R}certs/">자격증 <span class="caret">▾</span></a><div class="mega"><div class="wrap">${megaCols(R)}${megaPromo(R)}</div></div></div><a href="${R}eligibility/">응시자격</a><a href="${R}appointment/">선임 기준</a><span>시험일정</span><span>취업·연봉</span><span>자격 칼럼</span></nav><div class="headercta"><a class="btn" href="${R}#apply">무료 상담</a></div></div></header>
 <section class="hero"><div class="wrap pv-wrap"><div class="crumb"><a href="${R}">홈</a> › 개인정보처리방침</div><h1>개인정보처리방침</h1><p>시행일 ${esc(BIZ.privacyEffective)}</p></div></section>
 <main class="wrap pv-wrap">
 ${body}
@@ -535,7 +676,7 @@ redirect('certs-main.html', 'certs/');
 redirect('cert-detail-mockup.html', 'certs/industrial-safety-engineer/');
 
 // 5) sitemap.xml · robots.txt (검색 노출 대상만) ---------------------------
-const urls = ['/', '/certs/', ...(cfg.site.eligibilityReady ? ['/eligibility/'] : []), '/privacy/', ...cfg.certs.filter(isReady).map(c => `/certs/${c.slug}/`)];
+const urls = ['/', '/certs/', ...(cfg.site.eligibilityReady ? ['/eligibility/'] : []), ...(cfg.site.appointReady ? ['/appointment/'] : []), '/privacy/', ...cfg.certs.filter(isReady).map(c => `/certs/${c.slug}/`)];
 fs.writeFileSync('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map(u => `  <url><loc>${SITE}${u}</loc><lastmod>${asOf}</lastmod></url>`).join('\n')}
