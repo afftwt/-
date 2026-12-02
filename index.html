@@ -222,20 +222,23 @@
         <h3>1분 간단 상담 신청</h3>
         <p class="qs">담당 매니저가 확인 후 연락드려요. 상담은 무료예요.</p>
         <label for="qc">관심 자격</label>
-        <select id="qc">
+        <select id="qc" name="cert">
           <option>산업안전기사</option><option>정보처리기사</option><option>나무의사</option><option>소방시설관리사</option><option>식물보호기사</option><option>위험물산업기사</option><option>아직 정하지 못했어요</option>
         </select>
         <div class="row">
           <div><label for="qe">최종 학력</label>
-            <select id="qe"><option>고등학교 졸업</option><option>전문대 졸업</option><option>4년제 졸업</option><option>대학 중퇴</option><option>학점은행제 진행 중</option></select></div>
-          <div><label for="qn">이름</label><input id="qn" type="text" placeholder="홍길동"></div>
+            <select id="qe" name="edu"><option>고등학교 졸업</option><option>전문대 졸업</option><option>4년제 졸업</option><option>대학 중퇴</option><option>학점은행제 진행 중</option></select></div>
+          <div><label for="qn">이름</label><input id="qn" name="name" type="text" placeholder="홍길동" maxlength="30" autocomplete="name"></div>
         </div>
         <label for="qp">연락처</label>
-        <input id="qp" type="tel" placeholder="010-0000-0000">
-        <label class="agree"><input type="checkbox" checked> <span>상담을 위한 개인정보 수집·이용에 동의합니다 <a href="#">(보기)</a></span></label>
+        <input id="qp" name="phone" type="tel" placeholder="010-0000-0000" required inputmode="numeric" maxlength="13" autocomplete="tel">
+        <div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden"><label>웹사이트<input name="website" tabindex="-1" autocomplete="off"></label></div>
+        <label class="agree"><input type="checkbox" name="agree" value="Y" required> <span>상담을 위한 개인정보 수집·이용에 동의합니다 <a href="#privacy-consult" onclick="document.getElementById('privacy-consult').hidden=!document.getElementById('privacy-consult').hidden;return false">(보기)</a></span></label>
+        <div id="privacy-consult" hidden style="font-size:12.5px;color:var(--muted);background:#f6f7fa;border-radius:8px;padding:10px 12px;margin:-4px 0 10px;line-height:1.55">수집 항목: 이름, 연락처, 관심 자격, 최종 학력 · 이용 목적: 자격 취득 상담 연락 · 보유 기간: 상담 종료 후 1년(요청 시 즉시 파기) · 동의를 거부할 수 있으며, 거부 시 상담 신청이 제한됩니다.</div>
+        <p class="qerr" role="alert" style="display:none;color:#c24e0c;font-size:13.5px;margin:0 0 8px"></p>
         <button class="btn btn-accent">무료 상담 신청하기</button>
       </div>
-      <div class="done"><b>상담 신청이 접수되었어요</b><span style="color:var(--muted);font-size:14px">목업 화면이라 실제로 전송되지는 않았습니다.</span></div>
+      <div class="done"><b>상담 신청이 접수되었어요</b><span style="color:var(--muted);font-size:14px">담당자가 확인 후 남겨 주신 연락처로 연락드릴게요.</span></div>
     </form>
   </div>
 </div></div>
@@ -357,9 +360,25 @@ document.getElementById('lectList').addEventListener('click', e => {
   const a = e.target.closest('a[data-cert]'); if (!a) return;
   document.getElementById('qc').value = a.dataset.cert;
 });
-function applyForm(e){
+// 상담 신청: data/certs.json 의 site.consultEndpoint (구글 Apps Script 웹 앱 URL)로 전송
+const CONSULT_ENDPOINT = '';
+async function applyForm(e){
   e.preventDefault();
-  const f = e.target; f.querySelector('.fields').style.display='none'; f.querySelector('.done').style.display='block';
+  const f = e.target, err = f.querySelector('.qerr'), btn = f.querySelector('button');
+  const fd = new FormData(f);
+  const digits = String(fd.get('phone') || '').replace(/[^0-9]/g, '');
+  const fail = m => { err.textContent = m; err.style.display = 'block'; btn.disabled = false; btn.textContent = '무료 상담 신청하기'; };
+  if (digits.length < 9 || digits.length > 11) return fail('연락처를 정확히 입력해 주세요.');
+  if (fd.get('agree') !== 'Y') return fail('개인정보 수집·이용에 동의해 주세요.');
+  err.style.display = 'none'; btn.disabled = true; btn.textContent = '전송 중…';
+  fd.set('page', location.href);
+  if (!CONSULT_ENDPOINT || CONSULT_ENDPOINT.startsWith('{{')) return fail('상담 신청 접수를 준비 중입니다. 잠시 후 다시 시도해 주세요.');
+  try {
+    const r = await fetch(CONSULT_ENDPOINT, { method: 'POST', body: new URLSearchParams(fd) });
+    const j = await r.json().catch(() => ({ ok: r.ok }));
+    if (!j.ok) return fail(j.error === 'phone' ? '연락처를 정확히 입력해 주세요.' : '전송에 실패했어요. 잠시 후 다시 시도해 주세요.');
+  } catch (_) { return fail('전송에 실패했어요. 인터넷 연결을 확인한 뒤 다시 시도해 주세요.'); }
+  f.querySelector('.fields').style.display = 'none'; f.querySelector('.done').style.display = 'block';
   return false;
 }
 </script>

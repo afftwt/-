@@ -3,6 +3,8 @@
     "name": "자격 인사이트",
     "url": "https://xn--i89an39a22eoa2j285e.kr",
     "displayUrl": "자격인사이트.kr",
+    "consultEndpoint": "",
+    "consultNote": "상담 신청 수신 주소: tools/consult-form.gs 를 구글 Apps Script 웹 앱으로 배포한 URL(https://script.google.com/macros/s/.../exec)을 넣으세요.",
     "note": "url은 자격인사이트.kr 의 퓨니코드 표기입니다. 도메인이 바뀌면 url만 고치고 node build.mjs 를 다시 실행하세요."
   },
   "fields": [

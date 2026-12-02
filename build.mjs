@@ -99,7 +99,7 @@ const crumbLd = items => ld({ '@context': 'https://schema.org', '@type': 'Breadc
   const head = headTags({ title, desc, path: '/' }) + '\n' +
     ld({ '@context': 'https://schema.org', '@type': 'WebSite', name: NAME, alternateName: cfg.site.displayUrl, url: SITE + '/', inLanguage: 'ko-KR' }) + '\n' +
     ld({ '@context': 'https://schema.org', '@type': 'Organization', name: NAME, url: SITE + '/' });
-  h = h.replaceAll('{{HEAD}}', head).replaceAll('{{MEGA_COLS}}', megaCols(R)).replaceAll('{{FOOTER_COLS}}', footerCols(R)).replaceAll('{{ROOT}}', R === '' ? './' : R);
+  h = h.replaceAll('{{HEAD}}', head).replaceAll('{{MEGA_COLS}}', megaCols(R)).replaceAll('{{FOOTER_COLS}}', footerCols(R)).replaceAll('{{CONSULT_ENDPOINT}}', String(cfg.site.consultEndpoint || '').replace(/[^A-Za-z0-9:/._\-?=&]/g, '')).replaceAll('{{ROOT}}', R === '' ? './' : R);
   // {{ROOT}}certs/ → ./certs/ 가 되므로 그대로 동작합니다.
   write('index.html', h);
 }
