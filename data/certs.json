@@ -4,6 +4,16 @@
     "url": "https://xn--i89an39a22eoa2j285e.kr",
     "displayUrl": "자격인사이트.kr",
     "consultEndpoint": "https://script.google.com/macros/s/AKfycbxthvp5pNDFyTum8ClWumXI7FyfKzueldFkNLFb9NRKul7kv9KV-Kb3C3fwKyHDgfiEBw/exec",
+    "business": {
+      "name": "에듀진",
+      "ceo": "노희진",
+      "bizNo": "580-15-02231",
+      "address": "서울특별시 강북구 인수봉로38가길 17",
+      "phone": "010-4330-7473",
+      "privacyOfficer": "박가영",
+      "privacyEffective": "2026-12-02",
+      "retention": "상담 종료 후 1년"
+    },
     "consultNote": "상담 신청 수신 주소: tools/consult-form.gs 를 구글 Apps Script 웹 앱으로 배포한 URL(https://script.google.com/macros/s/.../exec)을 넣으세요.",
     "note": "url은 자격인사이트.kr 의 퓨니코드 표기입니다. 도메인이 바뀌면 url만 고치고 node build.mjs 를 다시 실행하세요."
   },

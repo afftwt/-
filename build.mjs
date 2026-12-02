@@ -74,6 +74,11 @@ const footerCols = R => cfg.fields.map(f =>
   `<div><h5>${f.name}</h5>${cfg.certs.filter(c => c.field === f.id).map(c => `<a href="${certUrl(R, c)}">${c.name}</a>`).join('')}</div>`).join('\n');
 const megaPromo = R => `<div class="mpromo"><b>분야별로 비교해 보세요</b><p>분야별 허브에서 자격증과 시험 정보를 확인할 수 있어요.</p><a class="btn btn-navy" href="${R}certs/">자격증 전체 보기</a><div class="memo" style="margin:14px 0 0"><b>드롭다운</b> · 중분류 이름은 자격증 허브(/certs/)의 해당 탭으로, 소분류는 종목 상세로 연결됩니다. data/certs.json 에서 자동 생성됩니다.</div></div>`;
 
+// 사업자 정보 · 공통 푸터
+const BIZ = cfg.site.business || {};
+const bizLine = () => [`상호 ${BIZ.name}`, `대표 ${BIZ.ceo}`, `사업자등록번호 ${BIZ.bizNo}`, `주소 ${BIZ.address}`, `대표 연락처 ${BIZ.phone}`, `개인정보 보호책임자 ${BIZ.privacyOfficer}`].map(esc).join(' · ');
+const siteFooter = R => `<footer><div class="wrap">${bizLine()}<br><a href="${R}privacy/" style="font-weight:700;color:#fff">개인정보처리방침</a> · 자격 인사이트는 공공기관이 아닌 민간 교육정보 서비스입니다. 자격·법령 정보는 반드시 큐넷과 국가법령정보센터에서 최신 기준을 확인하세요.</div></footer>`;
+
 function headTags({ title, desc, path, index = true, type = 'website' }) {
   const url = SITE + path;
   return [
@@ -99,7 +104,7 @@ const crumbLd = items => ld({ '@context': 'https://schema.org', '@type': 'Breadc
   const head = headTags({ title, desc, path: '/' }) + '\n' +
     ld({ '@context': 'https://schema.org', '@type': 'WebSite', name: NAME, alternateName: cfg.site.displayUrl, url: SITE + '/', inLanguage: 'ko-KR' }) + '\n' +
     ld({ '@context': 'https://schema.org', '@type': 'Organization', name: NAME, url: SITE + '/' });
-  h = h.replaceAll('{{HEAD}}', head).replaceAll('{{MEGA_COLS}}', megaCols(R)).replaceAll('{{FOOTER_COLS}}', footerCols(R)).replaceAll('{{CONSULT_ENDPOINT}}', String(cfg.site.consultEndpoint || '').replace(/[^A-Za-z0-9:/._\-?=&]/g, '')).replaceAll('{{ROOT}}', R === '' ? './' : R);
+  h = h.replaceAll('{{HEAD}}', head).replaceAll('{{MEGA_COLS}}', megaCols(R)).replaceAll('{{FOOTER_COLS}}', footerCols(R)).replaceAll('{{BIZ}}', bizLine()).replaceAll('{{CONSULT_ENDPOINT}}', String(cfg.site.consultEndpoint || '').replace(/[^A-Za-z0-9:/._\-?=&]/g, '')).replaceAll('{{ROOT}}', R === '' ? './' : R);
   // {{ROOT}}certs/ → ./certs/ 가 되므로 그대로 동작합니다.
   write('index.html', h);
 }
@@ -142,7 +147,7 @@ ${panels}
 <div class="cta" id="consult"><div><h2>나에게 맞는 자격증은 무엇일까요?</h2><p>최종학력과 경력에 맞는 준비 방법을 무료 상담으로 확인하세요.</p></div><a class="btn" href="${R}#apply">무료 상담 신청 →</a></div>
 <p class="notice">합격률은 한국산업인력공단 국가기술자격 통계(공공데이터포털, ${asOf} 조회) 기준입니다.</p>
 </main>
-<footer><div class="wrap">자격 인사이트는 공공기관이 아닌 민간 교육정보 서비스입니다. 자격·법령 정보는 반드시 큐넷과 국가법령정보센터에서 최신 기준을 확인하세요.</div></footer>
+${siteFooter(R)}
 <script>
 if(new URLSearchParams(location.search).has('memo'))document.body.classList.add('show-memo');
 const ids=${JSON.stringify(cfg.fields.map(f => f.id))};
@@ -330,13 +335,62 @@ ${FONT}
 </div></aside>
 </div>
 
-<footer><div class="wrap">자격 인사이트는 공공기관이 아닌 민간 교육정보 서비스입니다. 자격·법령 정보는 반드시 큐넷과 국가법령정보센터에서 최신 기준을 확인하세요.</div></footer>
+${siteFooter(R)}
 <div class="mbar"><a class="btn btn-line" href="${R}certs/">자격증 전체</a><a class="btn btn-accent" href="${R}#apply">무료 상담</a></div>
 ${s ? `<script type="application/json" id="cert-data">${JSON.stringify({ name: c.name, years: s.years, labels: s.labels, k1: s.k1, k2: s.k2, unit: s.unit, unitName: s.unitName, w: s.w, p: s.p })}</script>` : ''}
 <script src="${R}assets/cert.js" defer></script>
 </body>
 </html>`;
   write(`certs/${c.slug}/index.html`, html);
+}
+
+// 3-1) 개인정보처리방침 ------------------------------------------------
+{
+  const R = '../';
+  const title = `개인정보처리방침 | ${NAME}`;
+  const desc = `${BIZ.name}(${NAME})의 개인정보 처리 목적, 항목, 보유 기간, 처리위탁과 국외 이전, 정보주체의 권리를 안내합니다.`;
+  const sec = (h, body) => `<section class="pv"><h2>${h}</h2>${body}</section>`;
+  const ul = items => `<ul>${items.map(x => `<li>${x}</li>`).join('')}</ul>`;
+  const body = [
+    `<p class="pv-lead">${esc(BIZ.name)}(이하 "회사")는 "${NAME}"(${esc(cfg.site.displayUrl)}) 서비스를 운영하면서 「개인정보 보호법」에 따라 이용자의 개인정보를 보호하고 관련 고충을 원활하게 처리하기 위해 다음과 같이 개인정보처리방침을 둡니다.</p>`,
+    sec('1. 개인정보의 처리 목적', `<p>회사는 다음 목적으로만 개인정보를 처리하며, 목적이 바뀌면 별도 동의를 받는 등 필요한 조치를 합니다.</p>${ul(['자격 취득·응시자격·학습 방법에 관한 무료 상담 신청 접수와 상담 연락', '상담 이력 관리와 문의 응대'])}`),
+    sec('2. 처리하는 개인정보 항목과 수집 방법', ul(['필수 항목: 연락처(휴대전화 번호)', '선택 항목: 이름, 관심 자격, 최종 학력', '자동 기록: 상담을 신청한 페이지 주소, 신청 일시', '수집 방법: 사이트의 상담 신청 양식에 이용자가 직접 입력']) + '<p>회사는 만 14세 미만 아동의 개인정보를 수집하지 않습니다.</p>'),
+    sec('3. 개인정보의 보유 및 이용 기간', `<p>상담 신청 정보는 <b>${esc(BIZ.retention)}</b> 동안 보유한 뒤 지체 없이 파기합니다. 이용자가 삭제를 요청하면 즉시 파기합니다. 다른 법령에 따라 보존해야 하는 경우에는 그 기간 동안 보관합니다.</p>`),
+    sec('4. 개인정보의 제3자 제공', '<p>회사는 이용자의 개인정보를 제3자에게 제공하지 않습니다. 앞으로 제공이 필요해지면 제공받는 자, 목적, 항목, 보유 기간을 알리고 별도 동의를 받습니다.</p>'),
+    sec('5. 개인정보 처리업무의 위탁 및 국외 이전', `<p>회사는 상담 신청 정보를 저장하고 담당자에게 알림을 보내기 위해 다음과 같이 업무를 위탁하며, 이 과정에서 개인정보가 국외 서버에 저장될 수 있습니다.</p>
+<table><tbody>
+<tr><th>수탁자(이전받는 자)</th><td>Google LLC</td></tr>
+<tr><th>위탁 업무</th><td>상담 신청 정보 저장(Google 스프레드시트), 담당자 알림 메일 발송</td></tr>
+<tr><th>이전 국가</th><td>미국 등 Google 데이터센터 소재 국가</td></tr>
+<tr><th>이전 일시 및 방법</th><td>상담 신청 시 정보통신망을 통해 전송</td></tr>
+<tr><th>이전 항목</th><td>연락처, 이름, 관심 자격, 최종 학력, 신청 페이지 주소, 신청 일시</td></tr>
+<tr><th>보유 및 이용 기간</th><td>위 3번의 보유 기간과 같음(위탁 계약 종료 시까지)</td></tr>
+<tr><th>수탁자 연락처</th><td><a href="https://support.google.com/policies/contact/general_privacy_form" rel="nofollow">Google 개인정보 문의</a></td></tr>
+</tbody></table>
+<p>국외 이전을 원하지 않으면 상담 신청 양식 대신 대표 연락처(${esc(BIZ.phone)})로 직접 문의하실 수 있습니다.</p>`),
+    sec('6. 개인정보의 파기 절차 및 방법', ul(['보유 기간이 지나거나 처리 목적이 달성된 개인정보는 지체 없이 파기합니다.', '전자 파일은 복구할 수 없는 방법으로 삭제하고, 종이 문서는 분쇄하거나 소각합니다.'])),
+    sec('7. 정보주체의 권리와 행사 방법', `<p>이용자는 언제든지 자신의 개인정보 열람, 정정, 삭제, 처리정지를 요구할 수 있습니다. 아래 개인정보 보호책임자에게 전화로 요청하시면 지체 없이 조치합니다. 법정대리인이나 위임을 받은 사람을 통해서도 요청할 수 있습니다.</p>`),
+    sec('8. 개인정보의 안전성 확보 조치', ul(['상담 신청 정보는 접근 권한이 있는 담당자만 열람할 수 있도록 관리합니다.', '계정 비밀번호와 2단계 인증 등으로 저장 공간에 대한 접근을 통제합니다.', '개인정보를 다루는 담당자를 최소한으로 지정합니다.'])),
+    sec('9. 쿠키 등 자동 수집 장치', '<p>회사는 현재 이용자를 식별하는 쿠키나 방문 분석 도구를 사용하지 않습니다. 앞으로 사용하게 되면 이 방침을 개정해 알립니다.</p>'),
+    sec('10. 개인정보 보호책임자', `<table><tbody><tr><th>개인정보 보호책임자</th><td>${esc(BIZ.privacyOfficer)}</td></tr><tr><th>연락처</th><td>${esc(BIZ.phone)}</td></tr></tbody></table>`),
+    sec('11. 권익침해 구제 방법', `<p>개인정보 침해에 대한 신고나 상담이 필요하면 아래 기관에 문의할 수 있습니다.</p>${ul(['개인정보분쟁조정위원회: 1833-6972 (www.kopico.go.kr)', '개인정보침해신고센터: 국번 없이 118 (privacy.kisa.or.kr)', '대검찰청: 국번 없이 1301 (www.spo.go.kr)', '경찰청: 국번 없이 182 (ecrm.police.go.kr)'])}`),
+    sec('12. 개인정보처리방침의 시행 및 변경', `<p>이 개인정보처리방침은 <b>${esc(BIZ.privacyEffective)}</b>부터 적용됩니다. 내용이 바뀌면 시행 7일 전부터 이 페이지에 알립니다.</p>`),
+  ].join('\n');
+  write('privacy/index.html', `<!DOCTYPE html>
+<html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${title}</title><meta name="description" content="${esc(desc)}">
+${headTags({ title, desc, path: '/privacy/' })}
+${FONT}
+<link rel="stylesheet" href="${R}assets/hub.css">
+<style>.pv-wrap{max-width:860px}.pv-lead{font-size:15.5px;color:#384054}.pv{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px 24px;margin:14px 0}.pv h2{font-size:18px;margin:0 0 10px}.pv p,.pv li{font-size:14.5px;color:#384054}.pv ul{padding-left:20px;margin:6px 0}.pv table{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0}.pv th,.pv td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}.pv th{background:#f3f5f9;width:32%;font-weight:700;color:#384054}.pv a{text-decoration:underline}</style>
+</head><body>
+<header><div class="wrap"><a class="logo" href="${R}"><i></i>자격 인사이트</a><nav class="gnb"><div class="has-mega"><a class="mtrigger" href="${R}certs/">자격증 <span class="caret">▾</span></a><div class="mega"><div class="wrap">${megaCols(R)}${megaPromo(R)}</div></div></div><a href="${R}#apply">응시자격</a><span>선임 기준</span><span>시험일정</span><span>취업·연봉</span><span>자격 칼럼</span></nav><div class="headercta"><a class="btn" href="${R}#apply">무료 상담</a></div></div></header>
+<section class="hero"><div class="wrap pv-wrap"><div class="crumb"><a href="${R}">홈</a> › 개인정보처리방침</div><h1>개인정보처리방침</h1><p>시행일 ${esc(BIZ.privacyEffective)}</p></div></section>
+<main class="wrap pv-wrap">
+${body}
+</main>
+${siteFooter(R)}
+</body></html>`);
 }
 
 // 4) 옛 주소 → 새 주소 연결 페이지 ----------------------------------------
@@ -352,7 +406,7 @@ redirect('certs-main.html', 'certs/');
 redirect('cert-detail-mockup.html', 'certs/industrial-safety-engineer/');
 
 // 5) sitemap.xml · robots.txt (검색 노출 대상만) ---------------------------
-const urls = ['/', '/certs/', ...cfg.certs.filter(isReady).map(c => `/certs/${c.slug}/`)];
+const urls = ['/', '/certs/', '/privacy/',...cfg.certs.filter(isReady).map(c => `/certs/${c.slug}/`)];
 fs.writeFileSync('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map(u => `  <url><loc>${SITE}${u}</loc><lastmod>${asOf}</lastmod></url>`).join('\n')}
