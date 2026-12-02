@@ -1,0 +1,112 @@
+# 자격 인사이트 관리자 화면(Pages CMS) 설정 — build.mjs 가 자동 생성합니다. 직접 고치지 마세요.
+media:
+  input: assets/uploads
+  output: /assets/uploads
+content:
+  - name: columns
+    label: 자격 칼럼
+    type: collection
+    path: content/columns
+    filename: "{year}-{month}-{day}-{fields.slug}.md"
+    view:
+      fields:
+        - title
+        - date
+        - author
+        - draft
+      primary: title
+      sort:
+        - date
+      default:
+        sort: date
+        order: desc
+    fields:
+      - name: title
+        label: 제목
+        type: string
+        required: true
+        description: 검색 결과에 나오는 제목이에요. 30~40자 안에서 핵심 검색어를 앞에 두세요.
+      - name: slug
+        label: 주소(영문)
+        type: string
+        required: true
+        pattern:
+          regex: ^[a-z0-9-]+$
+          message: 영문 소문자, 숫자, 하이픈(-)만 쓸 수 있어요
+        description: "예: industrial-safety-eligibility-highschool →
+          자격인사이트.kr/columns/industrial-safety-eligibility-highschool/"
+      - name: description
+        label: 요약(검색 설명)
+        type: text
+        required: true
+        description: 검색 결과 제목 아래에 나오는 2문장 요약이에요. 80~120자를 권장해요.
+      - name: date
+        label: 발행일
+        type: date
+        required: true
+      - name: updated
+        label: 수정일
+        type: date
+        description: 내용을 크게 고쳤을 때만 넣어 주세요.
+      - name: author
+        label: 작성자
+        type: string
+        required: true
+        default: 자격 인사이트 편집팀
+      - name: authorBio
+        label: 작성자 소개
+        type: string
+        description: "예: 학점은행제 응시자격 상담 5년 차"
+      - name: certs
+        label: 관련 자격
+        type: select
+        options:
+          multiple: true
+          values:
+            - value: industrial-safety-engineer
+              label: 산업안전기사
+            - value: industrial-safety-industrial-engineer
+              label: 산업안전산업기사
+            - value: construction-safety-engineer
+              label: 건설안전기사
+            - value: construction-safety-industrial-engineer
+              label: 건설안전산업기사
+            - value: electrical-engineer
+              label: 전기기사
+            - value: electrical-industrial-engineer
+              label: 전기산업기사
+            - value: electrical-construction-engineer
+              label: 전기공사기사
+            - value: electrical-construction-industrial-engineer
+              label: 전기공사산업기사
+            - value: fire-protection-engineer-electrical
+              label: 소방설비기사(전기)
+            - value: fire-protection-engineer-mechanical
+              label: 소방설비기사(기계)
+            - value: fire-protection-industrial-engineer-electrical
+              label: 소방설비산업기사(전기)
+            - value: fire-protection-industrial-engineer-mechanical
+              label: 소방설비산업기사(기계)
+            - value: fire-facility-manager
+              label: 소방시설관리사
+            - value: information-processing-engineer
+              label: 정보처리기사
+            - value: hazardous-materials-industrial-engineer
+              label: 위험물산업기사
+            - value: tree-doctor
+              label: 나무의사
+            - value: plant-protection-engineer
+              label: 식물보호기사
+        description: 고른 자격의 상세 페이지에 이 칼럼이 함께 나와요.
+      - name: cover
+        label: 대표 이미지
+        type: image
+        description: 가로형(16:9)을 권장해요. 없으면 제목 카드가 자동으로 만들어져요.
+      - name: draft
+        label: 임시저장(사이트에 안 보이게)
+        type: boolean
+        default: true
+      - name: body
+        label: 본문
+        type: rich-text
+        required: true
