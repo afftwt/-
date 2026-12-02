@@ -90,5 +90,7 @@ schedule.rounds = [...grouped.values()].map(({ docRegStartDt, docRegEndDt, pracR
 
 fs.mkdirSync('data', { recursive: true });
 fs.writeFileSync('data/stats.json', JSON.stringify(stats, null, 1));
-fs.writeFileSync('data/schedule.json', JSON.stringify(schedule, null, 1));
+// API 장애(HTTP 에러 등)로 일정이 하나도 안 오면 기존 파일을 덮어쓰지 않습니다.
+if (schedule.rounds.length) fs.writeFileSync('data/schedule.json', JSON.stringify(schedule, null, 1));
+else console.warn('\n시험일정 API 응답이 비어 있어 기존 data/schedule.json 을 유지합니다. 잠시 후 다시 실행해 보세요.');
 console.log(`\n일정 ${schedule.rounds.length}개 회차 저장 → data/schedule.json, 통계 → data/stats.json`);

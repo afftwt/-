@@ -79,11 +79,12 @@ const BIZ = cfg.site.business || {};
 const bizLine = () => [`상호 ${BIZ.name}`, `대표 ${BIZ.ceo}`, `사업자등록번호 ${BIZ.bizNo}`, `주소 ${BIZ.address}`, `대표 연락처 ${BIZ.phone}`, `개인정보 보호책임자 ${BIZ.privacyOfficer}`].map(esc).join(' · ');
 // 모든 페이지 공통 푸터: 분야별 전체 자격 목록 + 서비스 + 사업자 정보 (스타일은 assets/footer.css)
 const FOOTER_CSS = R => `<link rel="stylesheet" href="${R}assets/footer.css">`;
+const link2 = (R, slug, t) => `<a href="${R}certs/${slug}/" style="text-decoration:underline">${t}</a>`;
 const siteFooter = R => `<footer class="site-footer"><div class="wrap">
   <div class="memo"><b>⑨ 푸터</b> · 모든 페이지에 전체 자격 목록을 일반 텍스트 링크로 넣어 검색엔진이 모든 종목 페이지를 찾게 합니다.</div>
   <div class="fgrid">
 ${footerCols(R)}
-    <div><h5>서비스</h5><a href="${R}#apply">무료 상담 신청</a><a href="${R}certs/">자격증 전체</a><a href="#">시험일정</a><a href="#">센터 소개</a><a href="#">데이터 정책</a><a href="${R}privacy/"><b>개인정보처리방침</b></a></div>
+    <div><h5>서비스</h5><a href="${R}#apply">무료 상담 신청</a><a href="${R}certs/">자격증 전체</a><a href="${R}schedule/">시험일정</a><a href="#">센터 소개</a><a href="#">데이터 정책</a><a href="${R}privacy/"><b>개인정보처리방침</b></a></div>
   </div>
   <div class="biz">${bizLine()}<br>
   본 사이트는 공공기관이 아닌 민간 서비스이며, 자격·법령 정보는 반드시 공식 기관에서 최신 기준을 확인하세요.</div>
@@ -149,7 +150,7 @@ ${FONT}
 <link rel="stylesheet" href="${R}assets/hub.css">
 ${FOOTER_CSS(R)}
 </head><body>
-<header><div class="wrap"><a class="logo" href="${R}"><i></i>자격 인사이트</a><nav class="gnb"><div class="has-mega"><a class="mtrigger on" href="./" aria-current="page">자격증 <span class="caret">▾</span></a><div class="mega"><div class="wrap">${megaCols(R)}${megaPromo(R)}</div></div></div><a href="${R}eligibility/">응시자격</a><a href="${R}appointment/">선임 기준</a><span>시험일정</span><span>취업·연봉</span><span>자격 칼럼</span></nav><div class="headercta"><a class="btn btn-line" href="#" aria-disabled="true" onclick="return false">일정 알림</a><a class="btn" href="${R}#apply">무료 상담</a></div></div></header>
+<header><div class="wrap"><a class="logo" href="${R}"><i></i>자격 인사이트</a><nav class="gnb"><div class="has-mega"><a class="mtrigger on" href="./" aria-current="page">자격증 <span class="caret">▾</span></a><div class="mega"><div class="wrap">${megaCols(R)}${megaPromo(R)}</div></div></div><a href="${R}eligibility/">응시자격</a><a href="${R}appointment/">선임 기준</a><a href="${R}schedule/">시험일정</a><span>취업·연봉</span><span>자격 칼럼</span></nav><div class="headercta"><a class="btn btn-line" href="#" aria-disabled="true" onclick="return false">일정 알림</a><a class="btn" href="${R}#apply">무료 상담</a></div></div></header>
 <section class="hero"><div class="wrap"><div class="crumb"><a href="${R}">홈</a> › 자격증</div><h1>국가기술자격증 한눈에 보기</h1><p>안전·전기·소방부터 정보통신·위험물·농림까지, 분야별 자격증 정보를 확인하세요.</p>
 <div class="categories" id="categories">${cfg.fields.map((f, i) => `<button class="category" data-i="${i}" aria-pressed="${i === 0}"><svg viewBox="0 0 24 24" fill="none" stroke="${f.color}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${f.icon}</svg><strong>${f.name} 분야</strong><small>${cfg.certs.filter(c => c.field === f.id).length}개 자격증 →</small></button>`).join('')}</div></div></section>
 <div class="tabbar"><div class="wrap tabs" role="tablist" aria-label="자격증 분야" id="tabs">${cfg.fields.map((f, i) => `<button role="tab" id="tab-${f.id}" aria-controls="panel-${f.id}" aria-selected="${i === 0}" tabindex="${i ? -1 : 0}" data-i="${i}">${f.name}</button>`).join('')}</div></div>
@@ -283,7 +284,7 @@ ${FOOTER_CSS(R)}
     <div class="has-mega">
       <a class="mtrigger on" href="${R}certs/">자격증 <span class="caret">▾</span></a>
       <div class="mega"><div class="wrap">${megaCols(R, c.slug)}${megaPromo(R)}</div></div>
-    </div><a href="${R}eligibility/">응시자격</a><a href="${R}appointment/">선임 기준</a><span>시험일정</span><span>취업·연봉</span><span>자격 칼럼</span>
+    </div><a href="${R}eligibility/">응시자격</a><a href="${R}appointment/">선임 기준</a><a href="${R}schedule/">시험일정</a><span>취업·연봉</span><span>자격 칼럼</span>
   </nav>
   <div class="hdr-cta"><a class="btn btn-accent" href="#consult">무료 상담</a></div>
 </div></header>
@@ -393,7 +394,7 @@ ${FONT}
 ${FOOTER_CSS(R)}
 <link rel="stylesheet" href="${R}assets/elig.css">
 </head><body>
-<header><div class="wrap"><a class="logo" href="${R}"><i></i>자격 인사이트</a><nav class="gnb"><div class="has-mega"><a class="mtrigger" href="${R}certs/">자격증 <span class="caret">▾</span></a><div class="mega"><div class="wrap">${megaCols(R)}${megaPromo(R)}</div></div></div><a class="on" href="./" aria-current="page">응시자격</a><a href="${R}appointment/">선임 기준</a><span>시험일정</span><span>취업·연봉</span><span>자격 칼럼</span></nav><div class="headercta"><a class="btn" href="${R}#apply">무료 상담</a></div></div></header>
+<header><div class="wrap"><a class="logo" href="${R}"><i></i>자격 인사이트</a><nav class="gnb"><div class="has-mega"><a class="mtrigger" href="${R}certs/">자격증 <span class="caret">▾</span></a><div class="mega"><div class="wrap">${megaCols(R)}${megaPromo(R)}</div></div></div><a class="on" href="./" aria-current="page">응시자격</a><a href="${R}appointment/">선임 기준</a><a href="${R}schedule/">시험일정</a><span>취업·연봉</span><span>자격 칼럼</span></nav><div class="headercta"><a class="btn" href="${R}#apply">무료 상담</a></div></div></header>
 <section class="hero"><div class="wrap">
   <div class="memo"><b>응시자격 페이지</b> · ${ready ? '검수 완료 → 검색 노출(index).' : '검수 전이라 noindex 상태입니다. 아래 항목을 팀에서 확인한 뒤 data/certs.json 의 site.eligibilityReady 를 true 로 바꾸면 검색에 노출됩니다.'}<br>확인할 것: ${review}</div>
   <div class="crumb"><a href="${R}">홈</a> › 응시자격</div>
@@ -500,7 +501,7 @@ ${FOOTER_CSS(R)}
 <link rel="stylesheet" href="${R}assets/elig.css">
 <link rel="stylesheet" href="${R}assets/appoint.css">
 </head><body>
-<header><div class="wrap"><a class="logo" href="${R}"><i></i>자격 인사이트</a><nav class="gnb"><div class="has-mega"><a class="mtrigger" href="${R}certs/">자격증 <span class="caret">▾</span></a><div class="mega"><div class="wrap">${megaCols(R)}${megaPromo(R)}</div></div></div><a href="${R}eligibility/">응시자격</a><a class="on" href="./" aria-current="page">선임 기준</a><span>시험일정</span><span>취업·연봉</span><span>자격 칼럼</span></nav><div class="headercta"><a class="btn" href="${R}#apply">무료 상담</a></div></div></header>
+<header><div class="wrap"><a class="logo" href="${R}"><i></i>자격 인사이트</a><nav class="gnb"><div class="has-mega"><a class="mtrigger" href="${R}certs/">자격증 <span class="caret">▾</span></a><div class="mega"><div class="wrap">${megaCols(R)}${megaPromo(R)}</div></div></div><a href="${R}eligibility/">응시자격</a><a class="on" href="./" aria-current="page">선임 기준</a><a href="${R}schedule/">시험일정</a><span>취업·연봉</span><span>자격 칼럼</span></nav><div class="headercta"><a class="btn" href="${R}#apply">무료 상담</a></div></div></header>
 <section class="hero"><div class="wrap">
   <div class="memo"><b>선임 기준 페이지</b> · ${ready ? '검수 완료 → 검색 노출(index).' : '검수 전이라 noindex 상태입니다. 아래 항목을 확인한 뒤 data/certs.json 의 site.appointReady 를 true 로 바꾸면 검색에 노출됩니다.'}<br>확인할 것: ${review}</div>
   <div class="crumb"><a href="${R}">홈</a> › 선임 기준</div>
@@ -613,6 +614,98 @@ ${siteFooter(R)}
 </body></html>`);
 }
 
+// 3-0c) 시험일정 (공공데이터 시험일정 API) -----------------------------
+{
+  const R = '../';
+  const sch = fs.existsSync('data/schedule.json') ? JSON.parse(fs.readFileSync('data/schedule.json', 'utf8')) : { rounds: [] };
+  const sAsOf = (sch.fetchedAt || '').slice(0, 10);
+  const D = s => new Date(+s.slice(0, 4), +s.slice(4, 6) - 1, +s.slice(6, 8));
+  const f = s => s ? `${+s.slice(4, 6)}월 ${+s.slice(6, 8)}일(${'일월화수목금토'[D(s).getDay()]})` : '';
+  const span = (a, b) => !a ? '-' : (!b || a === b) ? f(a) : `${f(a)} ~ ${f(b)}`;
+  const years = [...new Set(sch.rounds.map(r => r.implYy))].sort();
+  // 국가기술자격 기사(산업기사 포함) 정기 회차만
+  const eng = sch.rounds.filter(r => r.qualgbCd === 'T' && /기사 \(/.test(r.description) && !/기능|기술사/.test(r.description))
+    .map(r => ({ ...r, key: `${r.implYy}-${r.implSeq}`, label: `${r.implYy}년 제${r.implSeq}회 기사·산업기사` }))
+    .sort((a, b) => (a.implYy + String(a.implSeq).padStart(3, '0')).localeCompare(b.implYy + String(b.implSeq).padStart(3, '0')));
+  const nextYear = String(Math.max(...years.map(Number), new Date().getFullYear()));
+  const hasNext = eng.some(r => r.implYy === nextYear);
+  const cell = (a, b, note = '') => `<td${a ? ` data-from="${a}" data-to="${b || a}"` : ''}>${span(a, b)}${note ? `<small>${note}</small>` : ''}</td>`;
+  const regCell = list => {
+    if (!list || !list.length) return '<td>-</td>';
+    const [main, ...extra] = list;
+    return `<td data-from="${main[0]}" data-to="${main[1]}">${span(main[0], main[1])}${extra.map(e => `<small>빈자리 추가접수 ${span(e[0], e[1])}</small>`).join('')}</td>`;
+  };
+  const roundHtml = r => `<div class="sch-round" id="r${r.key}"><h3>${r.label}<button type="button" data-ics="${r.key}">캘린더에 추가</button></h3><table><tbody>
+    <tr><th>필기 원서접수</th>${regCell(r.docReg)}</tr>
+    <tr><th>필기시험</th>${cell(r.docExamStartDt, r.docExamEndDt, 'CBT 상시 방식으로 기간 중 선택한 날짜에 응시')}</tr>
+    <tr><th>필기 합격자 발표</th>${cell(r.docPassDt)}</tr>
+    <tr><th>실기 원서접수</th>${regCell(r.pracReg)}</tr>
+    <tr><th>실기시험</th>${cell(r.pracExamStartDt, r.pracExamEndDt)}</tr>
+    <tr><th>최종 합격자 발표</th>${cell(r.pracPassDt)}</tr>
+  </tbody></table></div>`;
+  const byYear = y => eng.filter(r => r.implYy === y);
+  const title = `${eng.length ? eng[eng.length - 1].implYy : nextYear}년 기사·산업기사 시험일정 (필기·실기 접수·시험·발표) | ${NAME}`;
+  const desc = `국가기술자격 기사·산업기사 회차별 필기·실기 원서접수, 시험일, 합격자 발표일을 정리했습니다. 한국산업인력공단 시험일정(공공데이터포털, ${sAsOf} 조회) 기준이며 캘린더에 바로 추가할 수 있어요.`;
+  const yearBlocks = [...new Set(eng.map(r => r.implYy))].sort().reverse().map(y => `<h3 style="font-size:19px;margin:22px 0 4px">${y}년</h3>${byYear(y).map(roundHtml).join('')}`).join('');
+  const clientData = eng.map(r => ({ key: r.key, label: r.label, docReg: r.docReg, docExamStartDt: r.docExamStartDt, docExamEndDt: r.docExamEndDt, docPassDt: r.docPassDt, pracReg: r.pracReg, pracExamStartDt: r.pracExamStartDt, pracExamEndDt: r.pracExamEndDt, pracPassDt: r.pracPassDt }));
+  write('schedule/index.html', `<!DOCTYPE html>
+<html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${title}</title><meta name="description" content="${esc(desc)}">
+${headTags({ title, desc, path: '/schedule/', type: 'article' })}
+${crumbLd([['홈', '/'], ['시험일정', '/schedule/']])}
+${ld({ '@context': 'https://schema.org', '@type': 'ItemList', name: '기사·산업기사 시험일정', itemListElement: eng.map((r, i) => ({ '@type': 'ListItem', position: i + 1, name: r.label })) })}
+${FONT}
+<link rel="stylesheet" href="${R}assets/hub.css">
+${FOOTER_CSS(R)}
+<link rel="stylesheet" href="${R}assets/elig.css">
+<link rel="stylesheet" href="${R}assets/schedule.css">
+</head><body>
+<header><div class="wrap"><a class="logo" href="${R}"><i></i>자격 인사이트</a><nav class="gnb"><div class="has-mega"><a class="mtrigger" href="${R}certs/">자격증 <span class="caret">▾</span></a><div class="mega"><div class="wrap">${megaCols(R)}${megaPromo(R)}</div></div></div><a href="${R}eligibility/">응시자격</a><a href="${R}appointment/">선임 기준</a><a class="on" href="./" aria-current="page">시험일정</a><span>취업·연봉</span><span>자격 칼럼</span></nav><div class="headercta"><a class="btn" href="${R}#apply">무료 상담</a></div></div></header>
+<section class="hero"><div class="wrap">
+  <div class="memo"><b>시험일정 페이지</b> · data/schedule.json(공공데이터포털 국가자격 시험일정 API)로 자동 생성. node collect.mjs → node build.mjs 로 갱신하면 새 회차가 자동으로 추가됩니다. 상태 배지(완료·진행 중·D-day)는 방문자 기기의 오늘 날짜로 계산돼요.</div>
+  <div class="crumb"><a href="${R}">홈</a> › 시험일정</div>
+  <h1>기사·산업기사 시험일정</h1>
+  <p>회차별 필기·실기 원서접수부터 합격자 발표까지 한눈에 확인하고, 캘린더에 바로 저장하세요.</p>
+  <div class="jump"><a class="primary" href="#next">다가오는 일정</a><a href="#rounds">회차별 일정</a><a href="#tips">접수 전 체크</a></div>
+</div></section>
+<main class="wrap">
+
+<section class="el-sec ec" id="next">
+  <h2>다가오는 일정</h2>
+  <p class="sub">오늘 날짜 기준으로 가장 가까운 일정이에요.</p>
+  <div class="nx-grid" id="sch-next"><p class="muted">일정을 불러오는 중이에요.</p></div>
+</section>
+
+<section class="el-sec" id="rounds">
+  <h2>회차별 시험일정</h2>
+  <p class="sub">기사와 산업기사는 같은 회차 일정으로 시행돼요. 출처: 한국산업인력공단 국가자격 시험일정(공공데이터포털), ${sAsOf} 조회</p>
+  ${hasNext ? '' : `<div class="sch-pending"><b>${nextYear}년 기사·산업기사 일정은 아직 공고 전이에요.</b> 큐넷에 공고되면 이 페이지에 회차별로 추가돼요. 보통 연말에 다음 해 일정이 발표돼요.</div>`}
+  ${yearBlocks || '<div class="sch-pending">등록된 일정이 없어요.</div>'}
+</section>
+
+<section class="el-sec" id="tips">
+  <h2>원서접수 전에 꼭 확인하세요</h2>
+  <ul class="tip-list">
+    <li><b>응시자격:</b> 필기 합격 후 정해진 기간 안에 응시자격 서류를 내야 실기에 응시할 수 있어요. 학점은행제로 자격을 갖추는 중이라면 학점인정 신청(1·4·7·10월)이 접수 전에 끝나야 해요. <a href="${R}eligibility/" style="text-decoration:underline">응시자격 자가진단</a></li>
+    <li><b>접수는 빨리:</b> 원서접수 첫날 오전에 원하는 시험장이 빠르게 마감돼요. 마감된 자리는 빈자리 추가접수 기간에 다시 열리기도 해요.</li>
+    <li><b>필기 면제:</b> 필기에 합격하면 발표일부터 2년 동안 필기가 면제돼요. 이 기간 안의 실기 회차를 미리 계획하세요.</li>
+    <li><b>정확한 시간·장소:</b> 접수 시간, 시험 시간, 시험장은 큐넷(q-net.or.kr) 공고에서 최종 확인하세요.</li>
+  </ul>
+</section>
+
+<section class="el-sec" id="special">
+  <h2>국가전문자격 일정</h2>
+  <p class="sub">${link2(R, 'fire-facility-manager', '소방시설관리사')}는 한국산업인력공단, ${link2(R, 'tree-doctor', '나무의사')}는 한국산림재난안전기술공단이 연 1회 시행해요. 정확한 일정은 각 시행처 공고를 확인하세요.</p>
+</section>
+
+<div class="cta"><div><h2>목표 회차에 맞춰 준비 순서를 짜 드려요</h2><p>응시자격 확보부터 필기·실기 준비까지, 남은 기간에 맞는 계획을 무료로 상담해 드려요.</p></div><a class="btn" href="${R}#apply">무료 상담 신청 →</a></div>
+</main>
+${siteFooter(R)}
+<script type="application/json" id="sch-data">${JSON.stringify(clientData)}</script>
+<script src="${R}assets/schedule.js" defer></script>
+</body></html>`);
+}
+
 // 3-1) 개인정보처리방침 ------------------------------------------------
 {
   const R = '../';
@@ -654,7 +747,7 @@ ${FONT}
 ${FOOTER_CSS(R)}
 <style>.pv-wrap{max-width:860px}.pv-lead{font-size:15.5px;color:#384054}.pv{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px 24px;margin:14px 0}.pv h2{font-size:18px;margin:0 0 10px}.pv p,.pv li{font-size:14.5px;color:#384054}.pv ul{padding-left:20px;margin:6px 0}.pv table{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0}.pv th,.pv td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}.pv th{background:#f3f5f9;width:32%;font-weight:700;color:#384054}.pv a{text-decoration:underline}</style>
 </head><body>
-<header><div class="wrap"><a class="logo" href="${R}"><i></i>자격 인사이트</a><nav class="gnb"><div class="has-mega"><a class="mtrigger" href="${R}certs/">자격증 <span class="caret">▾</span></a><div class="mega"><div class="wrap">${megaCols(R)}${megaPromo(R)}</div></div></div><a href="${R}eligibility/">응시자격</a><a href="${R}appointment/">선임 기준</a><span>시험일정</span><span>취업·연봉</span><span>자격 칼럼</span></nav><div class="headercta"><a class="btn" href="${R}#apply">무료 상담</a></div></div></header>
+<header><div class="wrap"><a class="logo" href="${R}"><i></i>자격 인사이트</a><nav class="gnb"><div class="has-mega"><a class="mtrigger" href="${R}certs/">자격증 <span class="caret">▾</span></a><div class="mega"><div class="wrap">${megaCols(R)}${megaPromo(R)}</div></div></div><a href="${R}eligibility/">응시자격</a><a href="${R}appointment/">선임 기준</a><a href="${R}schedule/">시험일정</a><span>취업·연봉</span><span>자격 칼럼</span></nav><div class="headercta"><a class="btn" href="${R}#apply">무료 상담</a></div></div></header>
 <section class="hero"><div class="wrap pv-wrap"><div class="crumb"><a href="${R}">홈</a> › 개인정보처리방침</div><h1>개인정보처리방침</h1><p>시행일 ${esc(BIZ.privacyEffective)}</p></div></section>
 <main class="wrap pv-wrap">
 ${body}
@@ -676,7 +769,7 @@ redirect('certs-main.html', 'certs/');
 redirect('cert-detail-mockup.html', 'certs/industrial-safety-engineer/');
 
 // 5) sitemap.xml · robots.txt (검색 노출 대상만) ---------------------------
-const urls = ['/', '/certs/', ...(cfg.site.eligibilityReady ? ['/eligibility/'] : []), ...(cfg.site.appointReady ? ['/appointment/'] : []), '/privacy/', ...cfg.certs.filter(isReady).map(c => `/certs/${c.slug}/`)];
+const urls = ['/', '/certs/', ...(cfg.site.eligibilityReady ? ['/eligibility/'] : []), ...(cfg.site.appointReady ? ['/appointment/'] : []), '/schedule/', '/privacy/', ...cfg.certs.filter(isReady).map(c => `/certs/${c.slug}/`)];
 fs.writeFileSync('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map(u => `  <url><loc>${SITE}${u}</loc><lastmod>${asOf}</lastmod></url>`).join('\n')}
