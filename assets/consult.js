@@ -17,7 +17,7 @@ const mgr = new URLSearchParams(location.search).get('manager');
 const mgrBox = document.getElementById('cf-manager');
 if (mgr && mgrBox) {
   const photo = { '노희진': 'noh-heejin', '박가영': 'park-gayoung', '조재희': 'cho-jaehee' }[mgr];
-  mgrBox.innerHTML = `${photo ? `<img src="../assets/managers/${photo}.webp" alt="" width="32" height="32" style="border-radius:50%;object-fit:cover">` : ''}<span><b></b> 매니저에게 상담을 신청해요</span>`;
+  mgrBox.innerHTML = `${photo ? `<img src="../assets/managers/${photo}-160.webp" alt="" width="32" height="32" style="border-radius:50%;object-fit:cover">` : ''}<span><b></b> 매니저에게 상담을 신청해요</span>`;
   mgrBox.querySelector('b').textContent = mgr;
   mgrBox.hidden = false; mgrBox.style.display = 'flex';
 }

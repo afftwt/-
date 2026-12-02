@@ -1052,7 +1052,7 @@ ${navCols(R)}
       ${tocItems.length > 1 ? `<div class="toc-mobile"><details><summary>목차 (${tocItems.length})</summary>${tocLinks}</details></div>` : ''}
       ${summary.length ? `<div class="art-summary"><b>3줄 요약</b><ul>${summary.map(s => `<li>${esc(s)}</li>`).join('')}</ul></div>` : ''}
       <article class="art" id="art">${html}</article>
-      ${mg ? `<a class="art-author" href="${R}managers/#${mg.id}"><img src="${R}${mg.photo.slice(1)}" alt="" width="56" height="56" style="width:56px;height:56px;border-radius:50%;object-fit:cover;flex:none"><div><b>${esc(mg.name)} 매니저 <span style="font-weight:600;color:var(--muted);font-size:13.5px">· ${esc(mg.title)} ${mg.years}년 차</span></b>${esc(x.authorBio || mg.intro)}<span style="display:block;margin-top:4px;color:#c24e0c;font-weight:700;font-size:13.5px">매니저 소개 보기 →</span></div></a>` : `<div class="art-author"><i>${esc(author.slice(0, 1))}</i><div><b>${esc(author)}</b>${esc(x.authorBio || '자격 인사이트 상담팀 · 응시자격 설계와 시험 준비를 상담합니다.')}</div></div>`}
+      ${mg ? `<a class="art-author" href="${R}managers/#${mg.id}"><img src="${R}assets/managers/${mg.id}-160.webp" alt="" width="56" height="56" style="width:56px;height:56px;border-radius:50%;object-fit:cover;flex:none"><div><b>${esc(mg.name)} 매니저 <span style="font-weight:600;color:var(--muted);font-size:13.5px">· ${esc(mg.title)} ${mg.years}년 차</span></b>${esc(x.authorBio || mg.intro)}<span style="display:block;margin-top:4px;color:#c24e0c;font-weight:700;font-size:13.5px">매니저 소개 보기 →</span></div></a>` : `<div class="art-author"><i>${esc(author.slice(0, 1))}</i><div><b>${esc(author)}</b>${esc(x.authorBio || '자격 인사이트 상담팀 · 응시자격 설계와 시험 준비를 상담합니다.')}</div></div>`}
     </div>
     <aside class="art-side">
       ${tocItems.length > 1 ? `<div class="toc-box" id="toc" role="navigation" aria-label="목차"><b>목차</b>${tocLinks}</div>` : ''}
@@ -1183,7 +1183,7 @@ ${siteFooter(R)}
   const cardHtml = m => {
     const cols = colsBy(m);
     return `<article class="mg-card" id="${m.id}">
-    <div class="mg-photo"><img src="${R}${m.photo.replace(/^\//, '')}" alt="${esc(m.name)} 매니저" width="240" height="240" loading="lazy"></div>
+    <div class="mg-photo"><img src="${R}assets/managers/${m.id}-480.webp" srcset="${R}assets/managers/${m.id}-480.webp 480w, ${R}assets/managers/${m.id}-960.webp 960w" sizes="(max-width:760px) calc(100vw - 40px), 240px" alt="${esc(m.name)} 매니저" width="480" height="600" decoding="async"></div>
     <div class="mg-body">
       <span class="mg-brand"><i></i>${NAME}</span>
       <h2>${esc(m.name)} <small>매니저</small></h2>
@@ -1209,7 +1209,7 @@ ${FOOTER_CSS(R)}
 .mg-list{display:grid;gap:20px;margin:26px 0 10px}
 .mg-card{display:grid;grid-template-columns:240px 1fr;background:#fff;border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 10px 30px rgba(20,33,61,.06);scroll-margin-top:90px}
 .mg-photo{background:linear-gradient(160deg,#eef1f7,#e2e7f1);position:relative}
-.mg-photo img{display:block;width:100%;height:100%;object-fit:cover;aspect-ratio:1/1}
+.mg-photo img{display:block;width:100%;height:100%;min-height:300px;object-fit:cover;object-position:center 18%}
 .mg-body{padding:26px 30px;display:flex;flex-direction:column;gap:8px;position:relative}
 .mg-body::after{content:"";position:absolute;right:26px;top:26px;width:46px;height:46px;border-radius:12px;background:var(--accent);opacity:.12}
 .mg-brand{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:800;color:var(--navy);letter-spacing:.02em}
