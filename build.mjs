@@ -149,7 +149,7 @@ ${FONT}
 <link rel="stylesheet" href="${R}assets/hub.css">
 ${FOOTER_CSS(R)}
 </head><body>
-<header><div class="wrap"><a class="logo" href="${R}"><i></i>자격 인사이트</a><nav class="gnb"><div class="has-mega"><a class="mtrigger on" href="./" aria-current="page">자격증 <span class="caret">▾</span></a><div class="mega"><div class="wrap">${megaCols(R)}${megaPromo(R)}</div></div></div><a href="${R}#apply">응시자격</a><span>선임 기준</span><span>시험일정</span><span>취업·연봉</span><span>자격 칼럼</span></nav><div class="headercta"><a class="btn btn-line" href="#" aria-disabled="true" onclick="return false">일정 알림</a><a class="btn" href="${R}#apply">무료 상담</a></div></div></header>
+<header><div class="wrap"><a class="logo" href="${R}"><i></i>자격 인사이트</a><nav class="gnb"><div class="has-mega"><a class="mtrigger on" href="./" aria-current="page">자격증 <span class="caret">▾</span></a><div class="mega"><div class="wrap">${megaCols(R)}${megaPromo(R)}</div></div></div><a href="${R}eligibility/">응시자격</a><span>선임 기준</span><span>시험일정</span><span>취업·연봉</span><span>자격 칼럼</span></nav><div class="headercta"><a class="btn btn-line" href="#" aria-disabled="true" onclick="return false">일정 알림</a><a class="btn" href="${R}#apply">무료 상담</a></div></div></header>
 <section class="hero"><div class="wrap"><div class="crumb"><a href="${R}">홈</a> › 자격증</div><h1>국가기술자격증 한눈에 보기</h1><p>안전·전기·소방부터 정보통신·위험물·농림까지, 분야별 자격증 정보를 확인하세요.</p>
 <div class="categories" id="categories">${cfg.fields.map((f, i) => `<button class="category" data-i="${i}" aria-pressed="${i === 0}"><svg viewBox="0 0 24 24" fill="none" stroke="${f.color}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${f.icon}</svg><strong>${f.name} 분야</strong><small>${cfg.certs.filter(c => c.field === f.id).length}개 자격증 →</small></button>`).join('')}</div></div></section>
 <div class="tabbar"><div class="wrap tabs" role="tablist" aria-label="자격증 분야" id="tabs">${cfg.fields.map((f, i) => `<button role="tab" id="tab-${f.id}" aria-controls="panel-${f.id}" aria-selected="${i === 0}" tabindex="${i ? -1 : 0}" data-i="${i}">${f.name}</button>`).join('')}</div></div>
@@ -283,7 +283,7 @@ ${FOOTER_CSS(R)}
     <div class="has-mega">
       <a class="mtrigger on" href="${R}certs/">자격증 <span class="caret">▾</span></a>
       <div class="mega"><div class="wrap">${megaCols(R, c.slug)}${megaPromo(R)}</div></div>
-    </div><a href="${R}#apply">응시자격</a><span>선임 기준</span><span>시험일정</span><span>취업·연봉</span><span>자격 칼럼</span>
+    </div><a href="${R}eligibility/">응시자격</a><span>선임 기준</span><span>시험일정</span><span>취업·연봉</span><span>자격 칼럼</span>
   </nav>
   <div class="hdr-cta"><a class="btn btn-accent" href="#consult">무료 상담</a></div>
 </div></header>
@@ -356,6 +356,122 @@ ${s ? `<script type="application/json" id="cert-data">${JSON.stringify({ name: c
   write(`certs/${c.slug}/index.html`, html);
 }
 
+// 3-0) 응시자격 (학력별 안내 + 자가진단) ---------------------------------
+{
+  const R = '../';
+  const ready = Boolean(cfg.site.eligibilityReady);
+  const title = `기사·산업기사 응시자격 학력별 정리와 자가진단 | ${NAME}`;
+  const desc = '고졸, 전문대, 4년제, 대학 중퇴, 자격·경력 보유자별로 기사·산업기사 응시자격을 한눈에 정리했습니다. 학력과 경력을 넣으면 지금 응시할 수 있는지 바로 확인할 수 있어요.';
+  const gradeOf = c => c.grade.includes('산업기사') ? '산업기사' : c.grade.includes('기사') ? '기사' : null;
+  const ecCerts = cfg.certs.map(c => ({ slug: c.slug, name: c.name, grade: gradeOf(c), special: !gradeOf(c), anyMajor: c.field === 'it' }));
+  const opts = cfg.fields.map(f => `<optgroup label="${f.name}">${cfg.certs.filter(c => c.field === f.id).map(c => `<option value="${c.slug}">${c.name}</option>`).join('')}</optgroup>`).join('');
+  const T = { ok: t => `<span class="tag ok">${t}</span>`, wait: t => `<span class="tag wait">${t}</span>`, no: t => `<span class="tag no">${t}</span>` };
+  const eduCards = [
+    ['고등학교 졸업', `${T.no('학력만으론 불가')} 실무 4년`, `${T.no('학력만으론 불가')} 실무 2년`, '기사 106학점 · 산업기사 41학점을 채우면 응시할 수 있어요.'],
+    ['2년제 전문대 졸업(예정)', `${T.wait('관련학과')} 졸업 후 실무 2년`, `${T.ok('바로 가능')} 관련학과 졸업(예정)`, '졸업 학점은 최대 80학점 인정 → 기사는 약 26학점만 추가'],
+    ['3년제 전문대 졸업(예정)', `${T.wait('관련학과')} 졸업 후 실무 1년`, `${T.ok('바로 가능')} 관련학과 졸업(예정)`, '졸업 학점은 최대 120학점 인정 → 기사는 의무 18학점만 추가'],
+    ['4년제 대학 졸업(예정)', `${T.ok('바로 가능')} 관련학과 졸업(예정)`, `${T.ok('바로 가능')} 관련학과 졸업(예정)`, '비전공이면 관련 전공으로 학습자 등록 후 타전공 약 48학점'],
+    ['대학 재학·중퇴', `${T.wait('학점 따라')} 106학점 이상 인정 시`, `${T.wait('학점 따라')} 41학점 이상 인정 시`, '이수 학점을 옮겨 인정(4년제 중퇴 최대 140학점) → 부족분만 추가'],
+    ['자격증·경력 보유', '산업기사 + 실무 1년 · 기능사 + 실무 3년 · 다른 기사 보유', '기능사 + 실무 1년 · 다른 산업기사 이상 보유', '실무 경력은 응시하려는 종목과 동일·유사한 직무분야여야 해요.'],
+  ].map(([h, eng, ind, bank]) => `<div class="edu"><h3>${h}</h3><dl><dt>기사</dt><dd>${eng}</dd><dt>산업기사</dt><dd>${ind}</dd></dl><div class="bank"><b>학점은행제</b> · ${bank}</div></div>`).join('');
+  const faq = [
+    ['비전공 4년제 졸업자도 기사에 응시할 수 있나요?', '학력으로 응시하려면 원칙적으로 응시 종목의 관련학과여야 합니다. 비전공자는 학점은행제에서 관련 전공으로 학습자 등록을 하고 타전공 학점(약 48학점)을 이수해 응시자격을 갖추는 방법이 많이 쓰입니다. 정보처리 분야 자격은 학과 제한 없이 응시할 수 있다고 안내됩니다.'],
+    ['고졸인데 기사 시험을 볼 수 있나요?', '동일·유사 분야 실무 4년이 없다면 학점은행제로 106학점을 인정받아 응시자격을 갖출 수 있습니다. 산업기사는 41학점이면 됩니다.'],
+    ['학점은행제 106학점에서 의무 18학점은 무엇인가요?', '106학점 가운데 대학에서 받은 학점을 옮겨 인정받은 학점 외에, 학점은행제 수업·자격증·독학학위제 등으로 새로 인정받은 학점이 18학점 이상 포함되어야 한다는 기준입니다.'],
+    ['졸업예정자도 응시할 수 있나요?', '관련학과 대학(4년제) 또는 전문대 졸업예정자는 졸업 전에도 응시할 수 있습니다. 졸업예정자 인정 기준은 학교와 학년에 따라 다르니 큐넷에서 확인하세요.'],
+    ['경력은 어떻게 인정받나요?', '응시하려는 종목과 동일·유사한 직무분야에서 일한 기간만 인정됩니다. 경력증명서 등 서류로 증명해야 하며, 직무분야 인정 여부는 시행 기관이 판단합니다.'],
+  ];
+  const review = (cfg.site.eligibilityReview || []).map(esc).join(' / ');
+  write('eligibility/index.html', `<!DOCTYPE html>
+<html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${title}</title><meta name="description" content="${esc(desc)}">
+${headTags({ title, desc, path: '/eligibility/', index: ready, type: 'article' })}
+${crumbLd([['홈', '/'], ['응시자격', '/eligibility/']])}
+${ld({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) })}
+${FONT}
+<link rel="stylesheet" href="${R}assets/hub.css">
+${FOOTER_CSS(R)}
+<link rel="stylesheet" href="${R}assets/elig.css">
+</head><body>
+<header><div class="wrap"><a class="logo" href="${R}"><i></i>자격 인사이트</a><nav class="gnb"><div class="has-mega"><a class="mtrigger" href="${R}certs/">자격증 <span class="caret">▾</span></a><div class="mega"><div class="wrap">${megaCols(R)}${megaPromo(R)}</div></div></div><a class="on" href="./" aria-current="page">응시자격</a><span>선임 기준</span><span>시험일정</span><span>취업·연봉</span><span>자격 칼럼</span></nav><div class="headercta"><a class="btn" href="${R}#apply">무료 상담</a></div></div></header>
+<section class="hero"><div class="wrap">
+  <div class="memo"><b>응시자격 페이지</b> · ${ready ? '검수 완료 → 검색 노출(index).' : '검수 전이라 noindex 상태입니다. 아래 항목을 팀에서 확인한 뒤 data/certs.json 의 site.eligibilityReady 를 true 로 바꾸면 검색에 노출됩니다.'}<br>확인할 것: ${review}</div>
+  <div class="crumb"><a href="${R}">홈</a> › 응시자격</div>
+  <h1>기사·산업기사 응시자격, 학력별로 한눈에</h1>
+  <p>내 학력과 경력으로 지금 응시할 수 있는지, 부족하다면 무엇을 채우면 되는지 확인하세요.</p>
+  <div class="jump"><a class="primary" href="#check">30초 자가진단</a><a href="#by-edu">학력별 정리</a><a href="#bank">학점은행제로 만들기</a></div>
+</div></section>
+<main class="wrap">
+
+<section class="el-sec ec" id="check">
+  <h2>응시자격 자가진단</h2>
+  <p class="sub">목표 자격과 지금 상황을 고르면 바로 결과를 알려 드려요. 입력한 내용은 어디에도 저장되지 않아요.</p>
+  <form id="ec">
+    <div><label for="ec-cert">목표 자격</label><select id="ec-cert" name="cert">${opts}</select></div>
+    <div id="ec-main-edu"><label for="ec-edu">최종 학력</label><select id="ec-edu" name="edu"><option value="hs">고등학교 졸업 이하</option><option value="c2">2년제 전문대 졸업(예정)</option><option value="c3">3년제 전문대 졸업(예정)</option><option value="u4">4년제 대학 졸업(예정)</option><option value="drop">대학 재학·중퇴</option></select></div>
+    <div><label for="ec-held">보유 자격(동일·유사 분야)</label><select id="ec-held" name="held"><option value="none">없음</option><option value="craft">기능사</option><option value="ind">산업기사</option><option value="eng">기사 이상</option></select></div>
+    <div class="full" id="ec-major" hidden><label>전공이 목표 자격의 관련학과인가요?</label><div class="seg3"><label><input type="radio" name="major" value="y"> 예</label><label><input type="radio" name="major" value="n"> 아니요</label><label><input type="radio" name="major" value="?" checked> 잘 모르겠어요</label></div><p class="hint">정보처리기사는 학과 제한 없이 판단해요.</p></div>
+    <div><label for="ec-exp">동일·유사 분야 실무 경력(년)</label><input id="ec-exp" name="exp" type="number" min="0" max="40" step="1" value="0" inputmode="numeric"></div>
+    <div><label for="ec-credits">학점은행제 인정 학점</label><input id="ec-credits" name="credits" type="number" min="0" max="300" step="1" value="0" inputmode="numeric"><p class="hint">없으면 0</p></div>
+    <div id="ec-main"></div>
+    <p class="full hint" id="ec-special" hidden>나무의사·소방시설관리사는 국가전문자격이라 응시 요건이 달라요. 진단하기를 누르면 확인 방법을 알려 드려요.</p>
+    <button class="btn" type="submit">진단하기</button>
+  </form>
+  <div id="ec-out" hidden aria-live="polite"></div>
+  <p class="src-note">국가기술자격 응시자격의 일반 기준으로 판단한 결과예요. 관련학과·동일 직무분야 인정 여부는 원서 접수 전 <a href="https://www.q-net.or.kr" rel="nofollow" style="text-decoration:underline">큐넷</a>에서 꼭 확인하세요.</p>
+</section>
+
+<section class="el-sec" id="by-edu">
+  <h2>학력별 응시자격 한눈에 보기</h2>
+  <p class="sub">학력만으로 응시할 수 있는지, 부족하면 학점은행제로 얼마나 채우면 되는지 정리했어요.</p>
+  <div class="edu-grid">${eduCards}</div>
+</section>
+
+<section class="el-sec" id="by-cert">
+  <h2>자격증·경력으로 응시하기</h2>
+  <p class="sub">학력과 관계없이 보유 자격과 실무 경력으로도 응시할 수 있어요. 경력은 응시 종목과 동일·유사한 직무분야만 인정돼요.</p>
+  <table class="el-table"><thead><tr><th>지금 상황</th><th>기사</th><th>산업기사</th></tr></thead><tbody>
+    <tr><td>자격증 없음</td><td>실무 4년</td><td>실무 2년</td></tr>
+    <tr><td>기능사 보유</td><td>취득 후 실무 3년</td><td>취득 후 실무 1년</td></tr>
+    <tr><td>산업기사 보유</td><td>취득 후 실무 1년</td><td>바로 가능(동일·유사 분야 다른 종목)</td></tr>
+    <tr><td>기사 보유</td><td>바로 가능(동일·유사 분야 다른 종목)</td><td>바로 가능</td></tr>
+  </tbody></table>
+</section>
+
+<section class="el-sec" id="bank">
+  <h2>학점은행제로 응시자격 만들기</h2>
+  <p class="sub">학력이나 경력이 부족해도 학점은행제로 학점을 인정받으면 대학 졸업자와 같은 응시자격을 갖출 수 있어요.</p>
+  <ol class="el-steps">
+    <li><b>필요 학점 확인</b>기사는 106학점, 산업기사는 41학점이에요. 기사 106학점에는 새로 인정받은 학점(의무 18학점)이 포함되어야 해요.</li>
+    <li><b>관련 전공으로 학습자 등록</b>목표 자격의 관련 전공으로 학습자 등록을 해요. 듣는 과목은 전공과 달라도 되는 경우가 많아요.</li>
+    <li><b>기존 학점 옮기기</b>전문대·대학 이수 학점, 자격증 학점을 옮겨 인정받아요. 2년제 최대 80학점, 3년제 최대 120학점, 4년제 중퇴 최대 140학점까지 인정돼요.</li>
+    <li><b>부족한 학점 채우고 학점인정 신청</b>온라인 수업·자격증·독학학위제로 부족분을 채우고, 1·4·7·10월 학점인정 신청 기간에 신청해요. 목표 시험 접수 전에 끝내야 해요.</li>
+  </ol>
+  <p class="src-note">학점 계산과 과목 구성은 사람마다 달라요. <a href="${R}#apply" style="text-decoration:underline">무료 상담</a>에서 지금 학점으로 가장 빠른 방법을 계산해 드려요.</p>
+</section>
+
+<section class="el-sec" id="special">
+  <h2>국가전문자격은 요건이 달라요</h2>
+  <p class="sub">아래 자격은 기사·산업기사 기준이 아니라 각 자격법의 별도 요건을 따라요.</p>
+  <table class="el-table"><tbody>
+    <tr><th>소방시설관리사</th><td>소방 관련 자격·학력·경력 요건이 있고, 2027년부터 응시자격이 개편돼요(소방설비기사 보유 시 경력 없이 응시 가능 예정). <a href="${R}certs/fire-facility-manager/" style="text-decoration:underline">자세히 보기</a></td></tr>
+    <tr><th>나무의사</th><td>관련 학위·자격·경력을 갖춘 뒤 나무의사 양성기관 교육을 이수해야 응시할 수 있어요. <a href="${R}certs/tree-doctor/" style="text-decoration:underline">자세히 보기</a></td></tr>
+  </tbody></table>
+</section>
+
+<section class="el-sec faq" id="faq">
+  <h2>자주 묻는 질문</h2>
+  ${faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('\n  ')}
+</section>
+
+<div class="cta"><div><h2>내 학력으로 가장 빠른 방법이 궁금하다면</h2><p>학력·경력·보유 학점을 알려 주시면 응시자격을 갖추는 순서를 무료로 설계해 드려요.</p></div><a class="btn" href="${R}#apply">무료 상담 신청 →</a></div>
+</main>
+${siteFooter(R)}
+<script type="application/json" id="elig-certs">${JSON.stringify(ecCerts)}</script>
+<script src="${R}assets/elig.js" defer></script>
+</body></html>`);
+}
+
 // 3-1) 개인정보처리방침 ------------------------------------------------
 {
   const R = '../';
@@ -397,7 +513,7 @@ ${FONT}
 ${FOOTER_CSS(R)}
 <style>.pv-wrap{max-width:860px}.pv-lead{font-size:15.5px;color:#384054}.pv{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px 24px;margin:14px 0}.pv h2{font-size:18px;margin:0 0 10px}.pv p,.pv li{font-size:14.5px;color:#384054}.pv ul{padding-left:20px;margin:6px 0}.pv table{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0}.pv th,.pv td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}.pv th{background:#f3f5f9;width:32%;font-weight:700;color:#384054}.pv a{text-decoration:underline}</style>
 </head><body>
-<header><div class="wrap"><a class="logo" href="${R}"><i></i>자격 인사이트</a><nav class="gnb"><div class="has-mega"><a class="mtrigger" href="${R}certs/">자격증 <span class="caret">▾</span></a><div class="mega"><div class="wrap">${megaCols(R)}${megaPromo(R)}</div></div></div><a href="${R}#apply">응시자격</a><span>선임 기준</span><span>시험일정</span><span>취업·연봉</span><span>자격 칼럼</span></nav><div class="headercta"><a class="btn" href="${R}#apply">무료 상담</a></div></div></header>
+<header><div class="wrap"><a class="logo" href="${R}"><i></i>자격 인사이트</a><nav class="gnb"><div class="has-mega"><a class="mtrigger" href="${R}certs/">자격증 <span class="caret">▾</span></a><div class="mega"><div class="wrap">${megaCols(R)}${megaPromo(R)}</div></div></div><a href="${R}eligibility/">응시자격</a><span>선임 기준</span><span>시험일정</span><span>취업·연봉</span><span>자격 칼럼</span></nav><div class="headercta"><a class="btn" href="${R}#apply">무료 상담</a></div></div></header>
 <section class="hero"><div class="wrap pv-wrap"><div class="crumb"><a href="${R}">홈</a> › 개인정보처리방침</div><h1>개인정보처리방침</h1><p>시행일 ${esc(BIZ.privacyEffective)}</p></div></section>
 <main class="wrap pv-wrap">
 ${body}
@@ -419,7 +535,7 @@ redirect('certs-main.html', 'certs/');
 redirect('cert-detail-mockup.html', 'certs/industrial-safety-engineer/');
 
 // 5) sitemap.xml · robots.txt (검색 노출 대상만) ---------------------------
-const urls = ['/', '/certs/', '/privacy/',...cfg.certs.filter(isReady).map(c => `/certs/${c.slug}/`)];
+const urls = ['/', '/certs/', ...(cfg.site.eligibilityReady ? ['/eligibility/'] : []), '/privacy/', ...cfg.certs.filter(isReady).map(c => `/certs/${c.slug}/`)];
 fs.writeFileSync('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map(u => `  <url><loc>${SITE}${u}</loc><lastmod>${asOf}</lastmod></url>`).join('\n')}

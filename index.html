@@ -193,7 +193,7 @@
       
       </div></div>
     </div>
-    <a href="#elig">응시자격</a>
+    <a href="./eligibility/">응시자격</a>
     <a href="#b2b">선임 기준</a>
     <a href="#schedule">시험일정</a>
     <a href="#stats">취업·연봉</a>
@@ -299,7 +299,7 @@
   <div class="sec-head"><div><h2>자격 인사이트 둘러보기</h2><p>더 자세한 정보는 메뉴별 페이지에서 확인하세요</p></div></div>
   <div class="explore">
     <a class="ex" href="./certs/"><span class="ei"><svg viewBox="0 0 24 24" fill="none" stroke="#14213d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span><span><b>자격증</b><span>안전·전기·소방 등 6개 분야 자격 정보</span></span><span class="arr">›</span></a>
-    <a class="ex" href="#"><span class="ei"><svg viewBox="0 0 24 24" fill="none" stroke="#14213d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg></span><span><b>응시자격</b><span>학력·경력별 응시 조건</span></span><span class="arr">›</span></a>
+    <a class="ex" href="./eligibility/"><span class="ei"><svg viewBox="0 0 24 24" fill="none" stroke="#14213d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg></span><span><b>응시자격</b><span>학력·경력별 응시 조건</span></span><span class="arr">›</span></a>
     <a class="ex" href="#"><span class="ei"><svg viewBox="0 0 24 24" fill="none" stroke="#14213d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V8l7-5 7 5v13"/><path d="M10 21v-6h4v6"/></svg></span><span><b>선임 기준</b><span>사업장별 필요 자격과 인원</span></span><span class="arr">›</span></a>
     <a class="ex" href="#"><span class="ei"><svg viewBox="0 0 24 24" fill="none" stroke="#14213d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><span><b>시험일정</b><span>회차별 접수·시험·발표 일정</span></span><span class="arr">›</span></a>
     <a class="ex" href="#"><span class="ei"><svg viewBox="0 0 24 24" fill="none" stroke="#14213d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></span><span><b>취업·연봉</b><span>자격별 채용공고와 자격수당</span></span><span class="arr">›</span></a>
@@ -361,6 +361,13 @@ document.getElementById('lectList').addEventListener('click', e => {
   const a = e.target.closest('a[data-cert]'); if (!a) return;
   document.getElementById('qc').value = a.dataset.cert;
 });
+// 다른 페이지에서 ?cert=자격명#apply 로 들어오면 관심 자격을 미리 선택
+(() => {
+  const want = new URLSearchParams(location.search).get('cert');
+  const sel = document.getElementById('qc');
+  if (want && sel && [...sel.options].some(o => o.value === want)) sel.value = want;
+  else if (want && sel) { sel.add(new Option(want, want), 0); sel.value = want; }
+})();
 // 상담 신청: data/certs.json 의 site.consultEndpoint (구글 Apps Script 웹 앱 URL)로 전송
 const CONSULT_ENDPOINT = 'https://script.google.com/macros/s/AKfycbxthvp5pNDFyTum8ClWumXI7FyfKzueldFkNLFb9NRKul7kv9KV-Kb3C3fwKyHDgfiEBw/exec';
 async function applyForm(e){
