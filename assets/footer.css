@@ -6,3 +6,9 @@ footer.site-footer h5{color:#fff;font-size:14px;margin:0 0 10px}
 .site-footer .fgrid a:hover{color:#fff}
 .site-footer .biz{border-top:1px solid #263049;padding-top:18px;line-height:1.8}
 @media(max-width:960px){.site-footer .fgrid{grid-template-columns:1fr 1fr}}
+/* 카카오톡 버튼 · 휴대폰 하단 고정 바 (홈 제외 모든 페이지) */
+.btn-kakao{background:#fee500!important;color:#191919!important}
+.btn-kakao:hover{background:#f5dc00!important}
+.site-mbar{display:none}
+@media(max-width:960px){.site-mbar{display:flex;position:fixed;left:0;right:0;bottom:0;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #e4e7ee;z-index:40}.site-mbar .btn{flex:1;justify-content:center;font-size:15px;padding:12px}}
+.site-mbar .btn:not(.btn-kakao){background:#f26b1d;color:#fff;border:0}

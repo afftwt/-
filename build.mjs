@@ -109,7 +109,7 @@ ${footerCols(R)}
   </div>
   <div class="biz">${bizLine()}<br>
   본 사이트는 공공기관이 아닌 민간 서비스이며, 자격·법령 정보는 반드시 공식 기관에서 최신 기준을 확인하세요.</div>
-</div></footer>`;
+</div></footer>${R === './' ? '' : `<div class="site-mbar"><a class="btn btn-kakao" href="${esc(cfg.site.kakaoChat || '#')}" target="_blank" rel="noopener">카카오톡 상담</a><a class="btn" href="${R}consult/?from=mbar">무료 상담</a></div>`}`;
 
 function headTags({ title, desc, path, index = true, type = 'website' }) {
   const url = SITE + encodeURI(path);
@@ -375,7 +375,6 @@ ${FOOTER_CSS(R)}
 </div>
 
 ${siteFooter(R)}
-<div class="mbar"><a class="btn btn-line" href="${R}certs/">자격증 전체</a><a class="btn btn-accent" href="${R}consult/">무료 상담</a></div>
 ${s ? `<script type="application/json" id="cert-data">${JSON.stringify({ name: c.name, years: s.years, labels: s.labels, k1: s.k1, k2: s.k2, unit: s.unit, unitName: s.unitName, w: s.w, p: s.p })}</script>` : ''}
 <script src="${R}assets/cert.js" defer></script>
 </body>
@@ -871,6 +870,8 @@ ${FOOTER_CSS(R)}
 .cl-steps li::before{counter-increment:s;content:"STEP " counter(s);display:block;font-size:12px;font-weight:800;color:var(--accent);margin-bottom:6px}
 .cl-steps b{display:block;color:#1b1f29;font-size:15.5px;margin-bottom:4px}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.cl-or{display:flex;align-items:center;gap:10px;margin:14px 0 0;color:#8a91a1;font-size:13px}.cl-or::before,.cl-or::after{content:"";flex:1;height:1px;background:var(--line)}
+.cl-form .cl-kakao{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:12px;padding:13px;font-size:15.5px}
 @media(max-width:960px){.cl-grid,.cl-steps{grid-template-columns:1fr}.cl-hero h1{font-size:27px}}
 </style>
 </head><body>
@@ -904,6 +905,8 @@ ${FOOTER_CSS(R)}
       <label class="agree"><input type="checkbox" name="agree" value="Y"> <span>상담을 위한 개인정보 수집·이용에 동의합니다. 수집 항목: 이름, 연락처, 관심 자격, 최종 학력, 연락 희망 시간, 문의 내용 · 이용 목적: 상담 연락 · 보유 기간: 상담 종료 후 1년. <a href="${R}privacy/">개인정보처리방침</a></span></label>
       <p class="qerr" role="alert" hidden></p>
       <button class="btn" type="submit">무료 상담 신청하기</button>
+      <div class="cl-or"><span>또는</span></div>
+      <a class="btn btn-kakao cl-kakao" href="${esc(cfg.site.kakaoChat || '#')}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="#191919" d="M12 3C6.5 3 2 6.6 2 11c0 2.8 1.9 5.3 4.7 6.7l-1 3.6c-.1.3.3.6.6.4l4.2-2.8c.5.1 1 .1 1.5.1 5.5 0 10-3.6 10-8S17.5 3 12 3z"/></svg>카카오톡으로 바로 문의</a>
     </form>
     <div class="cl-done" id="cf-done" hidden><b>상담 신청이 접수되었어요</b><p>담당자가 확인 후 남겨 주신 연락처로 연락드릴게요.</p><a class="btn btn-line" href="${R}eligibility/">기다리는 동안 응시자격 자가진단 해 보기</a></div>
   </div>
