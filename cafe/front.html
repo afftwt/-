@@ -1,0 +1,133 @@
+<!--
+  자격 인사이트 네이버 카페 대문 (HTML 편집에 통째로 붙여 넣기)
+  - 레이아웃·색은 모두 인라인 스타일이라 <style> 이 지워져도 모양은 유지됩니다. 애니메이션만 <style> 에 있습니다.
+  - 이미지는 공식 홈페이지(assets/cafe/)에서 불러옵니다.
+  - QNA_URL: 카페 '응시자격 Q&A' 게시판 주소로 바꾸면 버튼이 그 게시판으로 연결됩니다. (지금은 카페 홈)
+-->
+<style>
+@keyframes jiUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes jiFloat{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-10px) rotate(4deg)}}
+@keyframes jiDrift{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-30px,20px) scale(1.12)}}
+@keyframes jiLine{from{background-size:0% 38%}to{background-size:100% 38%}}
+@keyframes jiTick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes jiGlow{0%,100%{box-shadow:0 6px 18px rgba(242,107,29,.28)}50%{box-shadow:0 8px 28px rgba(242,107,29,.5)}}
+.ji-up{opacity:0;animation:jiUp .8s cubic-bezier(.2,.7,.2,1) forwards}
+.ji-float{animation:jiFloat 6s ease-in-out infinite}
+.ji-drift{animation:jiDrift 14s ease-in-out infinite}
+.ji-hl{background:linear-gradient(transparent 62%,rgba(242,107,29,.28) 62%) no-repeat 0 100%;background-size:0% 38%;animation:jiLine 1s .7s ease-out forwards}
+.ji-tick{animation:jiTick 38s linear infinite}
+.ji-tickwrap:hover .ji-tick{animation-play-state:paused}
+.ji-cta{animation:jiGlow 2.8s ease-in-out infinite}
+.ji-btn{transition:transform .2s,box-shadow .2s}.ji-btn:hover{transform:translateY(-2px)}
+.ji-tile{transition:transform .25s,box-shadow .25s}.ji-tile:hover{transform:translateY(-4px);box-shadow:0 12px 26px rgba(20,33,61,.12)}
+.ji-card{transition:transform .3s,box-shadow .3s}.ji-card:hover{transform:translateY(-5px);box-shadow:0 18px 40px rgba(20,33,61,.16)}
+.ji-card img{transition:transform .6s}.ji-card:hover img{transform:scale(1.04)}
+@media (prefers-reduced-motion:reduce){.ji-up,.ji-hl{opacity:1;animation:none;background-size:100% 38%}.ji-float,.ji-drift,.ji-tick,.ji-cta{animation:none}}
+</style>
+
+<div style="max-width:860px;margin:0 auto;font-family:Pretendard,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;color:#1b1f29;line-height:1.6;word-break:keep-all">
+
+  <!-- ① 메인 배너 -->
+  <div style="position:relative;overflow:hidden;border-radius:22px;background:linear-gradient(135deg,#fff7f1 0%,#ffffff 55%,#f3f5fb 100%);border:1px solid #f1e4da;padding:44px 40px 40px">
+    <div class="ji-drift" style="position:absolute;right:-80px;top:-90px;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(242,107,29,.22),rgba(242,107,29,0) 70%)"></div>
+    <div class="ji-drift" style="position:absolute;left:-90px;bottom:-120px;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,rgba(43,89,195,.12),rgba(43,89,195,0) 70%);animation-delay:-7s"></div>
+    <img class="ji-float" src="https://xn--i89an39a22eoa2j285e.kr/assets/cafe/mark.png" alt="" style="position:absolute;right:42px;top:38px;width:92px;height:92px;opacity:.95">
+
+    <div style="position:relative">
+      <img class="ji-up" src="https://xn--i89an39a22eoa2j285e.kr/assets/cafe/logo.png" alt="자격 인사이트" style="width:220px;height:auto;display:block;margin-bottom:26px">
+      <p class="ji-up" style="margin:0 0 10px;font-size:14px;font-weight:700;color:#f26b1d;letter-spacing:.5px;animation-delay:.12s">기사·산업기사 응시자격 · 학점은행제 학습설계</p>
+      <h1 class="ji-up" style="margin:0 0 16px;font-size:32px;line-height:1.35;font-weight:800;color:#14213d;letter-spacing:-1px;animation-delay:.22s">학력·경력이 부족해도<br><span class="ji-hl">기사 응시자격은 갖출 수 있어요</span></h1>
+      <p class="ji-up" style="margin:0 0 26px;font-size:15.5px;color:#4a5161;max-width:560px;animation-delay:.34s">자격 인사이트는 학력·경력이 부족한 분들이 학점은행제로 기사·산업기사 응시자격을 갖추도록 돕는 자격증 정보·상담 서비스입니다.</p>
+      <div class="ji-up" style="display:flex;flex-wrap:wrap;gap:10px;animation-delay:.46s">
+        <a class="ji-btn ji-cta" href="https://xn--i89an39a22eoa2j285e.kr/consult/?from=cafe" target="_blank" style="display:inline-block;padding:13px 22px;border-radius:12px;background:#f26b1d;color:#fff;font-weight:800;font-size:15px;text-decoration:none">무료 상담 신청 →</a>
+        <a class="ji-btn" href="https://cafe.naver.com/jagyeokinsight" data-note="QNA_URL" target="_top" style="display:inline-block;padding:13px 22px;border-radius:12px;background:#14213d;color:#fff;font-weight:700;font-size:15px;text-decoration:none">응시자격 Q&amp;A 질문하기</a>
+        <a class="ji-btn" href="http://pf.kakao.com/_xkKxeeX/chat" target="_blank" style="display:inline-block;padding:13px 22px;border-radius:12px;background:#fee500;color:#191919;font-weight:700;font-size:15px;text-decoration:none">카카오톡 상담</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ② 다루는 자격증 (흐르는 띠) -->
+  <div class="ji-tickwrap" style="overflow:hidden;margin:18px 0 0;border-radius:14px;background:#14213d;padding:13px 0;white-space:nowrap">
+    <div class="ji-tick" style="display:inline-block;white-space:nowrap;font-size:14px;font-weight:600;color:#cfd6e6">
+      <span style="padding:0 18px">산업안전기사</span><span style="color:#f26b1d">●</span><span style="padding:0 18px">산업안전산업기사</span><span style="color:#f26b1d">●</span><span style="padding:0 18px">건설안전기사</span><span style="color:#f26b1d">●</span><span style="padding:0 18px">건설안전산업기사</span><span style="color:#f26b1d">●</span><span style="padding:0 18px">전기기사</span><span style="color:#f26b1d">●</span><span style="padding:0 18px">전기산업기사</span><span style="color:#f26b1d">●</span><span style="padding:0 18px">전기공사기사</span><span style="color:#f26b1d">●</span><span style="padding:0 18px">전기공사산업기사</span><span style="color:#f26b1d">●</span><span style="padding:0 18px">소방설비기사</span><span style="color:#f26b1d">●</span><span style="padding:0 18px">소방설비산업기사</span><span style="color:#f26b1d">●</span><span style="padding:0 18px">소방시설관리사</span><span style="color:#f26b1d">●</span><span style="padding:0 18px">정보처리기사</span><span style="color:#f26b1d">●</span><span style="padding:0 18px">위험물산업기사</span><span style="color:#f26b1d">●</span><span style="padding:0 18px">나무의사</span><span style="color:#f26b1d">●</span><span style="padding:0 18px">식물보호기사</span><span style="color:#f26b1d">●</span><span style="padding:0 18px">산업안전기사</span><span style="color:#f26b1d">●</span><span style="padding:0 18px">산업안전산업기사</span><span style="color:#f26b1d">●</span><span style="padding:0 18px">건설안전기사</span><span style="color:#f26b1d">●</span><span style="padding:0 18px">건설안전산업기사</span><span style="color:#f26b1d">●</span><span style="padding:0 18px">전기기사</span><span style="color:#f26b1d">●</span><span style="padding:0 18px">전기산업기사</span><span style="color:#f26b1d">●</span><span style="padding:0 18px">전기공사기사</span><span style="color:#f26b1d">●</span><span style="padding:0 18px">전기공사산업기사</span><span style="color:#f26b1d">●</span><span style="padding:0 18px">소방설비기사</span><span style="color:#f26b1d">●</span><span style="padding:0 18px">소방설비산업기사</span><span style="color:#f26b1d">●</span><span style="padding:0 18px">소방시설관리사</span><span style="color:#f26b1d">●</span><span style="padding:0 18px">정보처리기사</span><span style="color:#f26b1d">●</span><span style="padding:0 18px">위험물산업기사</span><span style="color:#f26b1d">●</span><span style="padding:0 18px">나무의사</span><span style="color:#f26b1d">●</span><span style="padding:0 18px">식물보호기사</span><span style="color:#f26b1d">●</span>
+    </div>
+  </div>
+
+  <!-- ③ 이런 곳이에요 -->
+  <div style="display:flex;flex-wrap:wrap;gap:12px;margin:18px 0 0">
+    <div class="ji-up" style="flex:1 1 220px;background:#fff;border:1px solid #e4e7ee;border-radius:16px;padding:20px 20px 18px;animation-delay:.2s">
+      <div style="font-size:26px;font-weight:800;color:#f26b1d;line-height:1.1">6개 분야 16개</div>
+      <div style="margin-top:6px;font-size:14px;color:#5f6675">안전·전기·소방·정보통신·화학·위험물·농림·수목의 기사·산업기사 종목</div>
+    </div>
+    <div class="ji-up" style="flex:1 1 220px;background:#fff;border:1px solid #e4e7ee;border-radius:16px;padding:20px 20px 18px;animation-delay:.32s">
+      <div style="font-size:26px;font-weight:800;color:#14213d;line-height:1.1">공식 출처</div>
+      <div style="margin-top:6px;font-size:14px;color:#5f6675">큐넷·국가법령정보센터·임금직업포털 자료를 출처와 기준일과 함께</div>
+    </div>
+    <div class="ji-up" style="flex:1 1 220px;background:#fff;border:1px solid #e4e7ee;border-radius:16px;padding:20px 20px 18px;animation-delay:.44s">
+      <div style="font-size:26px;font-weight:800;color:#14213d;line-height:1.1">매니저 직접 답변</div>
+      <div style="margin-top:6px;font-size:14px;color:#5f6675">경력 7~8년 학점은행제 학습설계 매니저 3명이 질문에 답해요</div>
+    </div>
+  </div>
+
+  <!-- ④ 분야별 바로가기 -->
+  <h2 style="margin:40px 0 6px;font-size:22px;font-weight:800;color:#14213d;letter-spacing:-.5px">분야별 자격증 정보</h2>
+  <p style="margin:0 0 16px;font-size:14px;color:#5f6675">시험 과목·합격 기준·합격률은 공식 홈페이지에서 최신으로 관리해요.</p>
+  <div style="display:flex;flex-wrap:wrap;gap:10px">
+    <a class="ji-tile" href="https://xn--i89an39a22eoa2j285e.kr/certs/#safety" target="_blank" style="flex:1 1 250px;display:block;text-decoration:none;background:#e3f3e9;border-radius:14px;padding:16px 18px;border-left:5px solid #1f7a4d"><b style="color:#1f7a4d;font-size:16px">안전</b><span style="color:#5f6675;font-size:13px"> · 4개 자격</span><br><span style="color:#384054;font-size:13.5px">산업안전기사, 건설안전기사 외</span></a>
+    <a class="ji-tile" href="https://xn--i89an39a22eoa2j285e.kr/certs/#electric" target="_blank" style="flex:1 1 250px;display:block;text-decoration:none;background:#e5edff;border-radius:14px;padding:16px 18px;border-left:5px solid #2b59c3"><b style="color:#2b59c3;font-size:16px">전기</b><span style="color:#5f6675;font-size:13px"> · 4개 자격</span><br><span style="color:#384054;font-size:13.5px">전기기사, 전기공사기사 외</span></a>
+    <a class="ji-tile" href="https://xn--i89an39a22eoa2j285e.kr/certs/#fire" target="_blank" style="flex:1 1 250px;display:block;text-decoration:none;background:#fce8e5;border-radius:14px;padding:16px 18px;border-left:5px solid #c73b2b"><b style="color:#c73b2b;font-size:16px">소방</b><span style="color:#5f6675;font-size:13px"> · 5개 자격</span><br><span style="color:#384054;font-size:13.5px">소방설비기사, 소방시설관리사 외</span></a>
+    <a class="ji-tile" href="https://xn--i89an39a22eoa2j285e.kr/certs/#it" target="_blank" style="flex:1 1 250px;display:block;text-decoration:none;background:#efebfb;border-radius:14px;padding:16px 18px;border-left:5px solid #6b4fc8"><b style="color:#6b4fc8;font-size:16px">정보통신</b><span style="color:#5f6675;font-size:13px"> · 1개 자격</span><br><span style="color:#384054;font-size:13.5px">정보처리기사</span></a>
+    <a class="ji-tile" href="https://xn--i89an39a22eoa2j285e.kr/certs/#chem" target="_blank" style="flex:1 1 250px;display:block;text-decoration:none;background:#fbf0dc;border-radius:14px;padding:16px 18px;border-left:5px solid #b26a00"><b style="color:#b26a00;font-size:16px">화학·위험물</b><span style="color:#5f6675;font-size:13px"> · 1개 자격</span><br><span style="color:#384054;font-size:13.5px">위험물산업기사</span></a>
+    <a class="ji-tile" href="https://xn--i89an39a22eoa2j285e.kr/certs/#agri" target="_blank" style="flex:1 1 250px;display:block;text-decoration:none;background:#ddf1ef;border-radius:14px;padding:16px 18px;border-left:5px solid #0f7a73"><b style="color:#0f7a73;font-size:16px">농림·수목</b><span style="color:#5f6675;font-size:13px"> · 2개 자격</span><br><span style="color:#384054;font-size:13.5px">나무의사, 식물보호기사</span></a>
+  </div>
+
+  <!-- ⑤ 매니저 명함 -->
+  <h2 style="margin:44px 0 6px;font-size:22px;font-weight:800;color:#14213d;letter-spacing:-.5px">답변드리는 매니저</h2>
+  <p style="margin:0 0 18px;font-size:14px;color:#5f6675">응시자격 Q&amp;A의 질문은 아래 매니저가 직접 확인하고 답변해요.</p>
+
+  <div class="ji-card ji-up" style="display:flex;flex-wrap:wrap;overflow:hidden;background:#fff;border:1px solid #e4e7ee;border-radius:18px;margin:0 0 16px;box-shadow:0 6px 20px rgba(20,33,61,.06);animation-delay:.1s">
+    <div style="flex:0 0 220px;max-width:100%;overflow:hidden;border-right:5px solid #f26b1d;background:#f3f4f7"><img src="https://xn--i89an39a22eoa2j285e.kr/assets/cafe/noh-heejin.jpg" alt="노희진 매니저" style="display:block;width:220px;height:275px;object-fit:cover"></div>
+    <div style="flex:1 1 300px;padding:22px 24px 20px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><img src="https://xn--i89an39a22eoa2j285e.kr/assets/cafe/logo.png" alt="자격 인사이트" style="height:26px;width:auto"><span style="background:#14213d;color:#fff;font-size:12.5px;font-weight:700;padding:4px 11px;border-radius:999px">8년 차</span></div>
+      <div style="margin:16px 0 2px"><b style="font-size:26px;color:#14213d;letter-spacing:-.5px">노희진</b> <span style="font-size:15px;font-weight:700;color:#5f6675">매니저</span></div>
+      <div style="font-size:14px;font-weight:700;color:#f26b1d">학점은행제 학습설계 매니저</div>
+      <div style="margin:12px 0 0;padding-top:12px;border-top:1px solid #eef0f4;font-size:14px;color:#384054">▪ 기사·산업기사 응시자격 상담<br>▪ 학점은행제 학습설계</div>
+      <p style="margin:10px 0 12px;font-size:13.5px;color:#5f6675">목표 자격증부터 공부에 쓸 수 있는 시간까지, 하나씩 질문하며 나에게 맞는 준비 방법을 함께 찾습니다.</p>
+      <div style="font-size:13px;color:#4a5161"><b style="color:#f26b1d">T</b> 010-4330-7473 &nbsp; <b style="color:#f26b1d">E</b> hijin63@naver.com</div>
+    </div>
+  </div>
+
+  <div class="ji-card ji-up" style="display:flex;flex-wrap:wrap;overflow:hidden;background:#fff;border:1px solid #e4e7ee;border-radius:18px;margin:0 0 16px;box-shadow:0 6px 20px rgba(20,33,61,.06);animation-delay:.25s">
+    <div style="flex:0 0 220px;max-width:100%;overflow:hidden;border-right:5px solid #f26b1d;background:#f3f4f7"><img src="https://xn--i89an39a22eoa2j285e.kr/assets/cafe/park-gayoung.jpg" alt="박가영 매니저" style="display:block;width:220px;height:275px;object-fit:cover"></div>
+    <div style="flex:1 1 300px;padding:22px 24px 20px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><img src="https://xn--i89an39a22eoa2j285e.kr/assets/cafe/logo.png" alt="자격 인사이트" style="height:26px;width:auto"><span style="background:#14213d;color:#fff;font-size:12.5px;font-weight:700;padding:4px 11px;border-radius:999px">7년 차</span></div>
+      <div style="margin:16px 0 2px"><b style="font-size:26px;color:#14213d;letter-spacing:-.5px">박가영</b> <span style="font-size:15px;font-weight:700;color:#5f6675">매니저</span></div>
+      <div style="font-size:14px;font-weight:700;color:#f26b1d">학점은행제 학습설계 매니저</div>
+      <div style="margin:12px 0 0;padding-top:12px;border-top:1px solid #eef0f4;font-size:14px;color:#384054">▪ 기사·산업기사 응시자격 상담<br>▪ 학점은행제 학습설계</div>
+      <p style="margin:10px 0 12px;font-size:13.5px;color:#5f6675">지금 어떤 점이 가장 부담스러운지부터 듣고, 학습자님의 일상에서 무리 없이 이어갈 수 있는 계획을 함께 세웁니다.</p>
+      <div style="font-size:13px;color:#4a5161"><b style="color:#f26b1d">T</b> 010-9483-6076 &nbsp; <b style="color:#f26b1d">E</b> 1103gayoung@naver.com</div>
+    </div>
+  </div>
+
+  <div class="ji-card ji-up" style="display:flex;flex-wrap:wrap;overflow:hidden;background:#fff;border:1px solid #e4e7ee;border-radius:18px;margin:0 0 16px;box-shadow:0 6px 20px rgba(20,33,61,.06);animation-delay:.4s">
+    <div style="flex:0 0 220px;max-width:100%;overflow:hidden;border-right:5px solid #f26b1d;background:#f3f4f7"><img src="https://xn--i89an39a22eoa2j285e.kr/assets/cafe/cho-jaehee.jpg" alt="조재희 매니저" style="display:block;width:220px;height:275px;object-fit:cover"></div>
+    <div style="flex:1 1 300px;padding:22px 24px 20px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><img src="https://xn--i89an39a22eoa2j285e.kr/assets/cafe/logo.png" alt="자격 인사이트" style="height:26px;width:auto"><span style="background:#14213d;color:#fff;font-size:12.5px;font-weight:700;padding:4px 11px;border-radius:999px">7년 차</span></div>
+      <div style="margin:16px 0 2px"><b style="font-size:26px;color:#14213d;letter-spacing:-.5px">조재희</b> <span style="font-size:15px;font-weight:700;color:#5f6675">매니저</span></div>
+      <div style="font-size:14px;font-weight:700;color:#f26b1d">학점은행제 학습설계 매니저</div>
+      <div style="margin:12px 0 0;padding-top:12px;border-top:1px solid #eef0f4;font-size:14px;color:#384054">▪ 기사·산업기사 응시자격 상담<br>▪ 학점은행제 학습설계</div>
+      <p style="margin:10px 0 12px;font-size:13.5px;color:#5f6675">지금까지 이수한 학점과 앞으로 채워야 할 요건, 목표 시험 일정까지 하나하나 확인해 빠뜨리는 단계 없이 준비할 수 있도록 돕습니다.</p>
+      <div style="font-size:13px;color:#4a5161"><b style="color:#f26b1d">T</b> 010-2881-5902 &nbsp; <b style="color:#f26b1d">E</b> mdok5149@naver.com</div>
+    </div>
+  </div>
+
+  <!-- ⑥ 마무리 -->
+  <div style="margin:28px 0 0;border-radius:18px;background:#14213d;padding:26px 28px;color:#cfd6e6;font-size:14px">
+    <div style="font-size:18px;font-weight:800;color:#fff;margin-bottom:6px">혼자 판단하기 어렵다면, 무료 상담으로 시작하세요</div>
+    <div style="margin-bottom:16px">현재 학력과 경력을 알려 주시면 필요한 학점과 준비 순서를 정리해 드려요. 상담을 받았다고 등록할 의무는 없어요.</div>
+    <a class="ji-btn" href="https://xn--i89an39a22eoa2j285e.kr/consult/?from=cafe" target="_blank" style="display:inline-block;padding:12px 20px;border-radius:12px;background:#f26b1d;color:#fff;font-weight:800;text-decoration:none">무료 상담 신청 →</a>
+    <a class="ji-btn" href="https://xn--i89an39a22eoa2j285e.kr/" target="_blank" style="display:inline-block;margin-left:6px;padding:12px 20px;border-radius:12px;border:1px solid #3b4a6b;color:#fff;font-weight:700;text-decoration:none">공식 홈페이지</a>
+    <div style="margin-top:18px;font-size:12px;color:#8e98ad">운영 에듀진 · 공식 홈페이지 자격인사이트.kr · 자격 인사이트는 공공기관이 아닌 민간 서비스이며, 자격·법령 정보는 공식 기관에서 최신 기준을 확인하세요.</div>
+  </div>
+
+</div>
