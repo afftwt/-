@@ -3,13 +3,13 @@
   네이버 편집기 규칙에 맞춰 만들었습니다:
   - <style>, position, display:flex 는 지워지므로 쓰지 않고, 배치는 표(table)로 합니다.
   - 링크(a)에 준 스타일은 지워지므로, 글자 색·굵기는 링크 안쪽 span 에 줍니다.
-  - 움직이는 배너는 이미지(hero.webp)로, 명함은 홈페이지 명함 이미지로 넣습니다. (tools/make-cafe-hero.mjs)
+  - 움직이는 배너는 이미지(hero.webp, tools/make-cafe-hero.mjs)이며, 퍼센트 폭이 지워지므로 860×340 픽셀로 고정합니다.
   - '응시자격 Q&A 질문하기' 링크는 Q&A 게시판 주소가 정해지면 바꿉니다. (지금은 카페 홈)
 -->
 <div style="max-width:860px;margin:0 auto;font-family:'Apple SD Gothic Neo','Malgun Gothic',sans-serif;color:#1b1f29;line-height:1.6;word-break:keep-all">
 
 <!-- ① 움직이는 메인 배너 -->
-<a href="https://xn--i89an39a22eoa2j285e.kr/" target="_blank"><img src="https://xn--i89an39a22eoa2j285e.kr/assets/cafe/hero.webp" alt="자격 인사이트 - 학력·경력이 부족해도 기사 응시자격은 갖출 수 있어요" style="width:100%;max-width:860px;border:0;border-radius:22px"></a>
+<a href="https://xn--i89an39a22eoa2j285e.kr/" target="_blank"><img width="860" height="340" src="https://xn--i89an39a22eoa2j285e.kr/assets/cafe/hero.webp" alt="자격 인사이트 - 학력·경력이 부족해도 기사 응시자격은 갖출 수 있어요" style="width:860px;height:340px;max-width:100%;border:0;border-radius:22px"></a>
 
 <!-- ② 버튼 3개 -->
 <table width="100%" cellpadding="0" cellspacing="8" style="width:100%;margin:6px 0 0;border-collapse:separate">
@@ -61,14 +61,8 @@
 </tr>
 </table>
 
-<!-- ⑥ 매니저 명함 (홈페이지 명함 이미지) -->
-<div style="margin:30px 8px 2px;font-size:21px;font-weight:bold;color:#14213d">답변드리는 매니저</div>
-<div style="margin:0 8px 12px;font-size:14px;color:#5f6675">응시자격 Q&amp;A의 질문은 아래 매니저가 직접 확인하고 답변해요.</div>
-<div style="margin:0 8px 14px;text-align:center"><a href="https://xn--i89an39a22eoa2j285e.kr/managers/#noh-heejin" target="_blank"><img src="https://xn--i89an39a22eoa2j285e.kr/assets/cafe/card-noh-heejin.jpg" alt="노희진 매니저 명함 - 학점은행제 학습설계 매니저, 경력 8년" style="width:100%;max-width:760px;border:1px solid #e4e7ee;border-radius:16px"></a></div>
-<div style="margin:0 8px 14px;text-align:center"><a href="https://xn--i89an39a22eoa2j285e.kr/managers/#park-gayoung" target="_blank"><img src="https://xn--i89an39a22eoa2j285e.kr/assets/cafe/card-park-gayoung.jpg" alt="박가영 매니저 명함 - 학점은행제 학습설계 매니저, 경력 7년" style="width:100%;max-width:760px;border:1px solid #e4e7ee;border-radius:16px"></a></div>
-<div style="margin:0 8px 14px;text-align:center"><a href="https://xn--i89an39a22eoa2j285e.kr/managers/#cho-jaehee" target="_blank"><img src="https://xn--i89an39a22eoa2j285e.kr/assets/cafe/card-cho-jaehee.jpg" alt="조재희 매니저 명함 - 학점은행제 학습설계 매니저, 경력 7년" style="width:100%;max-width:760px;border:1px solid #e4e7ee;border-radius:16px"></a></div>
 
-<!-- ⑦ 마무리 -->
+<!-- ⑥ 마무리 -->
 <div style="margin:24px 8px 0;border-radius:18px;background:#14213d;padding:24px 26px;color:#cfd6e6;font-size:14px">
 <div style="font-size:18px;font-weight:bold;color:#ffffff;margin-bottom:6px">혼자 판단하기 어렵다면, 무료 상담으로 시작하세요</div>
 <div style="margin-bottom:8px">현재 학력과 경력을 알려 주시면 필요한 학점과 준비 순서를 정리해 드려요. 상담을 받았다고 등록할 의무는 없어요.</div>
