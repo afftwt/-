@@ -107,7 +107,7 @@ const siteFooter = R => `<footer class="site-footer"><div class="wrap">
   <div class="memo"><b>⑨ 푸터</b> · 모든 페이지에 전체 자격 목록을 일반 텍스트 링크로 넣어 검색엔진이 모든 종목 페이지를 찾게 합니다.</div>
   <div class="fgrid">
 ${footerCols(R)}
-    <div><h5>서비스</h5><a href="${R}consult/?from=footer">무료 상담 신청</a><a href="${R}certs/">자격증 전체</a><a href="${R}schedule/">시험일정</a></div>
+    <div><h5>서비스</h5><a href="${R}consult/?from=footer">무료 상담 신청</a><a href="${R}certs/">자격증 전체</a><a href="${R}eligibility/">응시자격</a><a href="${R}appointment/">선임 기준</a><a href="${R}schedule/">시험일정</a><a href="${R}jobs/">취업·연봉</a></div>
     <div><h5>운영</h5><a href="${R}managers/">담당 매니저</a>${CHANNELS.map(c => `<a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.name)}</a>`).join('')}<a href="${R}data-policy/">데이터 정책</a><a href="${R}privacy/"><b>개인정보처리방침</b></a></div>
   </div>
   <div class="biz">${bizLine()}<br>
