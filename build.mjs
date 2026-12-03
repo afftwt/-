@@ -101,6 +101,9 @@ const bizLine = () => [`상호 ${BIZ.name}`, `대표 ${BIZ.ceo}`, `사업자등�
 // 모든 페이지 공통 푸터: 분야별 전체 자격 목록 + 서비스 + 사업자 정보 (스타일은 assets/footer.css)
 // 공식 외부 채널(카페·블로그·SNS): data/certs.json 의 site.channels 에 추가하면 푸터 '운영'과 Organization sameAs 에 함께 반영됩니다.
 const CHANNELS = (cfg.site.channels || []).filter(c => c && c.url);
+// 목차·바로가기로 이동할 때 상단 고정 바(헤더 + 페이지별 고정 탭)에 내용이 가리지 않도록,
+// 실제 고정 바 높이를 재서 scroll-padding-top 으로 둡니다. 화면 크기가 바뀌면 다시 잽니다.
+const SCROLL_FIX = `<script>(function(){var d=document.documentElement;function f(){var h=0;document.querySelectorAll('header,.toc,.tabbar,[data-sticky]').forEach(function(e){var s=getComputedStyle(e);if((s.position==='sticky'||s.position==='fixed')&&e.offsetHeight&&e.offsetHeight<160)h=Math.max(h,(parseFloat(s.top)||0)+e.offsetHeight)});d.style.scrollPaddingTop=(h+16)+'px'}f();addEventListener('resize',f);addEventListener('load',f)})();</script>`;
 const FOOTER_CSS = R => `<link rel="stylesheet" href="${R}assets/footer.css">`;
 const link2 = (R, slug, t) => `<a href="${R}certs/${slug}/" style="text-decoration:underline">${t}</a>`;
 const siteFooter = R => `<footer class="site-footer"><div class="wrap">
@@ -112,7 +115,7 @@ ${footerCols(R)}
   </div>
   <div class="biz">${bizLine()}<br>
   본 사이트는 공공기관이 아닌 민간 서비스이며, 자격·법령 정보는 반드시 공식 기관에서 최신 기준을 확인하세요.</div>
-</div></footer>${R === './' ? '' : `<div class="site-mbar"><a class="btn btn-kakao" href="${esc(cfg.site.kakaoChat || '#')}" target="_blank" rel="noopener">카카오톡 상담</a><a class="btn" href="${R}consult/?from=mbar">무료 상담</a></div>`}`;
+</div></footer>${R === './' ? '' : `<div class="site-mbar"><a class="btn btn-kakao" href="${esc(cfg.site.kakaoChat || '#')}" target="_blank" rel="noopener">카카오톡 상담</a><a class="btn" href="${R}consult/?from=mbar">무료 상담</a></div>`}${SCROLL_FIX}`;
 
 // 공식 로고 (assets/brand/, tools/make-brand.mjs 로 생성)
 const LOGO = R => `<img src="${R}assets/brand/logo.webp" alt="${NAME}" width="673" height="189">`;
@@ -1230,7 +1233,7 @@ ${FOOTER_CSS(R)}
 <link rel="stylesheet" href="${R}assets/elig.css">
 <style>
 .mg-list{display:flex;flex-direction:column;align-items:center;gap:34px;margin:34px 0 16px}
-.bc-item{width:100%;max-width:760px;scroll-margin-top:90px}
+.bc-item{width:100%;max-width:760px}
 .bc{display:grid;grid-template-columns:270px 1fr;aspect-ratio:9/5;background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 2px 4px rgba(20,33,61,.06),0 18px 40px rgba(20,33,61,.12);position:relative}
 .bc::before{content:"";position:absolute;left:270px;top:0;bottom:0;width:6px;background:linear-gradient(180deg,var(--accent),#ff9a5c)}
 .bc::after{content:"";position:absolute;right:-46px;bottom:-46px;width:150px;height:150px;border-radius:50%;border:22px solid rgba(242,107,29,.10);pointer-events:none}

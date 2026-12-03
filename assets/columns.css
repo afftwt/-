@@ -56,10 +56,10 @@
 .art strong{color:#1b1f29;font-weight:800;background:linear-gradient(transparent 62%,#ffe2cf 62%)}
 .art a{color:#c24e0c;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1.5px}
 .art a:hover{color:var(--accent)}
-.art h2{position:relative;font-size:24px;line-height:1.4;margin:48px 0 18px;padding-top:22px;color:#1b1f29;letter-spacing:-.5px;scroll-margin-top:90px}
+.art h2{position:relative;font-size:24px;line-height:1.4;margin:48px 0 18px;padding-top:22px;color:#1b1f29;letter-spacing:-.5px}
 .art h2::before{content:"";position:absolute;left:0;top:0;width:36px;height:4px;border-radius:2px;background:var(--accent)}
 .art > h2:first-child{margin-top:0}
-.art h3{font-size:19.5px;margin:32px 0 12px;color:var(--navy);letter-spacing:-.3px;scroll-margin-top:90px}
+.art h3{font-size:19.5px;margin:32px 0 12px;color:var(--navy);letter-spacing:-.3px}
 .art h3::before{content:"";display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--navy);margin:0 10px 3px 0}
 .art ul,.art ol{margin:0 0 22px;padding:0;list-style:none}
 .art li{position:relative;padding-left:28px;margin:10px 0}
