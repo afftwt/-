@@ -1,0 +1,42 @@
+<!doctype html>
+<!-- 네이버 카페 타이틀 배너 원본 (1080×240). tools/make-cafe-title.mjs 로 PNG를 만듭니다. -->
+<html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+html,body{margin:0}
+body{font-family:Pretendard,'Malgun Gothic',sans-serif;word-break:keep-all;-webkit-font-smoothing:antialiased}
+.t{position:relative;overflow:hidden;width:1080px;height:240px;box-sizing:border-box;background:linear-gradient(120deg,#fff4ec 0%,#ffffff 46%,#eef2fb 100%);display:flex;align-items:center;padding:0 64px}
+.g1{position:absolute;right:120px;top:-160px;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,rgba(242,107,29,.22),rgba(242,107,29,0) 68%)}
+.g2{position:absolute;left:-140px;bottom:-220px;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,rgba(43,89,195,.10),rgba(43,89,195,0) 70%)}
+.ring{position:absolute;right:58px;top:28px;width:184px;height:184px;border-radius:50%;border:2px dashed rgba(242,107,29,.3)}
+.mark{position:absolute;right:86px;top:56px;width:128px;height:128px;filter:drop-shadow(0 12px 20px rgba(242,107,29,.25))}
+.dot{position:absolute;border-radius:50%;background:#f26b1d}
+.left{position:relative;display:flex;align-items:center;gap:32px}
+.logo{width:260px;display:block}
+.bar{width:2px;height:92px;background:linear-gradient(#f26b1d,rgba(242,107,29,.15))}
+.copy .eb{font-size:16px;font-weight:700;color:#f26b1d;letter-spacing:.3px;margin-bottom:8px}
+.copy .h{font-size:27px;font-weight:800;color:#14213d;letter-spacing:-.8px;line-height:1.3}
+.copy .h b{background:linear-gradient(transparent 62%,rgba(242,107,29,.28) 62%)}
+.chips{display:flex;gap:6px;margin-top:12px}
+.chips span{font-size:12.5px;font-weight:700;padding:3px 10px;border-radius:999px}
+</style></head><body>
+<div class="t">
+  <div class="g1"></div><div class="g2"></div>
+  <div class="ring"></div>
+  <img class="mark" src="../assets/brand/mark-192.png" alt="">
+  <span class="dot" style="right:270px;top:44px;width:9px;height:9px;opacity:.7"></span>
+  <span class="dot" style="right:40px;top:196px;width:11px;height:11px;opacity:.5"></span>
+  <span class="dot" style="right:250px;top:188px;width:6px;height:6px;opacity:.35"></span>
+  <div class="left">
+    <img class="logo" src="../assets/brand/logo.png" alt="자격 인사이트">
+    <div class="bar"></div>
+    <div class="copy">
+      <div class="eb">기사·산업기사 응시자격 · 학점은행제 학습설계</div>
+      <div class="h">학력·경력이 부족해도<br><b>기사 응시자격은 갖출 수 있어요</b></div>
+      <div class="chips">
+        <span style="background:#e3f3e9;color:#1f7a4d">안전</span><span style="background:#e5edff;color:#2b59c3">전기</span><span style="background:#fce8e5;color:#c73b2b">소방</span><span style="background:#efebfb;color:#6b4fc8">정보통신</span><span style="background:#fbf0dc;color:#b26a00">화학·위험물</span><span style="background:#ddf1ef;color:#0f7a73">농림·수목</span>
+      </div>
+    </div>
+  </div>
+</div>
+</body></html>
