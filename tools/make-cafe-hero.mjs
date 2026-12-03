@@ -29,7 +29,7 @@ const frames = await Promise.all(files.map(f => sharp(f).resize(Math.round(W * S
 await sharp(frames, { join: { animated: true } })
   .webp({ quality: 82, effort: 6, loop: 0, delay: Array(N).fill(1000 / FPS) })
   .toFile('assets/cafe/hero.webp');
-// 움직임이 안 보이는 환경용 정지 이미지(첫 프레임)
-await sharp(frames[0]).png({ compressionLevel: 9 }).toFile('assets/cafe/hero.png');
+// 움직임이 안 보이는 환경용 정지 이미지(모든 말풍선이 보이는 4초 지점)
+await sharp(frames[4 * FPS]).png({ compressionLevel: 9 }).toFile('assets/cafe/hero.png');
 fs.rmSync(dir, { recursive: true, force: true });
 console.log('frames', N, 'size', fs.statSync('assets/cafe/hero.webp').size);
