@@ -105,7 +105,7 @@ const siteFooter = R => `<footer class="site-footer"><div class="wrap">
   <div class="memo"><b>⑨ 푸터</b> · 모든 페이지에 전체 자격 목록을 일반 텍스트 링크로 넣어 검색엔진이 모든 종목 페이지를 찾게 합니다.</div>
   <div class="fgrid">
 ${footerCols(R)}
-    <div><h5>서비스</h5><a href="${R}consult/?from=footer">무료 상담 신청</a><a href="${R}certs/">자격증 전체</a><a href="${R}schedule/">시험일정</a><a href="${R}managers/">담당 매니저</a><a href="${R}data-policy/">데이터 정책</a><a href="${R}privacy/"><b>개인정보처리방침</b></a></div>
+    <div><h5>서비스</h5><a href="${R}consult/?from=footer">무료 상담 신청</a><a href="${R}certs/">자격증 전체</a><a href="${R}schedule/">시험일정</a><a href="${R}managers/">담당 매니저</a>${cfg.site.naverCafe ? `<a href="${esc(cfg.site.naverCafe)}" target="_blank" rel="noopener">네이버 카페</a>` : ''}<a href="${R}data-policy/">데이터 정책</a><a href="${R}privacy/"><b>개인정보처리방침</b></a></div>
   </div>
   <div class="biz">${bizLine()}<br>
   본 사이트는 공공기관이 아닌 민간 서비스이며, 자격·법령 정보는 반드시 공식 기관에서 최신 기준을 확인하세요.</div>
@@ -138,7 +138,10 @@ const crumbLd = items => ld({ '@context': 'https://schema.org', '@type': 'Breadc
   const verify = [V.google && `<meta name="google-site-verification" content="${esc(V.google)}">`, V.naver && `<meta name="naver-site-verification" content="${esc(V.naver)}">`].filter(Boolean).join('\n');
   const head = headTags({ title, desc, path: '/' }) + '\n' + (verify ? verify + '\n' : '') + FOOTER_CSS('./') + '\n' +
     ld({ '@context': 'https://schema.org', '@type': 'WebSite', name: NAME, alternateName: cfg.site.displayUrl, url: SITE + '/', inLanguage: 'ko-KR' }) + '\n' +
-    ld({ '@context': 'https://schema.org', '@type': 'Organization', name: NAME, url: SITE + '/' });
+    // 브랜드 엔티티: 한 줄 정의와 외부 공식 채널(네이버 카페·카카오톡 채널)을 같은 브랜드로 묶습니다.
+    ld({ '@context': 'https://schema.org', '@type': 'Organization', '@id': SITE + '/#org', name: NAME, alternateName: cfg.site.displayUrl, url: SITE + '/',
+      description: cfg.site.definition, parentOrganization: { '@type': 'Organization', name: BIZ.name },
+      sameAs: [cfg.site.naverCafe, String(cfg.site.kakaoChat || '').replace(/\/chat$/, '')].filter(Boolean) });
   h = h.replaceAll('{{HEAD}}', head).replaceAll('{{MEGA_COLS}}', megaCols(R)).replaceAll('{{FOOTER}}', siteFooter('./')).replaceAll('{{KAKAO}}', esc(cfg.site.kakaoChat || '#')).replaceAll('{{CONSULT_ENDPOINT}}', String(cfg.site.consultEndpoint || '').replace(/[^A-Za-z0-9:/._\-?=&]/g, '')).replaceAll('{{ROOT}}', R === '' ? './' : R);
   // {{ROOT}}certs/ → ./certs/ 가 되므로 그대로 동작합니다.
   write('index.html', h);
@@ -1212,7 +1215,7 @@ ${siteFooter(R)}
 <title>${title}</title><meta name="description" content="${esc(desc)}">
 ${headTags({ title, desc, path: '/managers/' })}
 ${crumbLd([['홈', '/'], ['담당 매니저', '/managers/']])}
-${ld({ '@context': 'https://schema.org', '@graph': MANAGERS.map(m => ({ '@type': 'Person', '@id': `${SITE}/managers/#${m.id}`, name: m.name, jobTitle: m.title, description: m.intro, image: SITE + m.photo, knowsAbout: m.areas, worksFor: { '@type': 'Organization', name: NAME, url: SITE + '/' } })) })}
+${ld({ '@context': 'https://schema.org', '@graph': MANAGERS.map(m => ({ '@type': 'Person', '@id': `${SITE}/managers/#${m.id}`, name: m.name, jobTitle: m.title, description: m.intro, image: SITE + m.photo, knowsAbout: m.areas, worksFor: { '@type': 'Organization', '@id': SITE + '/#org', name: NAME, url: SITE + '/' } })) })}
 ${FONT}
 <link rel="stylesheet" href="${R}assets/hub.css">
 ${FOOTER_CSS(R)}
