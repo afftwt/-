@@ -43,8 +43,18 @@
   }
   // 나머지 상단 메뉴
   Array.prototype.forEach.call(nav.children, function (el) {
-    if (el.tagName !== 'A') return;
-    html += '<a class="mnav-link' + (el.classList.contains('on') ? ' on' : '') + '" href="' + el.getAttribute('href') + '"' + (el.classList.contains('on') ? ' aria-current="page"' : '') + '>' + el.textContent + '</a>';
+    if (el.tagName === 'A') {
+      html += '<a class="mnav-link' + (el.classList.contains('on') ? ' on' : '') + '" href="' + el.getAttribute('href') + '"' + (el.classList.contains('on') ? ' aria-current="page"' : '') + '>' + el.textContent + '</a>';
+    } else if (el.classList.contains('has-drop')) {
+      // 묶음 메뉴(예: 데이터 ▾): 펼침 메뉴로
+      var t = el.querySelector('.dtrigger'), on = t.classList.contains('on');
+      html += '<details class="mnav-certs mnav-group"' + (on ? ' open' : '') + '><summary' + (on ? ' class="on"' : '') + '>' + t.firstChild.textContent.trim() + '</summary><div class="mnav-field">';
+      el.querySelectorAll('.drop a').forEach(function (a) {
+        var b = a.querySelector('b'), s = a.querySelector('span');
+        html += '<a class="mnav-sub' + (a.classList.contains('on') ? ' on' : '') + '" href="' + a.getAttribute('href') + '"><b>' + (b ? b.textContent : a.textContent) + '</b>' + (s ? '<span>' + s.textContent + '</span>' : '') + '</a>';
+      });
+      html += '</div></details>';
+    }
   });
   // 상담 버튼: 헤더의 무료 상담 링크를 그대로 사용
   var cta = wrap.querySelector('.headercta a.btn:not(.btn-line), .hdr-cta a.btn:not(.btn-line)');

@@ -52,3 +52,20 @@ html.mnav-lock,html.mnav-lock body{overflow:hidden}
 /* 상단 메뉴가 좁은 PC 화면(961~1100px)에서 두 줄로 꺾이지 않도록 */
 nav.gnb a{white-space:nowrap}
 @media(max-width:1100px){nav.gnb{gap:16px!important}header>.wrap{gap:20px!important}.headercta .btn-line,.hdr-cta .btn-line{display:none!important}}
+/* 상단 메뉴 묶음(데이터 ▾): build.mjs 의 GNB_ITEMS 에서 { label, items } 로 만든 드롭다운 */
+nav.gnb{align-self:stretch}
+nav.gnb .has-drop{position:relative;height:100%;display:flex;align-items:center}
+nav.gnb .has-drop .caret{font-size:11px;color:#9aa1b1;margin-left:2px}
+nav.gnb .has-drop:hover>.dtrigger{color:var(--accent,#f26b1d)}
+nav.gnb .dtrigger.on{color:var(--accent,#f26b1d)}
+nav.gnb .drop{display:none;position:absolute;top:100%;left:-18px;min-width:250px;background:#fff;border:1px solid #e4e7ee;border-radius:0 0 14px 14px;box-shadow:0 16px 28px rgba(20,33,61,.12);padding:8px;z-index:40}
+nav.gnb .has-drop:hover .drop,nav.gnb .has-drop:focus-within .drop{display:block}
+nav.gnb .drop a{display:block;padding:10px 12px;border-radius:10px;color:#1b1f29}
+nav.gnb .drop a:hover{background:#f3f5f9}
+nav.gnb .drop a b{display:block;font-size:15px;font-weight:700}
+nav.gnb .drop a span{display:block;font-size:13px;font-weight:500;color:#5f6675;margin-top:1px}
+nav.gnb .drop a.on b{color:var(--accent,#f26b1d)}
+.mnav-field a.mnav-sub{padding:9px 0 9px 4px}
+.mnav-sub b{display:block;font-size:15px;font-weight:700;color:#1b1f29}
+.mnav-sub span{display:block;font-size:13px;color:#8a91a1;margin-top:1px}
+.mnav-sub.on b{color:#f26b1d}

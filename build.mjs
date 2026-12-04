@@ -44,6 +44,20 @@ const NOTICES = (fs.existsSync('content/notices') ? fs.readdirSync('content/noti
   })
   .filter(n => n.title && (!n.draft || process.env.INCLUDE_DRAFTS))
   .sort((a, b) => (b.pinned - a.pinned) || b.date.localeCompare(a.date) || b.file.localeCompare(a.file));
+// 학습자 후기: content/reviews/*.md (관리자 화면 Pages CMS의 "학습자 후기"). 게시 동의(consent)를 켠 후기만 사이트에 나와요.
+const REVIEWS = (fs.existsSync('content/reviews') ? fs.readdirSync('content/reviews') : [])
+  .filter(f => f.endsWith('.md'))
+  .map(f => {
+    const raw = fs.readFileSync(`content/reviews/${f}`, 'utf8');
+    const m = raw.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/);
+    const meta = (m && YAML.parse(m[1])) || {};
+    const slug = String(meta.slug || f.replace(/\.md$/, '')).trim().toLowerCase().replace(/[^a-z0-9가-힣-]+/g, '-').replace(/^-+|-+$/g, '');
+    const d = meta.date ? new Date(meta.date) : fs.statSync(`content/reviews/${f}`).mtime;
+    const date = isNaN(d) ? new Date().toISOString().slice(0, 10) : d.toISOString().slice(0, 10);
+    return { ...meta, slug, file: f, date, body: m ? m[2] : raw };
+  })
+  .filter(r => r.title && r.consent === true && (!r.draft || process.env.INCLUDE_DRAFTS))
+  .sort((a, b) => b.date.localeCompare(a.date) || b.file.localeCompare(a.file));
 const stats = fs.existsSync('data/stats.json') ? JSON.parse(fs.readFileSync('data/stats.json', 'utf8')) : { certs: [] };
 const SITE = cfg.site.url.replace(/\/$/, '');
 const NAME = cfg.site.name;
@@ -113,8 +127,20 @@ const footerCols = R => cfg.fields.map(f =>
 const megaPromo = R => `<div class="mpromo"><b>분야별로 비교해 보세요</b><p>분야별 허브에서 자격증과 시험 정보를 확인할 수 있어요.</p><a class="btn btn-navy" href="${R}certs/">자격증 전체 보기</a><div class="memo" style="margin:14px 0 0"><b>드롭다운</b> · 중분류 이름은 자격증 허브(/certs/)의 해당 탭으로, 소분류는 종목 상세로 연결됩니다. data/certs.json 에서 자동 생성됩니다.</div></div>`;
 // 상단 메뉴: 모든 페이지가 이 함수 하나를 씁니다. 메뉴를 더하거나 순서를 바꿀 때는 GNB_ITEMS 만 고치면 돼요.
 // (홈은 src/index.html 의 {{GNB}}, 모바일 메뉴는 assets/menu.js 가 이 메뉴를 그대로 읽어 만듭니다.)
-const GNB_ITEMS = [['eligibility', '응시자격'], ['appointment', '선임 기준'], ['schedule', '시험일정'], ['jobs', '취업·연봉'], ['columns', '자격 칼럼'], ['managers', '담당 멘토'], ['notices', '공지사항']];
-const GNB = (R, on = '', cur) => `<nav class="gnb"><div class="has-mega"><a class="mtrigger${on === 'certs' ? ' on' : ''}" href="${R}certs/">자격증 <span class="caret">▾</span></a><div class="mega"><div class="wrap">${megaCols(R, cur)}${megaPromo(R)}</div></div></div>${GNB_ITEMS.map(([k, t]) => `<a ${on === k ? 'class="on" aria-current="page" ' : ''}href="${R}${k}/">${t}</a>`).join('')}</nav>`;
+// 항목: [주소, 이름] 은 일반 탭, { label, items } 는 마우스를 올리면 펼쳐지는 묶음(중분류)이에요.
+const GNB_ITEMS = [
+  ['eligibility', '응시자격'],
+  { label: '데이터', items: [['appointment', '선임 기준', '내 자격증으로 선임될 수 있는 곳'], ['schedule', '시험일정', '회차별 접수·시험·발표 일정'], ['jobs', '취업·연봉', '분야별 취업처와 연봉 분포']] },
+  ['columns', '자격 칼럼'],
+  ['reviews', '학습자 후기'],
+  ['managers', '담당 멘토'],
+  ['notices', '공지사항'],
+];
+const GNB = (R, on = '', cur) => `<nav class="gnb"><div class="has-mega"><a class="mtrigger${on === 'certs' ? ' on' : ''}" href="${R}certs/">자격증 <span class="caret">▾</span></a><div class="mega"><div class="wrap">${megaCols(R, cur)}${megaPromo(R)}</div></div></div>${GNB_ITEMS.map(it => {
+  if (Array.isArray(it)) return `<a ${on === it[0] ? 'class="on" aria-current="page" ' : ''}href="${R}${it[0]}/">${it[1]}</a>`;
+  const act = it.items.some(([k]) => k === on);
+  return `<div class="has-drop"><a class="dtrigger${act ? ' on' : ''}" href="${R}${it.items[0][0]}/" aria-haspopup="true">${it.label} <span class="caret">▾</span></a><div class="drop">${it.items.map(([k, t, d]) => `<a ${on === k ? 'class="on" aria-current="page" ' : ''}href="${R}${k}/"><b>${t}</b><span>${d}</span></a>`).join('')}</div></div>`;
+}).join('')}</nav>`;
 
 // 사업자 정보 · 공통 푸터
 const BIZ = cfg.site.business || {};
@@ -132,7 +158,7 @@ const siteFooter = R => `<footer class="site-footer"><div class="wrap">
   <div class="fgrid">
 ${footerCols(R)}
     <div><h5>서비스</h5><a href="${R}consult/?from=footer">무료 상담 신청</a><a href="${R}certs/">자격증 전체</a><a href="${R}eligibility/">응시자격</a><a href="${R}appointment/">선임 기준</a><a href="${R}schedule/">시험일정</a><a href="${R}jobs/">취업·연봉</a></div>
-    <div><h5>운영</h5><a href="${R}notices/">공지사항</a><a href="${R}managers/">담당 멘토</a>${CHANNELS.map(c => `<a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.name)}</a>`).join('')}<a href="${R}data-policy/">데이터 정책</a><a href="${R}privacy/"><b>개인정보처리방침</b></a></div>
+    <div><h5>운영</h5><a href="${R}notices/">공지사항</a><a href="${R}reviews/">학습자 후기</a><a href="${R}managers/">담당 멘토</a>${CHANNELS.map(c => `<a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.name)}</a>`).join('')}<a href="${R}data-policy/">데이터 정책</a><a href="${R}privacy/"><b>개인정보처리방침</b></a></div>
   </div>
   <div class="biz">${bizLine()}<br>
   본 사이트는 공공기관이 아닌 민간 서비스이며, 자격·법령 정보는 반드시 공식 기관에서 최신 기준을 확인하세요.</div>
@@ -1145,6 +1171,23 @@ addEventListener('scroll',on,{passive:true});on();})();
         { name: 'draft', label: '임시저장(사이트에 안 보이게)', type: 'boolean', default: false },
         { name: 'body', label: '본문', type: 'rich-text', required: true },
       ],
+    }, {
+      name: 'reviews', label: '학습자 후기', type: 'collection', path: 'content/reviews',
+      filename: '{year}-{month}-{day}-{hour}{minute}{second}.md',
+      view: { fields: ['title', 'name', 'cert', 'consent', 'draft'], primary: 'title', sort: ['date'], default: { sort: 'date', order: 'desc' } },
+      fields: [
+        { name: 'consent', label: '게시 동의 받음', type: 'boolean', default: false, description: '실제 학습자에게 후기 게시 동의를 받았을 때만 켜 주세요. 꺼져 있으면 사이트에 나오지 않아요. 지어낸 후기나 대가를 주고 받은 후기를 그 사실을 알리지 않고 올리면 표시광고법 위반이 될 수 있어요.' },
+        { name: 'title', label: '한 줄 후기(제목)', type: 'string', required: true, description: '예: 고졸 생산직 5년 차, 1년 만에 산업안전기사 응시자격을 갖췄어요' },
+        { name: 'name', label: '표시 이름', type: 'string', required: true, default: '김○○ 님', description: '실명 대신 성과 ○ 표시로 적어 주세요. 예: 김○○ 님' },
+        { name: 'cert', label: '목표 자격', type: 'select', options: { values: cfg.certs.map(c => ({ value: c.slug, label: c.name })) } },
+        { name: 'start', label: '시작 상황', type: 'string', description: '예: 고졸 · 제조업 생산직 5년' },
+        { name: 'period', label: '준비 기간', type: 'string', description: '예: 1년 2개월' },
+        { name: 'result', label: '결과', type: 'string', description: '예: 응시자격 취득, 필기 합격, 최종 합격' },
+        { name: 'date', label: '게시일', type: 'date', required: true },
+        { name: 'slug', label: '주소(영문, 선택)', type: 'string', pattern: { regex: '^[a-z0-9-]*$', message: '영문 소문자, 숫자, 하이픈(-)만 쓸 수 있어요' }, description: '비워 두면 파일 이름(날짜-시간)이 주소가 돼요.' },
+        { name: 'draft', label: '임시저장(사이트에 안 보이게)', type: 'boolean', default: false },
+        { name: 'body', label: '후기 본문', type: 'rich-text', required: true },
+      ],
     }],
   };
   fs.writeFileSync('.pages.yml', '# 자격 인사이트 관리자 화면(Pages CMS) 설정 — build.mjs 가 자동 생성합니다. 직접 고치지 마세요.\n' + YAML.stringify(pagesYml));
@@ -1243,6 +1286,89 @@ ${header(R)}
 ${siteFooter(R)}
 </body></html>`);
   });
+}
+
+// 3-0f3) 학습자 후기 (목록 + 글) ------------------------------------------
+// 실제 학습자에게 게시 동의를 받은 후기만 올립니다. 관리자 화면(Pages CMS)의 "학습자 후기"에서 "게시 동의 받음"을 켜야 사이트에 나와요.
+{
+  const headCommon = R => `${FONT}\n<link rel="stylesheet" href="${R}assets/hub.css">\n${FOOTER_CSS(R)}\n<link rel="stylesheet" href="${R}assets/elig.css">\n<link rel="stylesheet" href="${R}assets/columns.css">\n<link rel="stylesheet" href="${R}assets/notices.css">\n<link rel="stylesheet" href="${R}assets/reviews.css">`;
+  const header = R => `<header><div class="wrap"><a class="logo" href="${R}">${LOGO(R)}</a>${GNB(R, 'reviews')}<div class="headercta"><a class="btn" href="${R}consult/?from=header">무료 상담</a></div></div></header>`;
+  const plainOf = md => String(md || '').replace(/<[^>]+>|!\[[^\]]*\]\([^)]*\)|[#>*_`|]/g, '').replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/\s+/g, ' ').trim();
+  const certOf = x => certBySlug(x.cert);
+  const fieldOf = x => certOf(x) && field(certOf(x).field);
+  const meta = x => [x.start, x.period && `준비 ${x.period}`].filter(Boolean).map(esc).join(' · ');
+
+  if (fs.existsSync('reviews')) for (const d of fs.readdirSync('reviews', { withFileTypes: true }))
+    if (d.isDirectory() && !REVIEWS.some(x => x.slug === d.name)) fs.rmSync(`reviews/${d.name}`, { recursive: true, force: true });
+
+  // 목록
+  {
+    const R = '../';
+    const title = `학습자 후기 · 학점은행제로 응시자격 갖춘 이야기 | ${NAME}`;
+    const desc = '학력·경력이 부족했던 학습자들이 학점은행제로 응시자격을 갖추고 기사·산업기사에 도전한 실제 후기를 모았어요.';
+    const used = cfg.fields.filter(fl => REVIEWS.some(x => fieldOf(x) === fl));
+    const card = x => { const c = certOf(x), fl = fieldOf(x); return `<a class="rv-card" href="${R}reviews/${x.slug}/" data-f="${fl ? fl.id : ''}">
+  <div class="rv-top">${c ? `<span class="chip" style="${fl ? `background:${fl.soft};color:${fl.color}` : ''}">${esc(c.name)}</span>` : ''}${x.result ? `<span class="rv-result">${esc(x.result)}</span>` : ''}</div>
+  <h2>“${esc(x.title)}”</h2>
+  <p>${esc(plainOf(x.body).slice(0, 120))}${plainOf(x.body).length > 120 ? '…' : ''}</p>
+  <div class="rv-who"><i>${esc(String(x.name || '학습자').slice(0, 1))}</i><div><b>${esc(x.name || '학습자')}</b>${meta(x) ? `<span>${meta(x)}</span>` : ''}</div></div></a>`; };
+    write('reviews/index.html', `<!DOCTYPE html>
+<html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${title}</title><meta name="description" content="${esc(desc)}">
+${headTags({ title, desc, path: '/reviews/', index: REVIEWS.length > 0 })}
+${crumbLd([['홈', '/'], ['학습자 후기', '/reviews/']])}
+${headCommon(R)}
+</head><body>
+${header(R)}
+<section class="hero nt-hero"><div class="wrap">
+  <div class="memo"><b>학습자 후기</b> · 관리자 화면(Pages CMS)의 "학습자 후기"에서 작성합니다. 실제 학습자에게 게시 동의를 받은 후기만 "게시 동의 받음"을 켜고 올려 주세요. 동의가 꺼져 있거나 임시저장인 후기는 사이트에 나오지 않아요.</div>
+  <div class="crumb"><a href="${R}">홈</a> › 학습자 후기</div>
+  <h1>학습자 후기</h1>
+  <p>학력·경력이 부족했던 분들이 학점은행제로 응시자격을 갖추고 자격증에 도전한 이야기예요.</p>
+</div></section>
+<main class="wrap nt-main">
+${REVIEWS.length ? `${used.length > 1 ? `<div class="nt-tools"><div class="nt-tabs" role="tablist" aria-label="분야별 보기"><button type="button" class="on" data-f="">전체 <small>${REVIEWS.length}</small></button>${used.map(fl => `<button type="button" data-f="${fl.id}">${fl.name} <small>${REVIEWS.filter(x => fieldOf(x) === fl).length}</small></button>`).join('')}</div></div>` : ''}
+<div class="rv-grid">${REVIEWS.map(card).join('')}</div>
+<script>(()=>{const b=[...document.querySelectorAll('.nt-tabs button')],c=[...document.querySelectorAll('.rv-card')];b.forEach(x=>x.addEventListener('click',()=>{b.forEach(y=>y.classList.toggle('on',y===x));c.forEach(k=>k.hidden=!!x.dataset.f&&k.dataset.f!==x.dataset.f)}))})();</script>`
+  : `<div class="col-empty"><b>학습자 후기를 모으고 있어요</b><p>학점은행제로 응시자격을 갖춘 학습자들의 이야기를 곧 이곳에 소개할게요.</p><div class="col-empty-links">${(cfg.site.channels || []).filter(c => /cafe/.test(c.url)).map(c => `<a href="${esc(c.url)}" target="_blank" rel="noopener">네이버 카페 보기</a>`).join('')}<a href="${R}eligibility/">응시자격 자가진단</a></div></div>`}
+<div class="cta" style="margin:36px 0 56px"><div><h2>다음 후기의 주인공이 되어 보세요</h2><p>지금 학력·경력에서 응시자격까지 필요한 과목과 학점을 무료로 설계해 드려요.</p></div><a class="btn" href="${R}consult/?from=reviews">무료 상담 신청 →</a></div>
+</main>
+${siteFooter(R)}
+</body></html>`);
+  }
+
+  // 글
+  for (const x of REVIEWS) {
+    const R = '../../';
+    const path = `/reviews/${x.slug}/`;
+    const title = `${x.title} - ${x.name || '학습자'} 후기 | ${NAME}`;
+    const desc = plainOf(x.body).slice(0, 120);
+    const c = certOf(x), fl = fieldOf(x);
+    const others = REVIEWS.filter(y => y !== x).slice(0, 3);
+    write(`reviews/${x.slug}/index.html`, `<!DOCTYPE html>
+<html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)}</title><meta name="description" content="${esc(desc)}">
+${headTags({ title, desc, path, type: 'article' })}
+${crumbLd([['홈', '/'], ['학습자 후기', '/reviews/'], [x.title, path]])}
+${headCommon(R)}
+</head><body>
+${header(R)}
+<section class="hero nt-hero nt-hero-art"><div class="wrap">
+  <div class="crumb"><a href="${R}">홈</a> › <a href="${R}reviews/">학습자 후기</a></div>
+  <div class="nt-art-meta">${c ? `<a class="chip" href="${R}certs/${c.slug}/" style="background:rgba(255,255,255,.14);color:#fff">${esc(c.name)}</a>` : ''}${x.result ? `<span class="nt-pin">${esc(x.result)}</span>` : ''}</div>
+  <h1>“${esc(x.title)}”</h1>
+  <p class="nt-art-date">${esc(x.name || '학습자')}${meta(x) ? ` · ${meta(x)}` : ''} · ${x.date.replace(/-/g, '.')}</p>
+</div></section>
+<main class="wrap nt-main">
+  <article class="art nt-art">${marked.parse(x.body)}</article>
+  <p class="rv-note">학습자 본인의 경험이며, 응시자격과 준비 기간은 학력·경력에 따라 달라요.</p>
+  <div class="nt-back"><a class="btn btn-line" href="${R}reviews/">후기 목록으로</a></div>
+  <div class="cta" style="margin:30px 0 30px"><div><h2>${c ? `${esc(c.name)}, 나도 응시할 수 있을까?` : '나도 응시자격을 갖출 수 있을까?'}</h2><p>지금 학력·경력에서 필요한 과목과 학점을 무료로 설계해 드려요.</p></div><a class="btn" href="${R}consult/?${c ? `cert=${encodeURIComponent(c.name)}&` : ''}from=review">무료 상담 신청 →</a></div>
+  ${others.length ? `<section style="margin:0 0 56px"><h2 style="font-size:21px;margin:0 0 14px">다른 후기</h2><div class="rv-grid">${others.map(y => `<a class="rv-card" href="${R}reviews/${y.slug}/"><h2>“${esc(y.title)}”</h2><div class="rv-who"><i>${esc(String(y.name || '학습자').slice(0, 1))}</i><div><b>${esc(y.name || '학습자')}</b>${meta(y) ? `<span>${meta(y)}</span>` : ''}</div></div></a>`).join('')}</div></section>` : '<div style="height:40px"></div>'}
+</main>
+${siteFooter(R)}
+</body></html>`);
+  }
 }
 
 // 3-0g) 데이터 정책 (출처·기준일·계산 방법·정정 절차) ---------------------
@@ -1485,7 +1611,7 @@ redirect('certs-main.html', 'certs/');
 redirect('cert-detail-mockup.html', 'certs/industrial-safety-engineer/');
 
 // 5) sitemap.xml · robots.txt (검색 노출 대상만) ---------------------------
-const urls = ['/', '/certs/', ...(cfg.site.eligibilityReady ? ['/eligibility/'] : []), ...(cfg.site.appointReady ? ['/appointment/'] : []), '/schedule/', ...(cfg.site.jobsReady ? ['/jobs/'] : []), '/columns/', ...COLUMNS.map(x => `/columns/${x.slug}/`), '/notices/', ...NOTICES.map(x => `/notices/${x.slug}/`), '/managers/', '/data-policy/', '/privacy/',...cfg.certs.filter(isReady).map(c => `/certs/${c.slug}/`)];
+const urls = ['/', '/certs/', ...(cfg.site.eligibilityReady ? ['/eligibility/'] : []), ...(cfg.site.appointReady ? ['/appointment/'] : []), '/schedule/', ...(cfg.site.jobsReady ? ['/jobs/'] : []), '/columns/', ...COLUMNS.map(x => `/columns/${x.slug}/`), '/notices/', ...NOTICES.map(x => `/notices/${x.slug}/`), ...(REVIEWS.length ? ['/reviews/', ...REVIEWS.map(x => `/reviews/${x.slug}/`)] : []), '/managers/', '/data-policy/', '/privacy/',...cfg.certs.filter(isReady).map(c => `/certs/${c.slug}/`)];
 fs.writeFileSync('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map(u => `  <url><loc>${SITE}${encodeURI(u)}</loc><lastmod>${asOf}</lastmod></url>`).join('\n')}

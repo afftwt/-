@@ -185,3 +185,109 @@ content:
         label: 본문
         type: rich-text
         required: true
+  - name: reviews
+    label: 학습자 후기
+    type: collection
+    path: content/reviews
+    filename: "{year}-{month}-{day}-{hour}{minute}{second}.md"
+    view:
+      fields:
+        - title
+        - name
+        - cert
+        - consent
+        - draft
+      primary: title
+      sort:
+        - date
+      default:
+        sort: date
+        order: desc
+    fields:
+      - name: consent
+        label: 게시 동의 받음
+        type: boolean
+        default: false
+        description: 실제 학습자에게 후기 게시 동의를 받았을 때만 켜 주세요. 꺼져 있으면 사이트에 나오지 않아요. 지어낸 후기나 대가를
+          주고 받은 후기를 그 사실을 알리지 않고 올리면 표시광고법 위반이 될 수 있어요.
+      - name: title
+        label: 한 줄 후기(제목)
+        type: string
+        required: true
+        description: "예: 고졸 생산직 5년 차, 1년 만에 산업안전기사 응시자격을 갖췄어요"
+      - name: name
+        label: 표시 이름
+        type: string
+        required: true
+        default: 김○○ 님
+        description: "실명 대신 성과 ○ 표시로 적어 주세요. 예: 김○○ 님"
+      - name: cert
+        label: 목표 자격
+        type: select
+        options:
+          values:
+            - value: industrial-safety-engineer
+              label: 산업안전기사
+            - value: industrial-safety-industrial-engineer
+              label: 산업안전산업기사
+            - value: construction-safety-engineer
+              label: 건설안전기사
+            - value: construction-safety-industrial-engineer
+              label: 건설안전산업기사
+            - value: electrical-engineer
+              label: 전기기사
+            - value: electrical-industrial-engineer
+              label: 전기산업기사
+            - value: electrical-construction-engineer
+              label: 전기공사기사
+            - value: electrical-construction-industrial-engineer
+              label: 전기공사산업기사
+            - value: fire-protection-engineer-electrical
+              label: 소방설비기사(전기)
+            - value: fire-protection-engineer-mechanical
+              label: 소방설비기사(기계)
+            - value: fire-protection-industrial-engineer-electrical
+              label: 소방설비산업기사(전기)
+            - value: fire-protection-industrial-engineer-mechanical
+              label: 소방설비산업기사(기계)
+            - value: fire-facility-manager
+              label: 소방시설관리사
+            - value: information-processing-engineer
+              label: 정보처리기사
+            - value: hazardous-materials-industrial-engineer
+              label: 위험물산업기사
+            - value: tree-doctor
+              label: 나무의사
+            - value: plant-protection-engineer
+              label: 식물보호기사
+      - name: start
+        label: 시작 상황
+        type: string
+        description: "예: 고졸 · 제조업 생산직 5년"
+      - name: period
+        label: 준비 기간
+        type: string
+        description: "예: 1년 2개월"
+      - name: result
+        label: 결과
+        type: string
+        description: "예: 응시자격 취득, 필기 합격, 최종 합격"
+      - name: date
+        label: 게시일
+        type: date
+        required: true
+      - name: slug
+        label: 주소(영문, 선택)
+        type: string
+        pattern:
+          regex: ^[a-z0-9-]*$
+          message: 영문 소문자, 숫자, 하이픈(-)만 쓸 수 있어요
+        description: 비워 두면 파일 이름(날짜-시간)이 주소가 돼요.
+      - name: draft
+        label: 임시저장(사이트에 안 보이게)
+        type: boolean
+        default: false
+      - name: body
+        label: 후기 본문
+        type: rich-text
+        required: true
