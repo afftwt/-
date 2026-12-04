@@ -1,4 +1,4 @@
-// 카페 대문 배너(cafe/hero.html)를 움직이는 WebP로 만듭니다 → assets/cafe/hero.webp
+// 카페 대문 배너(cafe/hero.html)를 움직이는 WebP로 만듭니다 → assets/cafe/hero-qa.webp
 // 준비: 로컬 미리보기 서버(http://localhost:4180)가 실행 중이어야 하고, sharp 가 필요합니다.
 // 사용법: node tools/make-cafe-hero.mjs
 import fs from 'node:fs';
@@ -28,8 +28,8 @@ files.sort();
 const frames = await Promise.all(files.map(f => sharp(f).resize(Math.round(W * SCALE), Math.round(H * SCALE)).png().toBuffer()));
 await sharp(frames, { join: { animated: true } })
   .webp({ quality: 82, effort: 6, loop: 0, delay: Array(N).fill(1000 / FPS) })
-  .toFile('assets/cafe/hero.webp');
+  .toFile('assets/cafe/hero-qa.webp');
 // 움직임이 안 보이는 환경용 정지 이미지(모든 말풍선이 보이는 4초 지점)
 await sharp(frames[4 * FPS]).png({ compressionLevel: 9 }).toFile('assets/cafe/hero.png');
 fs.rmSync(dir, { recursive: true, force: true });
-console.log('frames', N, 'size', fs.statSync('assets/cafe/hero.webp').size);
+console.log('frames', N, 'size', fs.statSync('assets/cafe/hero-qa.webp').size);
