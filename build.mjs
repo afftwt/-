@@ -132,9 +132,9 @@ const GNB_ITEMS = [
   ['eligibility', '응시자격'],
   { label: '데이터', items: [['appointment', '선임 기준', '내 자격증으로 선임될 수 있는 곳'], ['schedule', '시험일정', '회차별 접수·시험·발표 일정'], ['jobs', '취업·연봉', '분야별 취업처와 연봉 분포']] },
   ['columns', '자격 칼럼'],
-  ['reviews', '학습자 후기'],
-  ['managers', '담당 멘토'],
   ['notices', '공지사항'],
+  ['managers', '담당 멘토'],
+  ['reviews', '학습자 후기'],
 ];
 const GNB = (R, on = '', cur) => `<nav class="gnb"><div class="has-mega"><a class="mtrigger${on === 'certs' ? ' on' : ''}" href="${R}certs/">자격증<span class="caret">▾</span></a><div class="mega"><div class="wrap">${megaCols(R, cur)}${megaPromo(R)}</div></div></div>${GNB_ITEMS.map(it => {
   if (Array.isArray(it)) return `<a ${on === it[0] ? 'class="on" aria-current="page" ' : ''}href="${R}${it[0]}/">${it[1]}</a>`;
