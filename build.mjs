@@ -1202,7 +1202,7 @@ const now=Date.now();rows.forEach(r=>{if(now-new Date(r.dataset.d+'T00:00:00+09:
 function apply(){const s=(q.value||'').trim().toLowerCase();const filtering=c||s;let n=0;rows.forEach(r=>{const ok=(!c||r.dataset.c===c)&&(!s||r.dataset.t.includes(s));r.hidden=!ok||(!filtering&&!all&&r.hasAttribute('data-more'));if(ok)n++});none.hidden=n>0;if(more)more.hidden=all||filtering;}
 btns.forEach(b=>b.addEventListener('click',()=>{c=b.dataset.c;btns.forEach(x=>x.classList.toggle('on',x===b));apply();}));q.addEventListener('input',apply);more&&more.addEventListener('click',()=>{all=true;apply();});})();
 </script>` : `<div class="col-empty"><b>아직 올라온 공지가 없어요</b><p>행정절차, 개강반 안내 같은 새 소식이 생기면 여기에 알려 드릴게요.</p></div>`}
-<div class="cta" style="margin:36px 0 56px"><div><h2>공지 내용, 내 상황에도 해당될까요?</h2><p>학력·경력을 알려 주시면 일정과 절차를 무료로 함께 확인해 드려요.</p></div><a class="btn" href="${R}consult/?from=notices">무료 상담 신청 →</a></div>
+<div class="cta" style="margin:36px 0 56px"><div><h2>지금 수강이 필요한 상황이라면?</h2><p>개강 일정에 맞춰, 내 학력·경력에 필요한 과목과 학점을 무료로 설계해 드려요.</p></div><a class="btn" href="${R}consult/?from=notices">무료 상담 신청 →</a></div>
 </main>
 ${siteFooter(R)}
 </body></html>`);
@@ -1238,7 +1238,7 @@ ${header(R)}
   <article class="art nt-art">${html}</article>
   <nav class="nt-pn" aria-label="이전·다음 공지">${nav('다음 글', newer)}${nav('이전 글', older)}</nav>
   <div class="nt-back"><a class="btn btn-line" href="${R}notices/">목록으로</a></div>
-  <div class="cta" style="margin:30px 0 56px"><div><h2>궁금한 점이 남았다면</h2><p>공지 내용이 내 상황에 어떻게 적용되는지 무료 상담으로 확인해 드려요.</p></div><a class="btn" href="${R}consult/?from=notice">무료 상담 신청 →</a></div>
+  <div class="cta" style="margin:30px 0 56px"><div><h2>지금 수강이 필요한 상황이라면?</h2><p>개강 일정에 맞춰, 내 학력·경력에 필요한 과목과 학점을 무료로 설계해 드려요.</p></div><a class="btn" href="${R}consult/?from=notice">무료 상담 신청 →</a></div>
 </main>
 ${siteFooter(R)}
 </body></html>`);
