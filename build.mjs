@@ -116,7 +116,7 @@ ${footerCols(R)}
   </div>
   <div class="biz">${bizLine()}<br>
   본 사이트는 공공기관이 아닌 민간 서비스이며, 자격·법령 정보는 반드시 공식 기관에서 최신 기준을 확인하세요.</div>
-</div></footer>${R === './' ? '' : `<div class="site-mbar"><a class="btn btn-kakao" href="${esc(cfg.site.kakaoChat || '#')}" target="_blank" rel="noopener">카카오톡 상담</a><a class="btn" href="${R}consult/?from=mbar">무료 상담</a></div>`}${SCROLL_FIX}`;
+</div></footer><script src="${R}assets/menu.js" defer></script>${R === './' ? '' : `<div class="site-mbar"><a class="btn btn-kakao" href="${esc(cfg.site.kakaoChat || '#')}" target="_blank" rel="noopener">카카오톡 상담</a><a class="btn" href="${R}consult/?from=mbar">무료 상담</a></div>`}${SCROLL_FIX}`;
 
 // 공식 로고 (assets/brand/, tools/make-brand.mjs 로 생성)
 const LOGO = R => `<img src="${R}assets/brand/logo.webp" alt="${NAME}" width="673" height="189">`;
