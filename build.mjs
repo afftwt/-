@@ -136,10 +136,10 @@ const GNB_ITEMS = [
   ['managers', '담당 멘토'],
   ['notices', '공지사항'],
 ];
-const GNB = (R, on = '', cur) => `<nav class="gnb"><div class="has-mega"><a class="mtrigger${on === 'certs' ? ' on' : ''}" href="${R}certs/">자격증 <span class="caret">▾</span></a><div class="mega"><div class="wrap">${megaCols(R, cur)}${megaPromo(R)}</div></div></div>${GNB_ITEMS.map(it => {
+const GNB = (R, on = '', cur) => `<nav class="gnb"><div class="has-mega"><a class="mtrigger${on === 'certs' ? ' on' : ''}" href="${R}certs/">자격증<span class="caret">▾</span></a><div class="mega"><div class="wrap">${megaCols(R, cur)}${megaPromo(R)}</div></div></div>${GNB_ITEMS.map(it => {
   if (Array.isArray(it)) return `<a ${on === it[0] ? 'class="on" aria-current="page" ' : ''}href="${R}${it[0]}/">${it[1]}</a>`;
   const act = it.items.some(([k]) => k === on);
-  return `<div class="has-drop"><a class="dtrigger${act ? ' on' : ''}" href="${R}${it.items[0][0]}/" aria-haspopup="true">${it.label} <span class="caret">▾</span></a><div class="drop">${it.items.map(([k, t, d]) => `<a ${on === k ? 'class="on" aria-current="page" ' : ''}href="${R}${k}/"><b>${t}</b><span>${d}</span></a>`).join('')}</div></div>`;
+  return `<div class="has-drop"><a class="dtrigger${act ? ' on' : ''}" href="${R}${it.items[0][0]}/" aria-haspopup="true">${it.label}<span class="caret">▾</span></a><div class="drop">${it.items.map(([k, t, d]) => `<a ${on === k ? 'class="on" aria-current="page" ' : ''}href="${R}${k}/"><b>${t}</b><span>${d}</span></a>`).join('')}</div></div>`;
 }).join('')}</nav>`;
 
 // 사업자 정보 · 공통 푸터

@@ -51,7 +51,7 @@ html.mnav-lock,html.mnav-lock body{overflow:hidden}
 @media(prefers-reduced-motion:reduce){.mnav-panel,.mnav-dim{transition:none}}
 /* 상단 메뉴가 좁은 PC 화면(961~1100px)에서 두 줄로 꺾이지 않도록 */
 nav.gnb a{white-space:nowrap}
-@media(max-width:1100px){nav.gnb{gap:16px!important}header>.wrap{gap:20px!important}.headercta .btn-line,.hdr-cta .btn-line{display:none!important}}
+@media(max-width:1100px){nav.gnb{gap:20px!important}header>.wrap{gap:20px!important}.headercta .btn-line,.hdr-cta .btn-line{display:none!important}}
 /* 상단 메뉴 묶음(데이터 ▾): build.mjs 의 GNB_ITEMS 에서 { label, items } 로 만든 드롭다운 */
 nav.gnb{align-self:stretch}
 nav.gnb .has-drop{position:relative;height:100%;display:flex;align-items:center}
@@ -69,3 +69,7 @@ nav.gnb .drop a.on b{color:var(--accent,#f26b1d)}
 .mnav-sub b{display:block;font-size:15px;font-weight:700;color:#1b1f29}
 .mnav-sub span{display:block;font-size:13px;color:#8a91a1;margin-top:1px}
 .mnav-sub.on b{color:#f26b1d}
+/* 상단 메뉴 간격: 모든 탭 사이를 같게, ▾ 는 글자에 붙여서 */
+nav.gnb{gap:28px!important}
+@media(max-width:1100px){nav.gnb{gap:20px!important}}
+nav.gnb .caret{margin-left:3px!important;font-size:10px!important;color:#9aa1b1;position:relative;top:-1px}
