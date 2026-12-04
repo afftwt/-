@@ -49,3 +49,6 @@ html.mnav-lock,html.mnav-lock body{overflow:hidden}
 .mnav-cta{display:block;margin:20px 20px 0;padding:14px;border-radius:12px;background:#f26b1d;color:#fff!important;text-align:center;font-weight:800;font-size:16px}
 @media(max-width:400px){header>.wrap{gap:12px!important}.headercta,.hdr-cta{padding:0!important;font-size:inherit!important}.headercta .btn,.hdr-cta .btn{padding:9px 13px!important;font-size:14px!important}}
 @media(prefers-reduced-motion:reduce){.mnav-panel,.mnav-dim{transition:none}}
+/* 상단 메뉴가 좁은 PC 화면(961~1100px)에서 두 줄로 꺾이지 않도록 */
+nav.gnb a{white-space:nowrap}
+@media(max-width:1100px){nav.gnb{gap:16px!important}header>.wrap{gap:20px!important}.headercta .btn-line,.hdr-cta .btn-line{display:none!important}}

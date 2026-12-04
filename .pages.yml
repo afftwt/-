@@ -121,3 +121,67 @@ content:
         label: 본문
         type: rich-text
         required: true
+  - name: notices
+    label: 공지사항
+    type: collection
+    path: content/notices
+    filename: "{year}-{month}-{day}-{hour}{minute}{second}.md"
+    view:
+      fields:
+        - title
+        - category
+        - date
+        - pinned
+        - draft
+      primary: title
+      sort:
+        - date
+      default:
+        sort: date
+        order: desc
+    fields:
+      - name: title
+        label: 제목
+        type: string
+        required: true
+        description: "예: 2027년 1학기 학점은행제 개강반 모집 안내"
+      - name: category
+        label: 분류
+        type: select
+        required: true
+        default: 공지
+        options:
+          values:
+            - 공지
+            - 행정절차
+            - 개강반 안내
+            - 이벤트
+      - name: date
+        label: 게시일
+        type: date
+        required: true
+      - name: pinned
+        label: 상단 고정
+        type: boolean
+        default: false
+        description: 켜면 목록 맨 위에 고정돼요. 중요한 공지 1~3개만 고정하는 것을 권장해요.
+      - name: description
+        label: 한 줄 요약
+        type: string
+        description: 목록과 검색 결과에 나오는 짧은 설명이에요. 비워 두면 본문 앞부분이 쓰여요.
+      - name: slug
+        label: 주소(영문, 선택)
+        type: string
+        pattern:
+          regex: ^[a-z0-9-]*$
+          message: 영문 소문자, 숫자, 하이픈(-)만 쓸 수 있어요
+        description: "비워 두면 파일 이름(날짜-시간)이 주소가 돼요. 예: 2027-spring-class →
+          자격인사이트.kr/notices/2027-spring-class/"
+      - name: draft
+        label: 임시저장(사이트에 안 보이게)
+        type: boolean
+        default: false
+      - name: body
+        label: 본문
+        type: rich-text
+        required: true
