@@ -10,7 +10,7 @@ import YAML from 'yaml';
 const RELEASE = process.argv.includes('--release');
 const cfg = JSON.parse(fs.readFileSync('data/certs.json', 'utf8'));
 
-// 담당 매니저: data/managers.json (칼럼 작성자 이름에 매니저 이름이 들어가면 서로 연결)
+// 담당 멘토: data/managers.json (칼럼 작성자 이름에 멘토 이름이 들어가면 서로 연결)
 const MANAGERS = fs.existsSync('data/managers.json') ? JSON.parse(fs.readFileSync('data/managers.json', 'utf8')).managers : [];
 const managerOf = author => MANAGERS.find(m => String(author || '').includes(m.name));
 
@@ -112,7 +112,7 @@ const siteFooter = R => `<footer class="site-footer"><div class="wrap">
   <div class="fgrid">
 ${footerCols(R)}
     <div><h5>서비스</h5><a href="${R}consult/?from=footer">무료 상담 신청</a><a href="${R}certs/">자격증 전체</a><a href="${R}eligibility/">응시자격</a><a href="${R}appointment/">선임 기준</a><a href="${R}schedule/">시험일정</a><a href="${R}jobs/">취업·연봉</a></div>
-    <div><h5>운영</h5><a href="${R}managers/">담당 매니저</a>${CHANNELS.map(c => `<a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.name)}</a>`).join('')}<a href="${R}data-policy/">데이터 정책</a><a href="${R}privacy/"><b>개인정보처리방침</b></a></div>
+    <div><h5>운영</h5><a href="${R}managers/">담당 멘토</a>${CHANNELS.map(c => `<a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.name)}</a>`).join('')}<a href="${R}data-policy/">데이터 정책</a><a href="${R}privacy/"><b>개인정보처리방침</b></a></div>
   </div>
   <div class="biz">${bizLine()}<br>
   본 사이트는 공공기관이 아닌 민간 서비스이며, 자격·법령 정보는 반드시 공식 기관에서 최신 기준을 확인하세요.</div>
@@ -927,7 +927,7 @@ ${FOOTER_CSS(R)}
       <div class="cl-or"><span>또는</span></div>
       <a class="btn btn-kakao cl-kakao" href="${esc(cfg.site.kakaoChat || '#')}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="#191919" d="M12 3C6.5 3 2 6.6 2 11c0 2.8 1.9 5.3 4.7 6.7l-1 3.6c-.1.3.3.6.6.4l4.2-2.8c.5.1 1 .1 1.5.1 5.5 0 10-3.6 10-8S17.5 3 12 3z"/></svg>카카오톡으로 바로 문의</a>
     </form>
-    <div class="cl-done" id="cf-done" hidden><b>상담 신청이 접수되었어요</b><p>담당자가 확인 후 남겨 주신 연락처로 연락드릴게요.</p><a class="btn btn-line" href="${R}eligibility/">기다리는 동안 응시자격 자가진단 해 보기</a></div>
+    <div class="cl-done" id="cf-done" hidden><b>상담 신청이 접수되었어요</b><p>담당 멘토가 확인 후 남겨 주신 연락처로 연락드릴게요.</p><a class="btn btn-line" href="${R}eligibility/">기다리는 동안 응시자격 자가진단 해 보기</a></div>
   </div>
 </div></section>
 <main class="wrap">
@@ -1073,7 +1073,7 @@ ${navCols(R)}
       ${tocItems.length > 1 ? `<div class="toc-mobile"><details><summary>목차 (${tocItems.length})</summary>${tocLinks}</details></div>` : ''}
       ${summary.length ? `<div class="art-summary"><b>3줄 요약</b><ul>${summary.map(s => `<li>${esc(s)}</li>`).join('')}</ul></div>` : ''}
       <article class="art" id="art">${html}</article>
-      ${mg ? `<a class="art-author" href="${R}managers/#${mg.id}"><img src="${R}assets/managers/${mg.id}-160.webp" alt="" width="56" height="56" style="width:56px;height:56px;border-radius:50%;object-fit:cover;flex:none"><div><b>${esc(mg.name)} 매니저 <span style="font-weight:600;color:var(--muted);font-size:13.5px">· ${esc(mg.title)} ${mg.years}년 차</span></b>${esc(x.authorBio || mg.intro)}<span style="display:block;margin-top:4px;color:#c24e0c;font-weight:700;font-size:13.5px">매니저 소개 보기 →</span></div></a>` : `<div class="art-author"><i>${esc(author.slice(0, 1))}</i><div><b>${esc(author)}</b>${esc(x.authorBio || '자격 인사이트 상담팀 · 응시자격 설계와 시험 준비를 상담합니다.')}</div></div>`}
+      ${mg ? `<a class="art-author" href="${R}managers/#${mg.id}"><img src="${R}assets/managers/${mg.id}-160.webp" alt="" width="56" height="56" style="width:56px;height:56px;border-radius:50%;object-fit:cover;flex:none"><div><b>${esc(mg.name)} 멘토 <span style="font-weight:600;color:var(--muted);font-size:13.5px">· ${esc(mg.title)} ${mg.years}년 차</span></b>${esc(x.authorBio || mg.intro)}<span style="display:block;margin-top:4px;color:#c24e0c;font-weight:700;font-size:13.5px">멘토 소개 보기 →</span></div></a>` : `<div class="art-author"><i>${esc(author.slice(0, 1))}</i><div><b>${esc(author)}</b>${esc(x.authorBio || '자격 인사이트 상담팀 · 응시자격 설계와 시험 준비를 상담합니다.')}</div></div>`}
     </div>
     <aside class="art-side">
       ${tocItems.length > 1 ? `<div class="toc-box" id="toc" role="navigation" aria-label="목차"><b>목차</b>${tocLinks}</div>` : ''}
@@ -1109,7 +1109,7 @@ addEventListener('scroll',on,{passive:true});on();})();
         { name: 'summary', label: '3줄 요약', type: 'text', description: '본문 위 요약 상자에 나와요. 한 줄에 한 문장씩, 2~4줄로 적어 주세요. AI 검색이 인용하기 좋은 핵심 문장이에요.' },
         { name: 'date', label: '발행일', type: 'date', required: true },
         { name: 'updated', label: '수정일', type: 'date', description: '내용을 크게 고쳤을 때만 넣어 주세요.' },
-        { name: 'author', label: '작성자', type: 'select', required: true, default: '자격 인사이트 편집팀', options: { values: [...MANAGERS.map(m => `${m.name} 매니저`), '자격 인사이트 편집팀'] }, description: '매니저를 고르면 글 아래에 매니저 명함이 붙고, 매니저 소개 페이지에도 이 글이 연결돼요.' },
+        { name: 'author', label: '작성자', type: 'select', required: true, default: '자격 인사이트 편집팀', options: { values: [...MANAGERS.map(m => `${m.name} 멘토`), '자격 인사이트 편집팀'] }, description: '멘토를 고르면 글 아래에 멘토 명함이 붙고, 멘토 소개 페이지에도 이 글이 연결돼요.' },
         { name: 'authorBio', label: '작성자 소개', type: 'string', description: '예: 학점은행제 응시자격 상담 5년 차' },
         { name: 'certs', label: '관련 자격', type: 'select', options: { multiple: true, values: cfg.certs.map(c => ({ value: c.slug, label: c.name })) }, description: '고른 자격의 상세 페이지에 이 칼럼이 함께 나와요.' },
         { name: 'cover', label: '대표 이미지', type: 'image', description: '가로형(16:9)을 권장해요. 없으면 제목 카드가 자동으로 만들어져요.' },
@@ -1182,7 +1182,7 @@ ${sec('update', '갱신과 자동화', `<ul>
   <li>합격률과 시험일정은 공공데이터포털 오픈 API에서 자동으로 수집하고, 각 페이지에 조회일을 표시해요.</li>
   <li>API 장애 등으로 새 데이터를 받지 못하면 직전에 확인한 데이터를 그대로 유지해요.</li>
   <li>시험일정의 "완료·진행 중·D-day" 표시는 방문자 기기의 오늘 날짜로 계산돼요.</li>
-  <li>문서 초안 작성과 데이터 정리에 자동화 도구를 쓸 수 있지만, 게시 전에는 담당자가 원문과 대조해 검수해요.</li>
+  <li>문서 초안 작성과 데이터 정리에 자동화 도구를 쓸 수 있지만, 게시 전에는 멘토가 원문과 대조해 검수해요.</li>
 </ul>`)}
 ${sec('correction', '오류 신고와 정정', `<p>잘못된 숫자나 바뀐 기준을 발견하셨다면 알려 주세요. 확인 후 신속히 고치고, 칼럼은 본문에 수정일을 표시해요.</p>
 <ul>
@@ -1195,20 +1195,20 @@ ${siteFooter(R)}
 </body></html>`);
 }
 
-// 3-0h) 담당 매니저 소개 (명함) --------------------------------------------
+// 3-0h) 담당 멘토 소개 (명함) --------------------------------------------
 {
   const R = '../';
-  const title = `담당 매니저 소개 · 학점은행제 학습설계 매니저 | ${NAME}`;
-  const desc = `기사·산업기사 응시자격과 학점은행제 학습설계를 상담하는 ${NAME} 담당 매니저 ${MANAGERS.map(m => m.name).join('·')}을 소개합니다.`;
+  const title = `담당 멘토 소개 · 학점은행제 학습설계 멘토 | ${NAME}`;
+  const desc = `기사·산업기사 응시자격과 학점은행제 학습설계를 상담하는 ${NAME} 담당 멘토 ${MANAGERS.map(m => m.name).join('·')}을 소개합니다.`;
   const colsBy = m => COLUMNS.filter(x => managerOf(x.author) === m);
   const cardHtml = m => {
     const cols = colsBy(m);
     return `<div class="bc-item" id="${m.id}">
-  <article class="bc" aria-label="${esc(m.name)} 매니저 명함">
-    <div class="bc-photo"><img src="${R}assets/managers/${m.id}-480.webp" srcset="${R}assets/managers/${m.id}-480.webp 480w, ${R}assets/managers/${m.id}-960.webp 960w" sizes="(max-width:700px) calc(100vw - 40px), 270px" alt="${esc(m.name)} 매니저" width="480" height="600" decoding="async"></div>
+  <article class="bc" aria-label="${esc(m.name)} 멘토 명함">
+    <div class="bc-photo"><img src="${R}assets/managers/${m.id}-480.webp" srcset="${R}assets/managers/${m.id}-480.webp 480w, ${R}assets/managers/${m.id}-960.webp 960w" sizes="(max-width:700px) calc(100vw - 40px), 270px" alt="${esc(m.name)} 멘토" width="480" height="600" decoding="async"></div>
     <div class="bc-main">
       <div class="bc-top"><span class="bc-logo">${LOGO(R)}</span><span class="bc-years">${m.years}년 차</span></div>
-      <div class="bc-name"><h2>${esc(m.name)}</h2><span>매니저</span></div>
+      <div class="bc-name"><h2>${esc(m.name)}</h2><span>멘토</span></div>
       <p class="bc-role">${esc(m.title)}</p>
       <hr class="bc-line">
       <ul class="bc-areas">${m.areas.map(a => `<li>${esc(a)}</li>`).join('')}</ul>
@@ -1217,7 +1217,7 @@ ${siteFooter(R)}
     </div>
   </article>
   <div class="bc-actions">
-    <a class="btn" href="${R}consult/?manager=${encodeURIComponent(m.name)}&from=managers">${esc(m.name)} 매니저에게 상담 신청</a>
+    <a class="btn" href="${R}consult/?manager=${encodeURIComponent(m.name)}&from=managers">${esc(m.name)} 멘토에게 상담 신청</a>
     ${cols.length ? `<div class="bc-cols"><b>쓴 칼럼</b>${cols.slice(0, 3).map(x => `<a href="${R}columns/${x.slug}/">${esc(x.title)}</a>`).join('')}</div>` : ''}
   </div>
 </div>`;
@@ -1226,7 +1226,7 @@ ${siteFooter(R)}
 <html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${title}</title><meta name="description" content="${esc(desc)}">
 ${headTags({ title, desc, path: '/managers/' })}
-${crumbLd([['홈', '/'], ['담당 매니저', '/managers/']])}
+${crumbLd([['홈', '/'], ['담당 멘토', '/managers/']])}
 ${ld({ '@context': 'https://schema.org', '@graph': MANAGERS.map(m => ({ '@type': 'Person', '@id': `${SITE}/managers/#${m.id}`, name: m.name, jobTitle: m.title, description: m.intro, image: SITE + m.photo, knowsAbout: m.areas, worksFor: { '@type': 'Organization', '@id': SITE + '/#org', name: NAME, url: SITE + '/' } })) })}
 ${FONT}
 <link rel="stylesheet" href="${R}assets/hub.css">
@@ -1277,9 +1277,9 @@ html.bc-export .bc{border-radius:0;box-shadow:none;width:760px;height:422px;aspe
 </head><body>
 <header><div class="wrap"><a class="logo" href="${R}">${LOGO(R)}</a><nav class="gnb"><div class="has-mega"><a class="mtrigger" href="${R}certs/">자격증 <span class="caret">▾</span></a><div class="mega"><div class="wrap">${megaCols(R)}${megaPromo(R)}</div></div></div><a href="${R}eligibility/">응시자격</a><a href="${R}appointment/">선임 기준</a><a href="${R}schedule/">시험일정</a><a href="${R}jobs/">취업·연봉</a><a href="${R}columns/">자격 칼럼</a></nav><div class="headercta"><a class="btn" href="${R}consult/?from=header">무료 상담</a></div></div></header>
 <section class="hero"><div class="wrap">
-  <div class="crumb"><a href="${R}">홈</a> › 담당 매니저</div>
-  <h1>담당 매니저 소개</h1>
-  <p>학점은행제 학습설계 경력 7~8년 차 매니저가 응시자격 확인부터 이수 계획, 시험 일정까지 함께 챙겨요.</p>
+  <div class="crumb"><a href="${R}">홈</a> › 담당 멘토</div>
+  <h1>담당 멘토 소개</h1>
+  <p>학점은행제 학습설계 경력 7~8년 차 멘토가 응시자격 확인부터 이수 계획, 시험 일정까지 함께 챙겨요.</p>
 </div></section>
 <main class="wrap" style="padding-bottom:50px">
   <div class="mg-list">${MANAGERS.map(cardHtml).join('\n')}</div>
@@ -1292,7 +1292,7 @@ html.bc-export .bc{border-radius:0;box-shadow:none;width:760px;height:422px;aspe
       <div><b>시험 일정까지 관리</b><span>학점인정 신청 시기와 목표 시험 회차를 맞춰 빠뜨리는 단계가 없게 해요.</span></div>
     </div>
   </section>
-  <div class="cta"><div><h2>어느 매니저와 상담할지 고민된다면</h2><p>상담을 신청하시면 목표 자격과 상황에 맞는 매니저가 연락드려요.</p></div><a class="btn" href="${R}consult/?from=managers">무료 상담 신청 →</a></div>
+  <div class="cta"><div><h2>어느 멘토와 상담할지 고민된다면</h2><p>상담을 신청하시면 목표 자격과 상황에 맞는 멘토가 연락드려요.</p></div><a class="btn" href="${R}consult/?from=managers">무료 상담 신청 →</a></div>
 </main>
 ${siteFooter(R)}
 </body></html>`);

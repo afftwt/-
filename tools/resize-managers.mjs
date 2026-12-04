@@ -1,4 +1,4 @@
-// 매니저 사진을 화면 크기에 맞춰 미리 줄여 둡니다 (브라우저가 크게 축소하면 머리카락·윤곽이 깨져 보여요).
+// 멘토 사진을 화면 크기에 맞춰 미리 줄여 둡니다 (브라우저가 크게 축소하면 머리카락·윤곽이 깨져 보여요).
 // 사용법: npm install --no-save sharp && node tools/resize-managers.mjs
 // 원본: assets/managers/<id>.webp (정사각형)  →  <id>-480.webp, <id>-960.webp (4:5 세로, 1배·2배 화면용), <id>-160.webp (작은 동그라미용)
 import fs from 'node:fs';

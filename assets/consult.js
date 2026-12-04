@@ -12,12 +12,12 @@ if (want) {
   sel.value = want;
 }
 
-// ?manager=이름 으로 들어오면 담당 매니저 표시 (신청 페이지 주소에도 남아 시트에서 확인 가능)
+// ?manager=이름 으로 들어오면 담당 멘토 표시 (신청 페이지 주소에도 남아 시트에서 확인 가능)
 const mgr = new URLSearchParams(location.search).get('manager');
 const mgrBox = document.getElementById('cf-manager');
 if (mgr && mgrBox) {
   const photo = { '노희진': 'noh-heejin', '박가영': 'park-gayoung', '조재희': 'cho-jaehee' }[mgr];
-  mgrBox.innerHTML = `${photo ? `<img src="../assets/managers/${photo}-160.webp" alt="" width="32" height="32" style="border-radius:50%;object-fit:cover">` : ''}<span><b></b> 매니저에게 상담을 신청해요</span>`;
+  mgrBox.innerHTML = `${photo ? `<img src="../assets/managers/${photo}-160.webp" alt="" width="32" height="32" style="border-radius:50%;object-fit:cover">` : ''}<span><b></b> 멘토에게 상담을 신청해요</span>`;
   mgrBox.querySelector('b').textContent = mgr;
   mgrBox.hidden = false; mgrBox.style.display = 'flex';
 }

@@ -1,6 +1,6 @@
 <!doctype html>
 <!-- 카페 대문 배너 원본 (860×340, 6초 반복). tools/make-cafe-hero.mjs 가 ?t=초 로 프레임을 찍어 움직이는 WebP(assets/cafe/hero.webp)로 만듭니다.
-     로고·브랜드는 타이틀 배너가 맡고, 여기서는 '질문 → 매니저 답변' 장면으로 Q&A 참여를 이끕니다. -->
+     로고·브랜드는 타이틀 배너가 맡고, 여기서는 '질문 → 멘토 답변' 장면으로 Q&A 참여를 이끕니다. -->
 <html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
@@ -19,7 +19,7 @@ h1 span{color:#f26b1d}
 .q:nth-child(2){align-self:center}
 .a{align-self:flex-end;max-width:360px;background:#f26b1d;color:#fff;border-radius:18px 18px 6px 18px;padding:12px 16px;font-size:14.5px;line-height:1.55;box-shadow:0 10px 24px rgba(242,107,29,.3)}
 .a b{display:block;font-size:12.5px;color:#ffe3d1;margin-bottom:3px;letter-spacing:.2px}
-/* 6초 반복: 질문 3개가 차례로 떠오르고, 매니저 답변이 이어진 뒤 다 같이 사라짐 */
+/* 6초 반복: 질문 3개가 차례로 떠오르고, 멘토 답변이 이어진 뒤 다 같이 사라짐 */
 .q,.a{opacity:0;animation:6s ease-out infinite}
 .q1{animation-name:s1}.q2{animation-name:s2}.q3{animation-name:s3}.a{animation-name:s4}
 @keyframes s1{0%,3%{opacity:0;transform:translateY(14px)}12%,88%{opacity:1;transform:none}96%,100%{opacity:0;transform:none}}
@@ -31,14 +31,14 @@ h1 span{color:#f26b1d}
   <div class="g1"></div>
   <div class="left">
     <span class="tag">응시자격 Q&amp;A</span>
-    <h1>내 학력으로<br>응시할 수 있을까?<br><span>매니저가 직접 답해요</span></h1>
+    <h1>내 학력으로<br>응시할 수 있을까?<br><span>멘토가 직접 답해요</span></h1>
     <p class="sub">학력·전공·경력을 남겨 주시면<br>필요한 학점과 준비 순서를 알려 드려요.</p>
   </div>
   <div class="chat">
     <div class="q q1">고졸인데 산업안전기사 볼 수 있나요?</div>
     <div class="q q2">비전공 전문대 졸업, 몇 학점 더 필요해요?</div>
     <div class="q q3">직장 다니면서 학점은행제 가능할까요?</div>
-    <div class="a"><b>✓ 학습설계 매니저 답변</b>학력과 경력에 따라 필요한 학점이 달라져요. 지금 상황을 알려 주시면 응시자격까지의 순서를 정리해 드릴게요.</div>
+    <div class="a"><b>✓ 학습설계 멘토 답변</b>학력과 경력에 따라 필요한 학점이 달라져요. 지금 상황을 알려 주시면 응시자격까지의 순서를 정리해 드릴게요.</div>
   </div>
 </div>
 <script>
