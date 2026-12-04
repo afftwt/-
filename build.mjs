@@ -31,6 +31,7 @@ const COLUMNS = (fs.existsSync('content/columns') ? fs.readdirSync('content/colu
 const stats = fs.existsSync('data/stats.json') ? JSON.parse(fs.readFileSync('data/stats.json', 'utf8')) : { certs: [] };
 const SITE = cfg.site.url.replace(/\/$/, '');
 const NAME = cfg.site.name;
+// 브랜드 표기 규칙: 한글명은 "자격 인사이트"(띄어쓰기), 영문명은 반드시 "certinsight"(한 단어, 소문자). 다른 영문 표기는 쓰지 않습니다.
 const asOf = (stats.fetchedAt || new Date().toISOString()).slice(0, 10);
 const FONT = '<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">';
 
@@ -149,9 +150,9 @@ const crumbLd = items => ld({ '@context': 'https://schema.org', '@type': 'Breadc
   const V = cfg.site.verification || {};
   const verify = [V.google && `<meta name="google-site-verification" content="${esc(V.google)}">`, V.naver && `<meta name="naver-site-verification" content="${esc(V.naver)}">`].filter(Boolean).join('\n');
   const head = headTags({ title, desc, path: '/' }) + '\n' + (verify ? verify + '\n' : '') + FOOTER_CSS('./') + '\n' +
-    ld({ '@context': 'https://schema.org', '@type': 'WebSite', name: NAME, alternateName: cfg.site.displayUrl, url: SITE + '/', inLanguage: 'ko-KR' }) + '\n' +
+    ld({ '@context': 'https://schema.org', '@type': 'WebSite', name: NAME, alternateName: [cfg.site.nameEn, cfg.site.displayUrl].filter(Boolean), url: SITE + '/', inLanguage: 'ko-KR' }) + '\n' +
     // 브랜드 엔티티: 한 줄 정의와 외부 공식 채널(네이버 카페·카카오톡 채널)을 같은 브랜드로 묶습니다.
-    ld({ '@context': 'https://schema.org', '@type': 'Organization', '@id': SITE + '/#org', name: NAME, alternateName: cfg.site.displayUrl, url: SITE + '/',
+    ld({ '@context': 'https://schema.org', '@type': 'Organization', '@id': SITE + '/#org', name: NAME, alternateName: [cfg.site.nameEn, cfg.site.displayUrl].filter(Boolean), url: SITE + '/',
       description: cfg.site.definition, logo: SITE + '/assets/brand/mark-192.png', image: SITE + '/assets/brand/logo.png', parentOrganization: { '@type': 'Organization', name: BIZ.name },
       sameAs: [...CHANNELS.map(c => c.url), String(cfg.site.kakaoChat || '').replace(/\/chat$/, '')].filter(Boolean) });
   h = h.replaceAll('{{HEAD}}', head).replaceAll('{{MEGA_COLS}}', megaCols(R)).replaceAll('{{FOOTER}}', siteFooter('./')).replaceAll('{{KAKAO}}', esc(cfg.site.kakaoChat || '#')).replaceAll('{{CONSULT_ENDPOINT}}', String(cfg.site.consultEndpoint || '').replace(/[^A-Za-z0-9:/._\-?=&]/g, '')).replaceAll('{{ROOT}}', R === '' ? './' : R);
